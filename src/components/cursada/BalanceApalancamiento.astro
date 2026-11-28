@@ -1,0 +1,179 @@
+---
+/**
+ * Interactivo: el balance y el apalancamiento financiero. Se cambia cuánto del
+ * activo se financia con deuda, el rendimiento de los activos y la tasa de la
+ * deuda, y se ve qué pasa con el patrimonio y su rentabilidad (ROE).
+ */
+import { resultadoApalancado, roeChartSVG, balanceSVG, type Apalancamiento } from '../../lib/cursada';
+import { num, pct } from '../../lib/format';
+
+interface Props {
+	activo?: number;
+	da?: number;
+	r?: number;
+	kd?: number;
+	t?: number;
+}
+const { activo = 552500, da = 230000 / 552500, r = 0.2, kd = 0.1, t = 0.35 } = Astro.props;
+const ini: Apalancamiento = { activo, da, r, kd, t };
+const res = resultadoApalancado(ini);
+---
+
+<balance-apalancamiento class="viz not-content" data-ini={JSON.stringify(ini)}>
+	<div class="viz-controls rangos">
+		<label>Deuda / Activo <input type="range" data-k="da" min="0" max="0.9" step="0.01" value={da} /> <output data-out="da" class="num">{pct(da, 0)}</output></label>
+		<label>Rendimiento operativo de los activos (EBIT / Activo) <input type="range" data-k="r" min="0" max="0.4" step="0.005" value={r} /> <output data-out="r" class="num">{pct(r, 1)}</output></label>
+		<label>Tasa de la deuda (Kd) <input type="range" data-k="kd" min="0" max="0.4" step="0.005" value={kd} /> <output data-out="kd" class="num">{pct(kd, 1)}</output></label>
+		<label>Impuesto (t) <input type="range" data-k="t" min="0" max="0.5" step="0.01" value={t} /> <output data-out="t" class="num">{pct(t, 0)}</output></label>
+	</div>
+	<div class="paneles">
+		<div class="balance" data-balance set:html={balanceSVG(activo, res.deuda)} />
+		<div class="viz-plot" data-plot set:html={roeChartSVG(ini)} />
+	</div>
+	<dl class="viz-readout">
+		<div><dt>Deuda</dt><dd data-o="deuda">{num(res.deuda)}</dd></div>
+		<div><dt>Patrimonio neto</dt><dd data-o="pn">{num(res.pn)}</dd></div>
+		<div><dt>Utilidad neta</dt><dd data-o="un">{num(res.un)}</dd></div>
+		<div><dt>ROA sin deuda</dt><dd data-o="roa">{pct(res.roa, 1)}</dd></div>
+		<div><dt>ROE</dt><dd data-o="roe">{pct(res.roe, 1)}</dd></div>
+	</dl>
+	<p class="veredicto" data-veredicto data-tipo={r > kd ? 'pos' : r < kd ? 'neg' : 'neu'}>
+		{
+			r > kd
+				? `Apalancamiento positivo: los activos rinden ${pct(r, 1)} y la deuda cuesta ${pct(kd, 1)}. Cada peso de deuda deja una diferencia a favor del dueño, y el ROE supera al ROA.`
+				: r < kd
+					? `Apalancamiento negativo: la deuda cuesta ${pct(kd, 1)} y los activos rinden solo ${pct(r, 1)}. Endeudarse baja el ROE.`
+					: 'Los activos rinden lo mismo que cuesta la deuda: endeudarse no cambia el ROE.'
+		}
+	</p>
+</balance-apalancamiento>
+
+<script>
+	import { resultadoApalancado, roeChartSVG, balanceSVG, type Apalancamiento } from '../../lib/cursada';
+	import { num, pct } from '../../lib/format';
+
+	class BalanceApalancamiento extends HTMLElement {
+		e!: Apalancamiento;
+		width = 560;
+		connectedCallback() {
+			this.e = JSON.parse(this.dataset.ini!);
+			this.querySelectorAll<HTMLInputElement>('input[data-k]').forEach((inp) =>
+				inp.addEventListener('input', () => {
+					(this.e as unknown as Record<string, number>)[inp.dataset.k!] = Number(inp.value);
+					this.render();
+				})
+			);
+			const plot = this.querySelector<HTMLElement>('[data-plot]')!;
+			new ResizeObserver(() => {
+				const w = Math.round(Math.min(720, Math.max(320, plot.clientWidth)));
+				if (Math.abs(w - this.width) > 8) {
+					this.width = w;
+					this.render();
+				}
+			}).observe(plot);
+		}
+		render() {
+			const e = this.e;
+			const res = resultadoApalancado(e);
+			const set = (sel: string, v: string) => (this.querySelector(sel)!.textContent = v);
+			set('[data-out="da"]', pct(e.da, 0));
+			set('[data-out="r"]', pct(e.r, 1));
+			set('[data-out="kd"]', pct(e.kd, 1));
+			set('[data-out="t"]', pct(e.t, 0));
+			set('[data-o="deuda"]', num(res.deuda));
+			set('[data-o="pn"]', num(res.pn));
+			set('[data-o="un"]', num(res.un));
+			set('[data-o="roa"]', pct(res.roa, 1));
+			set('[data-o="roe"]', pct(res.roe, 1));
+			this.querySelector('[data-balance]')!.innerHTML = balanceSVG(e.activo, res.deuda);
+			this.querySelector('[data-plot]')!.innerHTML = roeChartSVG(e, this.width);
+			const v = this.querySelector<HTMLElement>('[data-veredicto]')!;
+			v.dataset.tipo = e.r > e.kd ? 'pos' : e.r < e.kd ? 'neg' : 'neu';
+			v.textContent =
+				e.r > e.kd
+					? `Apalancamiento positivo: los activos rinden ${pct(e.r, 1)} y la deuda cuesta ${pct(e.kd, 1)}. Cada peso de deuda deja una diferencia a favor del dueño, y el ROE supera al ROA.`
+					: e.r < e.kd
+						? `Apalancamiento negativo: la deuda cuesta ${pct(e.kd, 1)} y los activos rinden solo ${pct(e.r, 1)}. Endeudarse baja el ROE.`
+						: 'Los activos rinden lo mismo que cuesta la deuda: endeudarse no cambia el ROE.';
+		}
+	}
+	customElements.define('balance-apalancamiento', BalanceApalancamiento);
+</script>
+
+<style>
+	balance-apalancamiento {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+	.rangos {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0.5rem;
+	}
+	.rangos label {
+		display: grid;
+		grid-template-columns: minmax(10rem, 1fr) minmax(8rem, 14rem) 4rem;
+		align-items: center;
+		gap: 0.75rem;
+		font-size: 0.875rem;
+	}
+	.rangos input[type='range'] {
+		width: 100%;
+		max-width: none;
+	}
+	@media (max-width: 40rem) {
+		.rangos label {
+			grid-template-columns: 1fr 4rem;
+		}
+		.rangos input[type='range'] {
+			grid-column: 1 / -1;
+			grid-row: 2;
+		}
+	}
+	.paneles {
+		display: grid;
+		grid-template-columns: minmax(10rem, 0.45fr) 1fr;
+		gap: 1rem;
+		align-items: center;
+		margin-top: 0.75rem;
+	}
+	@media (max-width: 40rem) {
+		.paneles {
+			grid-template-columns: 1fr;
+		}
+		.balance {
+			max-width: 16rem;
+			margin: 0 auto;
+		}
+	}
+	.viz-plot {
+		cursor: default;
+	}
+	.balance :global(.bal-activo) {
+		fill: var(--text-3);
+	}
+	.balance :global(.bal-txt) {
+		fill: #fff;
+		font-size: 13px;
+		font-weight: 700;
+	}
+	.veredicto {
+		margin: 0.75rem 0 0;
+		padding: 0.6rem 0.8rem;
+		border-left: 4px solid var(--tone-note-bd);
+		background: var(--tone-note-bg);
+		border-radius: var(--radius);
+		font-size: 0.9375rem;
+		font-weight: 500;
+	}
+	.veredicto[data-tipo='pos'] {
+		border-left-color: var(--tone-def-bd);
+		background: var(--tone-def-bg);
+	}
+	.veredicto[data-tipo='neg'] {
+		border-left-color: var(--tone-err-bd);
+		background: var(--tone-err-bg);
+	}
+</style>

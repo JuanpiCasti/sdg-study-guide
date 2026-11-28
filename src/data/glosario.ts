@@ -22,8 +22,9 @@ import { glosario as c16 } from './glosario/cap16';
 import { glosario as c17 } from './glosario/cap17';
 import { glosario as c18 } from './glosario/cap18';
 import { glosario as c19 } from './glosario/cap19';
+import { glosario as cursada } from './glosario/cursada';
 
-const todos: Termino[] = [...base, ...c02, ...c03, ...c04, ...c05, ...c06, ...c07, ...c08, ...c09, ...c10, ...c11, ...c12, ...c13, ...c14, ...c16, ...c17, ...c18, ...c19];
+const todos: Termino[] = [...base, ...c02, ...c03, ...c04, ...c05, ...c06, ...c07, ...c08, ...c09, ...c10, ...c11, ...c12, ...c13, ...c14, ...c16, ...c17, ...c18, ...c19, ...cursada];
 const vistos = new Set<string>();
 export const glosario: Termino[] = todos.filter((t) => {
 	const k = t.termino.toLowerCase();

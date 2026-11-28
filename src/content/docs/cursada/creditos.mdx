@@ -1,0 +1,109 @@
+---
+title: Créditos y sistemas de amortización
+description: Cómo se arma la tabla de un préstamo en los sistemas francés, alemán y americano, y cómo compararlos sin caer en el error de mirar el interés total.
+sidebar:
+  label: Créditos
+---
+
+import Nota from '../../../components/content/Nota.astro';
+import Definicion from '../../../components/content/Definicion.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Resultado from '../../../components/content/Resultado.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import Puente from '../../../components/content/Puente.astro';
+import ComparadorCreditos from '../../../components/cursada/ComparadorCreditos.astro';
+import { tablaPrestamo } from '../../../lib/cursada';
+import { num, pct } from '../../../lib/format';
+
+export const P = 770000;
+export const I = 0.796;
+export const N = 3;
+export const filasTabla = (sistema) => {
+	const f = tablaPrestamo(P, I, N, sistema);
+	const tot = (k) => f.reduce((a, x) => a + x[k], 0);
+	return [
+		...f.map((x) => ({ label: String(x.periodo), valores: [x.saldoInicial, x.cuota, x.interes, x.amortizacion, x.saldoFinal] })),
+		{ label: 'Total', valores: [null, tot('cuota'), tot('interes'), tot('amortizacion'), null], tipo: 'total' },
+	];
+};
+export const COLS = ['Saldo inicial', 'Cuota', 'Interés', 'Amortización', 'Saldo final'];
+
+<Nota titulo="Complemento de la cursada">
+Esta página no resume un capítulo del libro: reúne lo que hace falta para resolver los préstamos de los ejercicios. El libro trabaja con la cuota constante (sistema francés) al armar el [flujo del inversionista](/estudio-financiero/flujos-de-caja/flujo-del-inversionista/).
+</Nota>
+
+## Cuota, interés y amortización
+
+Un préstamo se devuelve en **cuotas** periódicas, y cada cuota tiene dos partes:
+
+<Definicion termino="Interés y amortización">
+El **interés** es el costo del dinero en el período y se calcula siempre sobre el **saldo** de la deuda al inicio del período. La **amortización** es la parte de la cuota que devuelve capital y reduce ese saldo.
+</Definicion>
+
+La **tabla de desarrollo** del crédito ordena, período a período, el saldo, la cuota y su descomposición. En cualquier sistema se cumplen estas relaciones:
+
+<Formula id="c14-desarrollo-credito" />
+
+Lo que distingue a cada sistema es **qué se mantiene constante**: la cuota (francés), la amortización (alemán) o el saldo, porque el capital se devuelve todo al final (americano).
+
+## Los tres sistemas
+
+Todos los ejemplos de esta sección usan el mismo préstamo: **${num(P)} en {N} cuotas anuales** con una tasa efectiva anual del **{pct(I, 1)}**, que equivale a un 5% efectivo mensual (ver [tasas equivalentes](/cursada/tasas-equivalentes/)). El interés de la primera cuota es el mismo en los tres sistemas: {num(P)} × {pct(I, 1)} = **${num(P * I)}**.
+
+### Francés: cuota constante
+
+Primero se calcula la cuota con la fórmula de la anualidad. En cada período, el interés sale del saldo y la amortización es lo que resta de la cuota. Como el saldo baja, el interés baja y la amortización crece.
+
+<Formula id="c14-cuota" />
+
+<Tabla titulo="Sistema francés" primera="Período" columnas={COLS} decimales={2} filas={filasTabla('frances')} />
+
+### Alemán: amortización constante
+
+Se devuelve siempre la misma porción de capital, el préstamo dividido por la cantidad de cuotas. El interés se calcula sobre un saldo que baja de manera pareja, así que la cuota total baja en escalera.
+
+<Formula id="cu-aleman" />
+
+<Tabla titulo="Sistema alemán" primera="Período" columnas={COLS} decimales={2} filas={filasTabla('aleman')} />
+
+### Americano: capital al final
+
+Durante el préstamo solo se pagan intereses, y todo el capital se devuelve junto con la última cuota. Como el saldo no cambia hasta el final, el interés es constante.
+
+<Formula id="cu-americano" />
+
+<Tabla titulo="Sistema americano" primera="Período" columnas={COLS} decimales={2} filas={filasTabla('americano')} />
+
+## Comparar los sistemas sin equivocarse
+
+Los tres devuelven el mismo capital, pero los intereses totales son muy distintos: {num(tablaPrestamo(P, I, N, 'aleman').reduce((a, x) => a + x.interes, 0))} en el alemán, {num(tablaPrestamo(P, I, N, 'frances').reduce((a, x) => a + x.interes, 0))} en el francés y {num(tablaPrestamo(P, I, N, 'americano').reduce((a, x) => a + x.interes, 0))} en el americano.
+
+<Atencion titulo="El interés total no sirve para elegir">
+Es común concluir que el sistema alemán es «el más barato» porque paga menos interés. Es un error: suma pesos de distintos momentos. El alemán paga menos interés **porque devuelve el capital antes**, y ese capital que se devuelve antes también tiene un costo, el de no poder usarlo. Si se descuentan las cuotas de cualquier sistema **a la tasa del préstamo**, todas valen exactamente lo mismo hoy: el monto prestado.
+</Atencion>
+
+La razón es simple: con interés igual a saldo × _i_, cada cuota paga justo el valor tiempo del saldo pendiente. Descontada a _i_, ninguna cuota agrega ni quita valor, y el valor actual de todas es _P_ en los tres sistemas. Para comparar hay que preguntarse **a qué tasa le conviene al inversionista mover el dinero en el tiempo**, y para eso sirve el valor actual del flujo de la deuda:
+
+<Formula id="cu-van-deuda" />
+
+<ComparadorCreditos />
+
+### Entonces, ¿cuál conviene?
+
+- **Según la tasa del inversionista.** Si el dinero rinde en el proyecto más que el costo efectivo de la deuda, conviene devolver el capital lo más tarde posible (americano, después francés). Si rinde menos, conviene devolverlo cuanto antes (alemán).
+- **Según los impuestos.** Los intereses se deducen del impuesto a las ganancias. Descontado a la tasa del préstamo, el valor actual del flujo de la deuda es el valor actual de ese ahorro tributario, el **VAN de la deuda** del [VAN ajustado](/evaluacion/criterios/van-y-tir-ajustados/). Más interés significa más ahorro, por eso el americano sale primero con impuestos. Descontado al costo efectivo de la deuda, _Kd_(1 − _t_), los tres vuelven a empatar.
+- **Según la liquidez.** El alemán exige la primera cuota más alta y el americano concentra todo al final. La [capacidad de pago](/fundamentos/estudio-de-proyectos/) del proyecto puede descartar un sistema aunque su valor actual sea mejor.
+
+## El préstamo en el flujo de fondos
+
+- El **préstamo** entra en el momento cero como ingreso que no paga impuesto.
+- Los **intereses** son un gasto deducible: se restan **antes** de calcular el impuesto.
+- La **amortización** de la deuda no es un gasto: se resta **después** del impuesto, junto con las inversiones.
+
+<Puente>
+En el flujo de fondos de la cursada el orden es: EBIT − intereses = utilidad antes de impuestos; − impuesto a las ganancias = utilidad después de impuestos; + ajustes por gastos no desembolsables; + préstamo − inversiones − amortización de la deuda = flujo. Ojo con la palabra **amortización**: la de un intangible es un gasto no desembolsable que baja el impuesto; la de la deuda es una devolución de capital que no lo baja. La estructura completa está en [Estructura del flujo de caja](/estudio-financiero/flujos-de-caja/estructura/).
+</Puente>
+
+La tasa del préstamo tiene que estar expresada **en el mismo período que las cuotas**. Si el crédito se pacta con una tasa nominal y cuotas mensuales, primero hay que pasar a la tasa efectiva mensual: el procedimiento está en [Tasas equivalentes](/cursada/tasas-equivalentes/).

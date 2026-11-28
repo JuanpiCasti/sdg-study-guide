@@ -1,0 +1,116 @@
+---
+/**
+ * Interactivo: a partir de una TNA y su capitalización, todas las tasas
+ * equivalentes; con la inflación, la tasa real. El gráfico muestra cómo crece
+ * la TEA al capitalizar más seguido.
+ */
+import { CAPITALIZACIONES, teaDesdeTna, equivalente, tasaReal, teaCapitalizacionSVG } from '../../lib/cursada';
+import { pct } from '../../lib/format';
+
+interface Props {
+	tna?: number;
+	m?: number;
+	inflacion?: number;
+}
+const { tna = 0.08, m = 6, inflacion = 0 } = Astro.props;
+const tea = teaDesdeTna(tna, m);
+---
+
+<conversor-tasas class="viz not-content" data-ini={JSON.stringify({ tna, m, inflacion })}>
+	<div class="viz-controls campos">
+		<label>TNA (%) <input type="number" data-k="tna" min="0" max="500" step="0.01" value={+(tna * 100).toFixed(4)} inputmode="decimal" /></label>
+		<label>
+			Capitalización
+			<select data-k="m">
+				{CAPITALIZACIONES.map((c) => <option value={c.m} selected={Math.abs(c.m - m) < 1e-9}>{c.nombre}</option>)}
+			</select>
+		</label>
+		<label>Inflación anual esperada (%) <input type="number" data-k="inflacion" min="0" max="500" step="0.1" value={inflacion * 100} inputmode="decimal" /></label>
+	</div>
+	<dl class="viz-readout">
+		<div><dt>Tasa efectiva del subperíodo</dt><dd data-o="sub">{pct(tna / m, 3)}</dd></div>
+		<div><dt>TEA (efectiva anual)</dt><dd data-o="tea">{pct(tea, 3)}</dd></div>
+		<div><dt>Efectiva mensual equivalente</dt><dd data-o="mes">{pct(equivalente(tea, 12, 1), 3)}</dd></div>
+		<div><dt>TEA real (descontada la inflación)</dt><dd data-o="real">{pct(tasaReal(tea, inflacion), 3)}</dd></div>
+	</dl>
+	<div class="viz-plot" data-plot set:html={teaCapitalizacionSVG(tna, m)} />
+	<p class="viz-caption">
+		Con la misma TNA, cuanto más seguido capitaliza, mayor es la tasa efectiva. El crecimiento se frena: aun capitalizando
+		todos los días, no supera el límite de la capitalización continua.
+	</p>
+</conversor-tasas>
+
+<script>
+	import { teaDesdeTna, equivalente, tasaReal, teaCapitalizacionSVG } from '../../lib/cursada';
+	import { pct } from '../../lib/format';
+
+	class ConversorTasas extends HTMLElement {
+		e = { tna: 0.08, m: 6, inflacion: 0 };
+		width = 560;
+		connectedCallback() {
+			this.e = JSON.parse(this.dataset.ini!);
+			this.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-k]').forEach((el) =>
+				el.addEventListener('input', () => {
+					const v = Number(el.value);
+					if (!Number.isFinite(v) || v < 0) return;
+					const k = el.dataset.k as 'tna' | 'm' | 'inflacion';
+					this.e[k] = k === 'm' ? v : v / 100;
+					this.render();
+				})
+			);
+			const plot = this.querySelector<HTMLElement>('[data-plot]')!;
+			new ResizeObserver(() => {
+				const w = Math.round(Math.min(720, Math.max(320, plot.clientWidth)));
+				if (Math.abs(w - this.width) > 8) {
+					this.width = w;
+					this.render();
+				}
+			}).observe(plot);
+		}
+		render() {
+			const { tna, m, inflacion } = this.e;
+			const tea = teaDesdeTna(tna, m);
+			const set = (k: string, v: string) => (this.querySelector(`[data-o="${k}"]`)!.textContent = v);
+			set('sub', pct(tna / m, 3));
+			set('tea', pct(tea, 3));
+			set('mes', pct(equivalente(tea, 12, 1), 3));
+			set('real', pct(tasaReal(tea, inflacion), 3));
+			this.querySelector('[data-plot]')!.innerHTML = teaCapitalizacionSVG(tna, m, this.width);
+		}
+	}
+	customElements.define('conversor-tasas', ConversorTasas);
+</script>
+
+<style>
+	conversor-tasas {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+	.campos {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+		gap: 0.6rem 1rem;
+	}
+	.campos label {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.25rem;
+		font-size: 0.875rem;
+	}
+	.campos :is(input, select) {
+		flex: none;
+		width: 100%;
+		font: inherit;
+		padding: 0.35rem 0.5rem;
+		border-radius: var(--radius);
+		border: 1px solid var(--rule);
+		background: var(--sl-color-black);
+		color: var(--sl-color-white);
+	}
+	.viz-plot {
+		margin-top: 0.75rem;
+		cursor: default;
+	}
+</style>

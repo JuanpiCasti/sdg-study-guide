@@ -1,0 +1,99 @@
+---
+title: Tasas nominales, efectivas y equivalentes
+description: Cómo pasar de una TNA a la tasa efectiva del período, de una tasa anual a una mensual, y de una tasa nominal a una real, con los errores típicos que conviene evitar.
+sidebar:
+  label: Tasas equivalentes
+---
+
+import Nota from '../../../components/content/Nota.astro';
+import Definicion from '../../../components/content/Definicion.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Resultado from '../../../components/content/Resultado.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import ConversorTasas from '../../../components/cursada/ConversorTasas.astro';
+import { teaDesdeTna, equivalente, tnaDesdeTea, tasaReal } from '../../../lib/cursada';
+import { pct } from '../../../lib/format';
+
+<Nota titulo="Complemento de la cursada">
+Esta página no resume un capítulo del libro. Todas las fórmulas de la guía piden la tasa **efectiva del mismo período que los flujos**; en los ejercicios las tasas suelen venir como nominales anuales, y esta página muestra cómo convertirlas.
+</Nota>
+
+## Nominal y efectiva
+
+<Definicion termino="Tasa nominal anual (TNA)">
+Una tasa anual **proporcional**: se reparte en partes iguales entre los subperíodos de capitalización. Con capitalización mensual, una TNA del 12% significa un 1% efectivo por mes. No dice cuánto rinde o cuesta el dinero en un año.
+</Definicion>
+
+<Definicion termino="Tasa efectiva">
+La que realmente rinde o cuesta el dinero en un plazo, con la capitalización incluida: los intereses de cada subperíodo ganan intereses en los siguientes. La efectiva anual se abrevia TEA.
+</Definicion>
+
+<Formula id="cu-tea" />
+
+<Ejemplo titulo="Un préstamo al 8% nominal anual con capitalización bimestral">
+
+Hay seis bimestres por año, así que la tasa efectiva de cada bimestre es 8% / 6:
+
+$$
+i_{\text{bimestral}} = \frac{0{,}08}{6} = 0{,}01333 \qquad TEA = (1 + 0{,}01333)^{6} - 1
+$$
+
+<Resultado etiqueta="Tasa efectiva anual" valor={pct(teaDesdeTna(0.08, 6), 2)} nota="Más que el 8% nominal: los intereses de cada bimestre generan intereses en los siguientes." />
+
+</Ejemplo>
+
+Si la capitalización se expresa en días (por ejemplo, plazos fijos «cada 30 días»), se usa la misma idea con los días:
+
+<Formula id="cu-tea-dias" />
+
+## Pasar de un plazo a otro
+
+Dos tasas efectivas de distinto plazo son **equivalentes** si producen el mismo monto final. Se pasa de una a otra con potencias, nunca multiplicando o dividiendo:
+
+<Formula id="cu-equivalente" />
+
+<Ejemplo titulo="De mensual a anual, y de anual a mensual">
+
+Un 5% efectivo mensual equivale a una tasa efectiva anual de
+
+$$
+TEA = (1{,}05)^{12} - 1 = 0{,}7959
+$$
+
+es decir, **{pct(equivalente(0.05, 1, 12), 2)}**. Al revés, la tasa mensual equivalente a una TEA del 79,6% es $$(1{,}796)^{1/12} - 1 \approx 5\%$$.
+
+<Resultado etiqueta="Mensual equivalente a una TEA de 79,6%" valor={pct(equivalente(0.796, 12, 1), 2)} nota={`Dividir la TEA por 12 daría ${pct(0.796 / 12, 2)}: más de un punto y medio de error por mes.`} />
+
+</Ejemplo>
+
+Para expresar una TEA como nominal con otra capitalización (por ejemplo, para comparar ofertas de distintos bancos):
+
+<Formula id="cu-tna-desde-tea" />
+
+Capitalizar más seguido sube la TEA, pero cada vez menos: el límite es la capitalización continua.
+
+<Formula id="cu-continua" />
+
+## Conversor
+
+<ConversorTasas />
+
+## Nominal y real
+
+Las tasas de los préstamos y los plazos fijos son **nominales en otro sentido**: incluyen la inflación esperada. Para saber cuánto rinden en poder de compra se usa la relación del capítulo de [inflación](/evaluacion/criterios/inflacion/):
+
+<Formula id="tasa-real" />
+
+Por ejemplo, una TEA de {pct(teaDesdeTna(0.08, 6), 2)} con una inflación esperada del 5% da una tasa real de **{pct(tasaReal(teaDesdeTna(0.08, 6), 0.05), 2)}**, no del {pct(teaDesdeTna(0.08, 6) - 0.05, 2)} que daría la resta directa.
+
+<Atencion titulo="Errores típicos">
+
+- **Usar la TNA como si fuera efectiva** cuando capitaliza más de una vez por año. Solo coinciden con capitalización anual.
+- **Dividir la TEA por 12** para obtener la mensual. Hay que usar la raíz: $$(1 + TEA)^{1/12} - 1$$.
+- **Mezclar períodos**: descontar flujos anuales con una tasa mensual, o cuotas mensuales con una tasa anual.
+- **Restar la inflación** en lugar de dividir los factores. La resta solo es una aproximación para tasas chicas.
+
+</Atencion>
+
+Una vez que la tasa está en el período correcto, se usa en la [cuota de un préstamo](/cursada/creditos/), en el [VAN](/evaluacion/criterios/van-y-tir/) o en el [costo de la deuda](/evaluacion/costo-de-capital/costo-de-la-deuda/).

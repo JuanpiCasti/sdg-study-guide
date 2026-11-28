@@ -1,0 +1,96 @@
+---
+/**
+ * Versión para imprimir del machete: solo la hoja A4, sin menús.
+ * Acepta ?b=bloque1,bloque2 (bloques a mostrar) y ?pt=7.5 (tamaño de letra).
+ */
+import 'katex/dist/katex.min.css';
+import HojaMachete from '../../components/cursada/HojaMachete.astro';
+import { url } from '../../lib/url';
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>Machete para el parcial | Evaluación de Proyectos</title>
+		<link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+	</head>
+	<body>
+		<nav class="barra">
+			<a href={url('/herramientas/machete/')}>Volver a elegir los bloques</a>
+			<button type="button" data-imprimir>Imprimir o guardar en PDF</button>
+		</nav>
+		<main><HojaMachete /></main>
+		<script>
+			const q = new URLSearchParams(location.search);
+			const hoja = document.querySelector<HTMLElement>('[data-hoja]')!;
+			const b = q.get('b');
+			if (b !== null) {
+				const elegidos = new Set(b.split(',').filter(Boolean));
+				hoja.querySelectorAll<HTMLElement>('[data-bloque]').forEach((s) => (s.hidden = !elegidos.has(s.dataset.bloque!)));
+			}
+			const pt = Number(q.get('pt'));
+			if (pt >= 6 && pt <= 11) hoja.style.setProperty('--pt', `${pt}pt`);
+			document.querySelector('[data-imprimir]')!.addEventListener('click', () => window.print());
+		</script>
+		<style is:global>
+			@page {
+				size: A4;
+				margin: 0;
+			}
+			html,
+			body {
+				margin: 0;
+				background: #e9ebee;
+			}
+			.barra {
+				display: flex;
+				justify-content: center;
+				gap: 1rem;
+				padding: 0.75rem;
+				font: 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+			}
+			.barra a {
+				color: #1a6e5b;
+				font-weight: 600;
+				align-self: center;
+			}
+			.barra button {
+				font: inherit;
+				font-weight: 650;
+				padding: 0.45rem 1rem;
+				border: 0;
+				border-radius: 6px;
+				background: #1a6e5b;
+				color: #fff;
+				cursor: pointer;
+			}
+			main {
+				display: flex;
+				justify-content: center;
+				padding: 0 0 2rem;
+			}
+			main > .hoja {
+				box-shadow: 0 1px 4px #0003, 0 8px 24px #0002;
+			}
+			@media print {
+				html,
+				body {
+					background: #fff;
+				}
+				.barra {
+					display: none;
+				}
+				main {
+					padding: 0;
+					display: block;
+				}
+				main > .hoja {
+					box-shadow: none;
+				}
+			}
+		</style>
+	</body>
+</html>

@@ -1,0 +1,114 @@
+---
+title: El balance y el apalancamiento
+description: Qué muestra el balance (activo, pasivo y patrimonio neto), cómo se conecta con la evaluación de proyectos y cómo la deuda cambia la rentabilidad del patrimonio.
+sidebar:
+  label: Balance y apalancamiento
+---
+
+import Nota from '../../../components/content/Nota.astro';
+import Definicion from '../../../components/content/Definicion.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Resultado from '../../../components/content/Resultado.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import BalanceApalancamiento from '../../../components/cursada/BalanceApalancamiento.astro';
+import { resultadoApalancado } from '../../../lib/cursada';
+import { num, pct } from '../../../lib/format';
+
+export const b = {
+	caja: 67000, banco: 150000, clientes: 15000, inventario: 20500, fijo: 300000,
+	proveedores: 30000, bancarias: 50000, largo: 150000, capital: 300000, resultados: 22500,
+};
+export const ac = b.caja + b.banco + b.clientes + b.inventario;
+export const activo = ac + b.fijo;
+export const pc = b.proveedores + b.bancarias;
+export const pasivo = pc + b.largo;
+export const pn = b.capital + b.resultados;
+export const ilustr = resultadoApalancado({ activo, da: pasivo / activo, r: 0.2, kd: 0.1, t: 0.35 });
+
+<Nota titulo="Complemento de la cursada">
+El libro no explica el balance: lo da por conocido cuando habla del capital de trabajo contable, del valor libro o de la estructura de financiamiento. Esta página repasa lo básico y lo conecta con esos temas.
+</Nota>
+
+## Qué es el balance
+
+<Definicion termino="Balance">
+El estado contable que muestra la situación patrimonial de una empresa **en una fecha**: qué tiene (activo) y cómo lo financió (pasivo y patrimonio neto). También se llama estado de situación patrimonial.
+</Definicion>
+
+Es una foto, no una película: a diferencia del estado de resultados o del flujo de caja, que miden lo que pasó durante un período, el balance muestra saldos en un momento. Todo lo que la empresa tiene lo financiaron terceros o los dueños, por eso los dos lados siempre suman lo mismo.
+
+<Formula id="c16-balance" />
+
+| | Corriente (hasta 12 meses) | No corriente (más de 12 meses) |
+| --- | --- | --- |
+| **Activo**: bienes y derechos | Caja, bancos, clientes, inventario | Terrenos, edificios, maquinaria, rodados, inversiones de largo plazo |
+| **Pasivo**: deudas con terceros | Proveedores, deudas bancarias de corto plazo, sueldos e impuestos a pagar | Préstamos de largo plazo, hipotecas |
+
+El **patrimonio neto** es lo que pertenece a los dueños: el capital que aportaron más las ganancias que dejaron en la empresa.
+
+<Formula id="cu-pn" />
+
+<Ejemplo titulo="Balance de una empresa">
+
+<Tabla
+	primera="Rubro"
+	columnas={['Importe ($)']}
+	filas={[
+		{ label: 'Activo', valores: [null], tipo: 'seccion' },
+		{ label: 'Caja', valores: [b.caja] },
+		{ label: 'Banco', valores: [b.banco] },
+		{ label: 'Clientes', valores: [b.clientes] },
+		{ label: 'Inventario', valores: [b.inventario] },
+		{ label: 'Activo corriente', valores: [ac], tipo: 'subtotal' },
+		{ label: 'Activo fijo', valores: [b.fijo] },
+		{ label: 'Total activo', valores: [activo], tipo: 'total' },
+		{ label: 'Pasivo', valores: [null], tipo: 'seccion' },
+		{ label: 'Proveedores', valores: [b.proveedores] },
+		{ label: 'Deudas bancarias de corto plazo', valores: [b.bancarias] },
+		{ label: 'Pasivo corriente', valores: [pc], tipo: 'subtotal' },
+		{ label: 'Deudas de largo plazo', valores: [b.largo] },
+		{ label: 'Total pasivo', valores: [pasivo], tipo: 'subtotal' },
+		{ label: 'Patrimonio neto', valores: [null], tipo: 'seccion' },
+		{ label: 'Capital', valores: [b.capital] },
+		{ label: 'Resultados acumulados', valores: [b.resultados] },
+		{ label: 'Total patrimonio neto', valores: [pn], tipo: 'subtotal' },
+		{ label: 'Total pasivo + patrimonio neto', valores: [pasivo + pn], tipo: 'total' },
+	]}
+/>
+
+El patrimonio neto da lo mismo por los dos caminos: {num(b.capital)} + {num(b.resultados)} = {num(pn)}, y {num(activo)} − {num(pasivo)} = {num(activo - pasivo)}.
+
+<Resultado etiqueta="Patrimonio neto" valor={`$${num(pn)}`} />
+
+</Ejemplo>
+
+## Del balance a la evaluación del proyecto
+
+La evaluación trabaja con **flujos de caja**, no con saldos contables. Pero varios temas del libro se apoyan en el balance:
+
+- **Capital de trabajo contable.** El método más simple estima la inversión en capital de trabajo como activo corriente menos pasivo corriente. En el ejemplo: {num(ac)} − {num(pc)} = **{num(ac - pc)}**. El libro lo considera apenas una aproximación para el nivel de perfil; ver [Inversión en capital de trabajo](/estudio-financiero/inversiones/capital-de-trabajo/).
+- **Estructura de financiamiento.** Deuda sobre activo ({pct(pasivo / activo, 1)}) y patrimonio sobre activo ({pct(pn / activo, 1)}) son las ponderaciones del [costo de capital promedio ponderado](/evaluacion/costo-de-capital/costo-promedio-ponderado/). El libro advierte que deben reflejar una estructura objetivo y permanente, no necesariamente la del balance de hoy.
+- **Valor libro.** El activo fijo figura a su valor contable: compra menos depreciaciones acumuladas. Al vender un activo, el impuesto se paga sobre la diferencia entre el precio de venta y ese valor libro; ver [Valores de desecho](/estudio-financiero/beneficios/valores-de-desecho/).
+- **Utilidad no es caja.** El resultado contable incluye depreciaciones (que no salen de caja) y ventas a crédito (que todavía no entraron). Por eso el flujo de caja ajusta la utilidad.
+
+<Formula id="cu-autonomia" />
+
+<Atencion titulo="PN sobre activo no es el ROE">
+En el ejemplo, PN / Activo = {num(pn)} / {num(activo)} = {pct(pn / activo, 1)}. Ese número dice qué parte del activo financian los dueños; **no** es una rentabilidad. El [ROE](/evaluacion/criterios/payback-roa-roe-rbc/) necesita un resultado: es la utilidad neta (o el flujo neto, según el libro) dividida por el patrimonio. Con los supuestos del gráfico de abajo, la utilidad neta sería {num(ilustr.un)} y el ROE, {pct(ilustr.roe, 1)}.
+</Atencion>
+
+## Apalancamiento financiero
+
+Financiar parte del activo con deuda cambia la rentabilidad de los dueños. Si los activos rinden más de lo que cuesta la deuda, cada peso prestado deja una diferencia a favor del patrimonio y el ROE sube: **apalancamiento positivo**. Si la deuda cuesta más de lo que rinden los activos, el ROE baja: **apalancamiento negativo**.
+
+<Formula id="cu-roe-apalancado" />
+
+El gráfico parte del balance del ejemplo. El rendimiento operativo del 20%, la tasa de la deuda del 10% y el impuesto del 35% son supuestos ilustrativos para ver el mecanismo.
+
+<BalanceApalancamiento />
+
+<Atencion titulo="Un ROE más alto no sale gratis">
+Con más deuda, el ROE sube cuando el negocio anda bien, pero también cae más cuando anda mal: el patrimonio queda más expuesto. Por eso la rentabilidad que exigen los dueños también sube con el endeudamiento. El libro lo mide con la beta apalancada, en [Costo del patrimonio](/evaluacion/costo-de-capital/costo-del-patrimonio/).
+</Atencion>

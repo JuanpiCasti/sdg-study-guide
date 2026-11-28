@@ -1,0 +1,205 @@
+---
+/**
+ * Interactivo: armar el machete. Se eligen los bloques y el tamaño de letra, y
+ * la vista previa en tamaño A4 indica en vivo si todo entra en una hoja.
+ */
+import HojaMachete from './HojaMachete.astro';
+import { bloques } from '../../data/machete';
+import { url } from '../../lib/url';
+
+const imprimir = url('/machete/imprimir/');
+---
+
+<armar-machete class="not-content" data-imprimir={imprimir}>
+	<fieldset class="bloques">
+		<legend>Bloques</legend>
+		{
+			bloques.map((b) => (
+				<label>
+					<input type="checkbox" value={b.id} checked />
+					{b.titulo}
+				</label>
+			))
+		}
+	</fieldset>
+	<div class="acciones">
+		<label class="letra">
+			Letra
+			<select data-pt>
+				<option value="7">7 pt</option>
+				<option value="7.5">7,5 pt</option>
+				<option value="8">8 pt</option>
+				<option value="8.5" selected>8,5 pt</option>
+				<option value="9">9 pt</option>
+			</select>
+		</label>
+		<p class="medidor" data-medidor data-estado="ok" aria-live="polite">Calculando cuánto ocupa…</p>
+		<a class="btn" data-abrir href={imprimir} target="_blank" rel="noopener">Abrir la versión para imprimir</a>
+	</div>
+	<div class="escala" data-escala>
+		<div class="papel" data-papel><HojaMachete /></div>
+	</div>
+</armar-machete>
+
+<script>
+	class ArmarMachete extends HTMLElement {
+		connectedCallback() {
+			const hoja = this.querySelector<HTMLElement>('[data-hoja]')!;
+			const papel = this.querySelector<HTMLElement>('[data-papel]')!;
+			const escala = this.querySelector<HTMLElement>('[data-escala]')!;
+			const checks = [...this.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+			const pt = this.querySelector<HTMLSelectElement>('[data-pt]')!;
+			const medidor = this.querySelector<HTMLElement>('[data-medidor]')!;
+			const abrir = this.querySelector<HTMLAnchorElement>('[data-abrir]')!;
+
+			const ajustarEscala = () => {
+				const s = Math.min(1, escala.clientWidth / hoja.offsetWidth);
+				papel.style.transform = `scale(${s})`;
+				escala.style.height = `${hoja.offsetHeight * s}px`;
+			};
+
+			const medir = () => {
+				const visibles = [...hoja.querySelectorAll<HTMLElement>('[data-bloque]')].filter((b) => !b.hidden);
+				const sePasa = hoja.scrollWidth > hoja.clientWidth + 1;
+				const cs = getComputedStyle(hoja);
+				const padL = parseFloat(cs.paddingLeft);
+				const padT = parseFloat(cs.paddingTop);
+				const anchoUtil = hoja.clientWidth - padL - parseFloat(cs.paddingRight);
+				const gap = parseFloat(cs.columnGap) || 0;
+				const colW = (anchoUtil + gap) / 3;
+				const altoUtil = hoja.clientHeight - padT - parseFloat(cs.paddingBottom);
+				const ultimo = visibles.at(-1);
+				let lleno = 0;
+				if (ultimo) {
+					const col = Math.floor((ultimo.offsetLeft - padL + 1) / colW);
+					const abajo = ultimo.offsetTop + ultimo.offsetHeight - padT;
+					lleno = (col + Math.min(1, abajo / altoUtil)) / 3;
+				}
+				if (!visibles.length) {
+					medidor.dataset.estado = 'vacio';
+					medidor.textContent = 'No hay bloques elegidos.';
+				} else if (sePasa) {
+					medidor.dataset.estado = 'pasa';
+					medidor.textContent = 'No entra en una hoja: hay que quitar algún bloque o achicar la letra.';
+				} else {
+					medidor.dataset.estado = 'ok';
+					medidor.textContent = `Entra en una hoja A4 (ocupa alrededor del ${Math.round(lleno * 100)}%).`;
+				}
+				const elegidos = checks.filter((c) => c.checked).map((c) => c.value);
+				const q = new URLSearchParams({ b: elegidos.join(','), pt: pt.value });
+				abrir.href = `${this.dataset.imprimir}?${q}`;
+			};
+
+			const aplicar = () => {
+				const elegidos = new Set(checks.filter((c) => c.checked).map((c) => c.value));
+				hoja.querySelectorAll<HTMLElement>('[data-bloque]').forEach((b) => (b.hidden = !elegidos.has(b.dataset.bloque!)));
+				hoja.style.setProperty('--pt', `${pt.value}pt`);
+				ajustarEscala();
+				medir();
+			};
+
+			checks.forEach((c) => c.addEventListener('change', aplicar));
+			pt.addEventListener('change', aplicar);
+			new ResizeObserver(ajustarEscala).observe(escala);
+			document.fonts?.ready.then(aplicar);
+			aplicar();
+		}
+	}
+	customElements.define('armar-machete', ArmarMachete);
+</script>
+
+<style>
+	armar-machete {
+		display: block;
+		margin: 1.25rem 0;
+	}
+	.bloques {
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 0.6rem 0.9rem 0.8rem;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+		gap: 0.3rem 1rem;
+	}
+	.bloques legend {
+		font-weight: 650;
+		font-size: 0.875rem;
+		padding: 0 0.3rem;
+		color: var(--text-2);
+	}
+	.bloques label {
+		display: flex;
+		gap: 0.45rem;
+		align-items: center;
+		font-size: 0.9rem;
+		cursor: pointer;
+	}
+	.bloques input {
+		accent-color: var(--sl-color-accent);
+	}
+	.acciones {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1.25rem;
+		margin: 0.9rem 0;
+	}
+	.letra {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.9rem;
+		font-weight: 500;
+	}
+	.letra select {
+		font: inherit;
+		padding: 0.25rem 0.4rem;
+		border-radius: var(--radius);
+		border: 1px solid var(--rule);
+		background: var(--sl-color-black);
+		color: var(--sl-color-white);
+	}
+	.medidor {
+		flex: 1 1 16rem;
+		margin: 0;
+		padding: 0.45rem 0.7rem;
+		border-radius: var(--radius);
+		font-size: 0.9rem;
+		font-weight: 600;
+		border-left: 4px solid var(--tone-def-bd);
+		background: var(--tone-def-bg);
+	}
+	.medidor[data-estado='pasa'],
+	.medidor[data-estado='vacio'] {
+		border-left-color: var(--tone-err-bd);
+		background: var(--tone-err-bg);
+	}
+	.btn {
+		display: inline-flex;
+		padding: 0.5rem 1rem;
+		border-radius: var(--radius);
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+		font-weight: 650;
+		text-decoration: none;
+	}
+	:root[data-theme='light'] .btn {
+		color: #fff;
+	}
+	.btn:hover {
+		background: var(--sl-color-accent-high);
+	}
+	.escala {
+		position: relative;
+		width: 100%;
+		overflow: hidden;
+	}
+	.papel {
+		position: absolute;
+		top: 0;
+		left: 0;
+		transform-origin: top left;
+		box-shadow: 0 1px 4px #0003, 0 6px 18px #0002;
+	}
+</style>

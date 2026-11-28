@@ -1,0 +1,240 @@
+---
+/**
+ * Interactivo: los tres sistemas de amortización lado a lado, con la misma
+ * escala, y el valor actual del flujo de la deuda a la tasa que elija el lector.
+ * Muestra por qué el interés total no sirve para comparar sistemas.
+ */
+import { SISTEMAS, compararSistemas, cuotasSVG } from '../../lib/cursada';
+import { num, pct } from '../../lib/format';
+
+interface Props {
+	p?: number;
+	i?: number;
+	n?: number;
+	t?: number;
+}
+const { p = 770000, i = 0.796, n = 3, t = 0 } = Astro.props;
+const k = i;
+const res = compararSistemas(p, i, n, t, k);
+const yMax = Math.max(...res.flatMap((s) => s.filas.map((f) => f.cuota))) * 1.05;
+---
+
+<comparador-creditos class="viz not-content" data-ini={JSON.stringify({ p, i, n, t, k })}>
+	<div class="viz-controls campos">
+		<label>Monto <input type="number" data-k="p" min="1" step="any" value={p} inputmode="decimal" /></label>
+		<label>Tasa del préstamo por período (%) <input type="number" data-k="i" min="0" max="200" step="0.1" value={+(i * 100).toFixed(4)} inputmode="decimal" /></label>
+		<label>Cuotas <input type="number" data-k="n" min="1" max="36" step="1" value={n} inputmode="numeric" /></label>
+		<label>Impuesto a las ganancias (%) <input type="number" data-k="t" min="0" max="60" step="1" value={+(t * 100).toFixed(4)} inputmode="decimal" /></label>
+	</div>
+	<div class="viz-controls">
+		<label class="tasa-k">
+			Tasa para traer a valor actual
+			<input type="range" data-k="k" min="0" max={Math.max(1, i * 2)} step="0.001" value={k} />
+			<output data-k-out class="num">{pct(k, 1)}</output>
+		</label>
+		<span class="atajos">
+			<button type="button" data-atajo="i">Igual a la del préstamo</button>
+			<button type="button" data-atajo="kd">Igual a Kd(1 − t)</button>
+		</span>
+	</div>
+	<ul class="viz-legend">
+		<li><span class="viz-key s-2"></span>Interés</li>
+		<li><span class="viz-key s-1"></span>Amortización del capital</li>
+	</ul>
+	<div class="multiples">
+		{
+			res.map((s, idx) => (
+				<figure class="mini">
+					<figcaption>{SISTEMAS[idx].nombre}</figcaption>
+					<div data-graf={s.id} set:html={cuotasSVG(s.filas, yMax, `Cuotas del sistema ${s.corto}`)} />
+				</figure>
+			))
+		}
+	</div>
+	<div class="tabla-wrap">
+		<table class="resumen num">
+			<thead>
+				<tr><th></th>{res.map((s) => <th>{s.corto}</th>)}</tr>
+			</thead>
+			<tbody>
+				<tr><th>Primera cuota</th>{res.map((s) => <td data-c={`${s.id}-primera`}>{num(s.primeraCuota)}</td>)}</tr>
+				<tr><th>Total de cuotas</th>{res.map((s) => <td data-c={`${s.id}-cuotas`}>{num(s.totalCuotas)}</td>)}</tr>
+				<tr><th>Total de intereses</th>{res.map((s) => <td data-c={`${s.id}-intereses`}>{num(s.totalIntereses)}</td>)}</tr>
+				<tr class="destacada">
+					<th>VAN del flujo de la deuda</th>{res.map((s) => <td data-c={`${s.id}-van`}>{num(s.van)}</td>)}
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<p class="veredicto" data-veredicto>
+		Sin impuestos y descontando a la tasa del préstamo, los tres sistemas tienen VAN cero: valen exactamente lo mismo hoy,
+		aunque los intereses totales sean muy distintos.
+	</p>
+</comparador-creditos>
+
+<script>
+	import { compararSistemas, cuotasSVG, type ResumenSistema } from '../../lib/cursada';
+	import { num, pct } from '../../lib/format';
+
+	interface Estado { p: number; i: number; n: number; t: number; k: number }
+
+	function veredicto(e: Estado, res: ResumenSistema[]): string {
+		const kd = e.i * (1 - e.t);
+		const iguales = Math.max(...res.map((s) => s.van)) - Math.min(...res.map((s) => s.van)) < Math.max(1, e.p * 1e-6);
+		if (iguales) {
+			return Math.abs(e.k - e.i) < 1e-6
+				? 'Sin impuestos y descontando a la tasa del préstamo, los tres sistemas tienen VAN cero: valen exactamente lo mismo hoy, aunque los intereses totales sean muy distintos.'
+				: `Descontando al costo efectivo de la deuda, Kd(1 − t) = ${pct(kd, 1)}, los tres sistemas valen lo mismo: la diferencia de intereses la compensa el momento en que se devuelve el capital.`;
+		}
+		const mejor = [...res].sort((a, b) => b.van - a.van)[0];
+		const motivo =
+			e.k > kd
+				? `La tasa elegida (${pct(e.k, 1)}) es mayor que el costo efectivo de la deuda (${pct(kd, 1)}): conviene devolver el capital lo más tarde posible, porque cada peso que queda en el proyecto rinde más de lo que cuesta.`
+				: `La tasa elegida (${pct(e.k, 1)}) es menor que el costo efectivo de la deuda (${pct(kd, 1)}): conviene devolver el capital lo antes posible.`;
+		return `Gana el sistema ${mejor.corto.toLowerCase()}. ${motivo}`;
+	}
+
+	class ComparadorCreditos extends HTMLElement {
+		e!: Estado;
+		connectedCallback() {
+			this.e = JSON.parse(this.dataset.ini!);
+			this.querySelectorAll<HTMLInputElement>('input[data-k]').forEach((inp) =>
+				inp.addEventListener('input', () => {
+					const k = inp.dataset.k as keyof Estado;
+					const v = Number(inp.value);
+					if (!Number.isFinite(v)) return;
+					this.e[k] = k === 'i' || k === 't' ? v / 100 : k === 'n' ? Math.max(1, Math.min(36, Math.round(v))) : v;
+					if (k === 'i') {
+						const r = this.querySelector<HTMLInputElement>('input[data-k="k"]')!;
+						r.max = String(Math.max(1, this.e.i * 2));
+					}
+					this.render();
+				})
+			);
+			this.querySelectorAll<HTMLButtonElement>('[data-atajo]').forEach((b) =>
+				b.addEventListener('click', () => {
+					this.e.k = b.dataset.atajo === 'i' ? this.e.i : this.e.i * (1 - this.e.t);
+					this.querySelector<HTMLInputElement>('input[data-k="k"]')!.value = String(this.e.k);
+					this.render();
+				})
+			);
+		}
+		render() {
+			const e = this.e;
+			if (!(e.p > 0) || !(e.n >= 1)) return;
+			const res = compararSistemas(e.p, e.i, e.n, e.t, e.k);
+			const yMax = Math.max(...res.flatMap((s) => s.filas.map((f) => f.cuota))) * 1.05;
+			for (const s of res) {
+				this.querySelector(`[data-graf="${s.id}"]`)!.innerHTML = cuotasSVG(s.filas, yMax, `Cuotas del sistema ${s.corto}`);
+				this.querySelector(`[data-c="${s.id}-primera"]`)!.textContent = num(s.primeraCuota);
+				this.querySelector(`[data-c="${s.id}-cuotas"]`)!.textContent = num(s.totalCuotas);
+				this.querySelector(`[data-c="${s.id}-intereses"]`)!.textContent = num(s.totalIntereses);
+				this.querySelector(`[data-c="${s.id}-van"]`)!.textContent = num(s.van);
+			}
+			this.querySelector('[data-k-out]')!.textContent = pct(e.k, 1);
+			this.querySelector('[data-veredicto]')!.textContent = veredicto(e, res);
+		}
+	}
+	customElements.define('comparador-creditos', ComparadorCreditos);
+</script>
+
+<style>
+	comparador-creditos {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+	.campos {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+		gap: 0.6rem 1rem;
+	}
+	.campos label {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.25rem;
+		font-size: 0.875rem;
+	}
+	.campos input {
+		width: 100%;
+		font: inherit;
+		padding: 0.35rem 0.5rem;
+		border-radius: var(--radius);
+		border: 1px solid var(--rule);
+		background: var(--sl-color-black);
+		color: var(--sl-color-white);
+		font-variant-numeric: tabular-nums;
+	}
+	.atajos {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+	.atajos button {
+		font: inherit;
+		font-size: 0.8125rem;
+		padding: 0.25rem 0.6rem;
+		border-radius: 999px;
+		border: 1px solid var(--rule);
+		background: transparent;
+		color: var(--sl-color-text-accent);
+		cursor: pointer;
+	}
+	.atajos button:hover {
+		border-color: var(--sl-color-accent);
+	}
+	.multiples {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+		gap: 0.75rem;
+	}
+	.mini {
+		margin: 0;
+	}
+	.mini figcaption {
+		font-size: 0.8125rem;
+		font-weight: 650;
+		color: var(--sl-color-white);
+		margin-bottom: 0.25rem;
+	}
+	.tabla-wrap {
+		overflow-x: auto;
+		margin-top: 0.75rem;
+	}
+	.resumen {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.9rem;
+	}
+	.resumen :is(th, td) {
+		padding: 0.35rem 0.6rem;
+		border-bottom: 1px solid var(--sl-color-hairline-light);
+		text-align: right;
+		white-space: nowrap;
+	}
+	.resumen tbody th {
+		text-align: left;
+		font-weight: 500;
+		color: var(--sl-color-text);
+	}
+	.resumen thead th {
+		color: var(--text-2);
+		font-weight: 600;
+		font-size: 0.8125rem;
+	}
+	.resumen tr.destacada :is(th, td) {
+		font-weight: 700;
+		background: var(--highlight-bg);
+		color: var(--sl-color-white);
+	}
+	.veredicto {
+		margin: 0.75rem 0 0;
+		padding: 0.6rem 0.8rem;
+		border-left: 4px solid var(--tone-def-bd);
+		background: var(--tone-def-bg);
+		border-radius: var(--radius);
+		font-size: 0.9375rem;
+		font-weight: 500;
+	}
+</style>

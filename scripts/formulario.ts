@@ -12,7 +12,11 @@ import { estructura } from '../src/data/estructura';
 const titulos = new Map<number, string>();
 for (const g of estructura) for (const t of g.temas) titulos.set(t.cap, t.titulo);
 
+const CURSADA = 99;
+titulos.set(CURSADA, 'Complementos de la cursada');
+
 const capDe = (id: string) => {
+	if (id.startsWith('cu-')) return CURSADA;
 	const m = id.match(/^c(\d\d)-/);
 	return m ? Number(m[1]) : 15; // las fórmulas del piloto (cap. 15) no tienen prefijo
 };

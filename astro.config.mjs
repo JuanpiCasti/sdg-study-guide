@@ -188,8 +188,20 @@ export default defineConfig({
 					],
 				},
 				{
+					label: 'Complementos de la cursada',
+					items: [
+						{ slug: 'cursada/creditos' },
+						{ slug: 'cursada/tasas-equivalentes' },
+						{ slug: 'cursada/balance' },
+					],
+				},
+				{
 					label: 'Herramientas',
-					items: [{ slug: 'herramientas/formulario' }, { slug: 'herramientas/glosario' }],
+					items: [
+						{ slug: 'herramientas/formulario' },
+						{ slug: 'herramientas/machete' },
+						{ slug: 'herramientas/glosario' },
+					],
 				},
 			],
 		}),
