@@ -1,0 +1,165 @@
+---
+title: Flujos de caja en empresas en marcha
+description: Qué cambia al evaluar inversiones en una empresa que ya funciona, los tipos de proyectos, y el reemplazo de un equipo resuelto con flujos con y sin proyecto y con flujo incremental.
+sidebar:
+  label: Empresas en marcha
+  order: 5
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import FlujoDiagrama from '../../../../components/charts/FlujoDiagrama.astro';
+import { reemplazo as r } from '../../../../data/cap14';
+import { num, pct } from '../../../../lib/format';
+
+Evaluar una inversión en una empresa que ya funciona se diferencia de evaluar un negocio nuevo, sobre todo, porque hay costos y beneficios que **no son relevantes**: los que se observan igual en la situación con proyecto y en la situación sin proyecto. Si se evalúa reemplazar un vehículo, el sueldo del chofer o del guardia de seguridad no cambia con la marca elegida, así que no influye en la decisión. Solo importan los costos y beneficios que modifican la estructura de costos o de ingresos.
+
+## Tipos de proyectos en empresas en marcha
+
+Los más comunes son de reemplazo, ampliación, externalización, internalización y abandono.
+
+**Reemplazo.** Se origina por una capacidad insuficiente de los equipos, costos de operación y mantenimiento que crecen con la antigüedad, una productividad que cae por las horas de detención para reparaciones o una obsolescencia comparativa frente a tecnologías nuevas. Puede ser de tres tipos:
+
+1. sustitución de activos sin cambios en el nivel de operación ni en los ingresos;
+2. sustitución de activos con cambios en el nivel de producción, ventas e ingresos;
+3. sustitución imprescindible de un activo, con o sin cambio en el nivel de operación.
+
+**Ampliación.** Puede hacerse por **sustitución** (cambiar una tecnología pequeña por otra mayor) o por **complemento** (agregar tecnología productiva a la existente).
+
+**Externalización (outsourcing).** Permite concentrar esfuerzos, compartir con el proveedor el riesgo de la inversión, liberar recursos, generar ingresos por la venta de activos y ganar eficiencia al pasar actividades a expertos. Sus desventajas: pérdida de control sobre la actividad, dependencia de las prioridades de terceros, traspaso de información y un costo de operación mayor, porque hay que pagar el margen del proveedor.
+
+<Definicion termino="Proyectos de internalización">
+Traen a la empresa procesos o servicios que hacían terceros. Aumentan la productividad, si logran reducir costos con menos recursos para el mismo nivel de operación, o el nivel de actividad, si aprovechan capacidades ociosas sin agregar recursos.
+</Definicion>
+
+<Definicion termino="Proyectos de abandono">
+Eliminan áreas de negocio no rentables o liberan recursos para invertir en proyectos más rentables.
+</Definicion>
+
+## Dos procedimientos con el mismo resultado
+
+Cualquiera de estos proyectos se puede evaluar de dos maneras:
+
+- **Proyectar por separado** el flujo de la situación actual y el de la situación nueva, y compararlos. Es el procedimiento más fácil de entender.
+- **Proyectar solo el flujo incremental** entre ambas situaciones. Es más rápido, pero más difícil de interpretar.
+
+<Formula id="c14-flujo-incremental" />
+
+## Ejemplo: reemplazo de un equipo de producción
+
+<Ejemplo titulo="Reemplazar un equipo para bajar los costos de operación">
+
+Cifras en miles de pesos.
+
+- **Equipo actual:** se compró hace dos años en $1.000. Hoy se podría vender en $700. Si se sigue usando, dura cinco años más y al final se vende en $100.
+- **Costos de operación** asociados al equipo: $800 por año. **Impuesto:** 10% sobre las utilidades.
+- **Equipo nuevo:** cuesta $1.600. Si se compra, el actual queda fuera de uso y se vende. Dura cinco años, al cabo de los cuales se vende en $240, y reduce los costos de operación en **$300 por año**.
+- Todos los equipos se deprecian un **20% anual** de su valor desde que se compran.
+
+Los ingresos de la empresa se excluyen de los dos flujos porque no cambian con la decisión: se elige la opción de **menor costo actualizado**.
+
+**Situación actual (sin reemplazo)**
+
+No hay inversión en el momento cero, porque el equipo se compró hace dos años. Por la misma razón, solo le quedan **tres años** de depreciación ($200 por año): ya lleva dos depreciándose. En el año 5 se vende en $100 con un valor libro de cero, así que toda la venta es utilidad y paga impuesto.
+
+<Tabla
+	titulo="Flujo de caja sin reemplazo"
+	primera="Concepto"
+	columnas={r.cols}
+	separarCero
+	filas={r.filasSin}
+/>
+
+Los resultados son negativos porque solo hay costos. El impuesto aparece como un **ahorro** (positivo): el libro supone que la empresa tiene otras utilidades contra las que descontar estos costos.
+
+**Situación con reemplazo**
+
+En el momento cero se anotan la venta del equipo actual y el impuesto sobre la utilidad de esa venta. El equipo costó $1.000 hace dos años y ya se depreció $400, así que su **valor contable** es $600. Como se vende en $700, la utilidad contable es $100 y paga 10% de impuesto. El valor libro se vuelve a sumar porque no es una salida de caja.
+
+<Formula id="c14-venta-activo" />
+
+$$
+700 - 0{,}10 \times (700 - 600) = 690
+$$
+
+Con la compra del equipo nuevo, el momento cero queda en $$690 - 1.600 = -910$$. El equipo nuevo se deprecia $$1.600 \times 0{,}20 = 320$$ por año y llega al año 5 totalmente depreciado, así que su venta en $240 también es utilidad completa.
+
+<Tabla
+	titulo="Flujo de caja con reemplazo"
+	primera="Concepto"
+	columnas={r.cols}
+	separarCero
+	filas={r.filasCon}
+/>
+
+**Comparación de los dos flujos**
+
+<Tabla
+	titulo="Flujos diferenciales"
+	primera="Concepto"
+	columnas={r.cols}
+	separarCero
+	filas={[
+		{ label: 'Con reemplazo', valores: r.con },
+		{ label: 'Sin reemplazo', valores: r.sin.map((v, t) => (t === 0 ? null : v)) },
+		{ label: 'Diferencia', valores: r.diferencia, tipo: 'total' },
+	]}
+/>
+
+**El flujo incremental, de una sola vez**
+
+El mismo resultado se obtiene proyectando directamente qué **diferencias** produce el reemplazo en cada partida: la venta del equipo actual hoy (700) y la diferencia de ventas al final ($$240 - 100 = 140$$); el ahorro de costos (300 por año); la diferencia de depreciación ($$320 - 200 = 120$$ en los años 1 a 3, y los 320 completos en los años 4 y 5, cuando el equipo actual ya no se depreciaría); el valor libro del equipo vendido y la inversión.
+
+<Tabla
+	titulo="Flujo de caja incremental"
+	primera="Concepto"
+	columnas={r.cols}
+	separarCero
+	filas={r.filasInc}
+/>
+
+<FlujoDiagrama
+	flujos={r.incremental.map((v) => Math.round(v))}
+	titulo="Flujo incremental del reemplazo"
+	alto={220}
+	caption="Se invierten 910 hoy para ahorrar costos durante cinco años. En los años 4 y 5 el ahorro neto es mayor: el equipo actual ya no daría depreciación y, al final, el nuevo se vende por más."
+/>
+
+<Verificacion
+	chequeos={[
+		...r.libro.sin.slice(1).map((v, k) => ({ que: `Flujo sin reemplazo, año ${k + 1}`, libro: v, calculado: r.sin[k + 1] })),
+		...r.libro.con.map((v, t) => ({ que: `Flujo con reemplazo, año ${t}`, libro: v, calculado: r.con[t] })),
+		...r.libro.diferencia.map((v, t) => ({ que: `Flujo incremental, año ${t}`, libro: v, calculado: r.incremental[t] })),
+	]}
+/>
+
+Los dos procedimientos dan el mismo flujo. El reemplazo conviene si los ahorros futuros actualizados superan la **inversión diferencial** de 910 del momento cero.
+
+<Resultado etiqueta="TIR del flujo incremental" valor={pct(r.tirIncremental, 2)} nota="El libro no fija la tasa de descuento de este ejemplo. Con esta TIR, el reemplazo conviene si la tasa exigida es menor; con una tasa mayor, conviene seguir con el equipo actual." />
+
+</Ejemplo>
+
+<Atencion titulo="Qué hace distinto al flujo incremental">
+En el año 4 el resultado antes de impuesto incremental es negativo (−20): ese año el ahorro de costos (300) es menor que la depreciación adicional (320). Aun así el flujo del año es positivo, porque la depreciación no sale de la caja y además ahorra impuesto. Mirar solo el resultado contable llevaría a una conclusión equivocada.
+</Atencion>
+
+<Puente titulo="Puente con la cursada: «todo es incremental»">
+La cursada resume esta lógica con la frase **«todo es incremental»**: en un proyecto dentro de una empresa en marcha solo entran las diferencias (si sube un sueldo, va la diferencia y no el sueldo completo), y lo que no cambia con la decisión queda afuera. La venta del equipo actual se mostraría en una línea de **resultado por venta de activos**, $$VV - VL = 700 - 600 = 100$$, que paga IIGG, con el VL sumado después como GND. Y los resultados negativos generan un crédito de impuesto solo si la empresa tiene otras ganancias para compensar, que es lo que el libro supone aquí.
+</Puente>
+
+## Costos relevantes y costos sepultados
+
+Los **costos diferenciales** expresan cuánto suben o bajan los costos totales con cada alternativa, comparados con una situación base, que suele ser la vigente. Son los que deben usarse para decidir. El análisis de una sustitución consiste justamente en eso: ver si el ahorro en gastos fijos y variables que produce el equipo nuevo alcanza para cubrir la inversión adicional y remunerar el capital a una tasa acorde con el riesgo. Para identificar las diferencias conviene establecer antes las funciones de costos de cada alternativa; al compararlas, se eliminan las partidas que no aplican.
+
+<Definicion termino="Costos sepultados">
+Obligaciones de pago contraídas en el pasado, aunque una parte esté todavía pendiente. Tienen un carácter inevitable, así que son irrelevantes para la decisión: la deuda contraída y no pagada debe responderse cualquiera sea la alternativa que se elija.
+</Definicion>
+
+Un costo sepultado aparece en el ejemplo de la [estructura del flujo](/estudio-financiero/flujos-de-caja/estructura/): el estudio de viabilidad ya pagado no entra en la inversión inicial, aunque su amortización sí ahorra impuestos.

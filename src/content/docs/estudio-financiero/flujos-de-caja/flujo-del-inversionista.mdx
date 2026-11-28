@@ -1,0 +1,237 @@
+---
+title: Flujo de caja del inversionista
+description: Cómo se incorpora un préstamo al flujo de caja, la tabla de desarrollo del crédito con cuota constante, el flujo del inversionista del ejemplo y el costo efectivo de la deuda.
+sidebar:
+  label: Flujo del inversionista
+  order: 3
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import EsquemaFlujo from '../../../../components/cap14/EsquemaFlujo.astro';
+import TablaPrestamo from '../../../../components/cap14/TablaPrestamo.astro';
+import FlujosComparados from '../../../../components/cap14/FlujosComparados.astro';
+import { proyecto, inversionista as inv, prestamo as pr, escudo as e, periodos } from '../../../../data/cap14';
+import { num, pct } from '../../../../lib/format';
+
+El flujo de la página anterior mide la rentabilidad de **toda la inversión**, sin importar de dónde salen los fondos.
+
+<Definicion termino="Flujo de la rentabilidad de los activos">
+El flujo del proyecto: mide la rentabilidad de toda la inversión, independientemente del origen de los recursos, considerando el valor comercial de los activos.
+</Definicion>
+
+<Definicion termino="Rentabilidad del patrimonio">
+La rentabilidad de los recursos propios. Para medirla hay que agregar al flujo el efecto del financiamiento, es decir, el impacto económico del apalancamiento.
+</Definicion>
+
+Incorporar un préstamo exige tres cambios:
+
+1. **Separar cada cuota en interés y amortización.** Los intereses son un gasto afecto a impuesto y se restan **antes** de calcularlo. La amortización (la devolución del capital) no cambia la riqueza de la empresa, así que no afecta el impuesto y se resta **después**.
+2. **Sumar el préstamo** como ingreso no afecto a impuesto en el momento en que se recibe. Por diferencia queda lo que el inversionista pone con recursos propios.
+3. Mantener todo lo demás igual.
+
+Hay dos caminos que llevan al mismo resultado: adaptar la estructura general, incorporando la deuda en cada etapa (esta página), o calcular por separado el flujo del proyecto y el de la deuda y sumarlos, lo que algunos llaman **flujo ajustado** (ver [Flujo de la deuda y VAN ajustado](/estudio-financiero/flujos-de-caja/flujo-de-la-deuda/)).
+
+<EsquemaFlujo
+	titulo="Estructura del flujo de caja del inversionista"
+	marca="deuda"
+	lineas={[
+		{ op: '+', texto: 'Ingresos afectos a impuestos' },
+		{ op: '−', texto: 'Egresos afectos a impuestos' },
+		{ op: '=', texto: 'EBITDA' },
+		{ op: '−', texto: 'Intereses del préstamo', nueva: true },
+		{ op: '−', texto: 'Gastos no desembolsables' },
+		{ op: '=', texto: 'Resultado antes de impuesto' },
+		{ op: '−', texto: 'Impuesto' },
+		{ op: '=', texto: 'Resultado después de impuesto' },
+		{ op: '+', texto: 'Ajustes por gastos no desembolsables' },
+		{ op: '−', texto: 'Egresos no afectos a impuestos' },
+		{ op: '+', texto: 'Beneficios no afectos a impuestos' },
+		{ op: '+', texto: 'Préstamo', nueva: true },
+		{ op: '−', texto: 'Amortización de la deuda', nueva: true },
+		{ op: '=', texto: 'Flujo de caja' },
+	]}
+	caption="Las tres líneas destacadas son las que agrega el financiamiento."
+/>
+
+<Formula id="c14-flujo-inversionista" />
+
+## La tabla de desarrollo del crédito
+
+Para el mismo proyecto de la página anterior, el inversionista obtiene un **préstamo inicial de $80 millones**, a una tasa de interés **real del 8%**, que se paga en **ocho cuotas anuales iguales**. Lo primero es calcular la cuota y cómo se reparte cada una entre intereses y amortización.
+
+<Formula id="c14-cuota" />
+
+Con los datos del ejemplo (en miles de pesos):
+
+$$
+C = 80.000 \cdot \frac{0{,}08\,(1+0{,}08)^{8}}{(1+0{,}08)^{8} - 1} = 80.000 \cdot \frac{0{,}148074}{0{,}850930} = 13.921
+$$
+
+<Errata>
+En la fórmula de la cuota el libro escribe «C = P =» donde corresponde un producto, $$C = P \cdot \tfrac{i(1+i)^n}{(1+i)^n - 1}$$. Y al reemplazar los datos omite el $$-1$$ del denominador: tal como está impreso, el cociente daría 0,08 y la cuota, 6.400, que es solo el interés del primer año. La cuota correcta, 13.921, es la que figura en la tabla.
+</Errata>
+
+En una planilla, la cuota es `=PAGO(8%; 8; -80000)`. El préstamo va con signo negativo para que la cuota salga positiva.
+
+La tabla de desarrollo separa cada cuota: el interés es el saldo al inicio del año por la tasa, y la amortización es lo que queda de la cuota.
+
+<Formula id="c14-desarrollo-credito" />
+
+<Ejemplo titulo="Préstamo de $80 millones al 8% en ocho cuotas iguales">
+
+<Tabla
+	titulo="Tabla de desarrollo del crédito (miles de pesos)"
+	primera="Año"
+	columnas={['Saldo inicial', 'Cuota', 'Interés', 'Amortización', 'Saldo final']}
+	contable={false}
+	filas={pr.filas.map((f) => ({
+		label: String(f.periodo),
+		valores: [f.saldoInicial, f.cuota, f.interes, f.amortizacion, f.saldoFinal],
+	}))}
+/>
+
+En el primer año el interés es $$80.000 \times 0{,}08 = 6.400$$ y la amortización, $$13.921 - 6.400 = 7.521$$. El saldo baja a 72.479 y el interés del segundo año, a 5.798. Como el saldo cae, cada año se paga menos interés y se amortiza más capital. En total se pagan {num(pr.totalIntereses)} de intereses.
+
+<Resultado etiqueta="Cuota anual" valor={num(pr.cuota)} nota="Ocho cuotas iguales devuelven los 80.000 más los intereses del 8% sobre el saldo." />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Cuota', libro: pr.libro.cuota, calculado: pr.cuota },
+		...pr.filas.flatMap((f, k) => [
+			{ que: `Saldo inicial del año ${f.periodo}`, libro: pr.libro.saldo[k], calculado: f.saldoInicial },
+			{ que: `Interés del año ${f.periodo}`, libro: pr.libro.interes[k], calculado: f.interes },
+			{ que: `Amortización del año ${f.periodo}`, libro: pr.libro.amortizacion[k], calculado: f.amortizacion },
+		]),
+	]}
+/>
+
+</Ejemplo>
+
+La tabla se puede reproducir con otros datos. Los dos ejemplos del capítulo están cargados como punto de partida:
+
+<TablaPrestamo />
+
+<Puente titulo="Puente con la cursada: sistemas de amortización">
+El préstamo de cuotas iguales del libro es el que la cursada llama **sistema francés**, y se calcula igual: cuota con `PAGO` e interés = saldo × tasa. En la cursada también se usan el **sistema alemán**, con amortización constante ($$A_t = P/n$$) y cuotas decrecientes, y el **sistema americano**, en el que se pagan solo intereses y todo el capital vuelve en la última cuota. En el flujo se tratan igual: intereses antes del impuesto, amortización después. El selector del interactivo permite compararlos.
+</Puente>
+
+## El flujo del inversionista del ejemplo
+
+Con el préstamo, los intereses y la amortización de cada año, el flujo queda así:
+
+<Errata titulo="Fe de erratas: la tabla del flujo del inversionista">
+El libro anuncia el flujo del inversionista, pero la tabla que imprime es una copia del flujo del proyecto: no tiene el préstamo, ni los intereses, ni la amortización, y en el momento cero muestra 124.350. El texto, en cambio, dice que la inversión neta baja a 44.350, que es lo que corresponde. La tabla siguiente es el flujo armado con la estructura del inversionista.
+</Errata>
+
+<Tabla
+	titulo="Flujo de caja del inversionista (miles de pesos)"
+	primera="Concepto"
+	columnas={periodos(10)}
+	separarCero
+	filas={inv.filas}
+/>
+
+<FlujosComparados
+	titulo="Flujo del proyecto y flujo del inversionista"
+	categorias={periodos(9)}
+	series={[
+		{ label: 'Flujo del proyecto', cls: 's-1', valores: proyecto.flujo.slice(0, 10) },
+		{ label: 'Flujo del inversionista', cls: 's-2', valores: inv.flujo.slice(0, 10) },
+	]}
+	yLabel="Miles de pesos"
+	caption={`El préstamo reduce el aporte propio del momento cero de ${num(-proyecto.flujo[0])} a ${num(inv.inversionNeta)}; a cambio, de los años 1 a 8 el inversionista recibe menos, porque paga la cuota neta del ahorro tributario. El año 10, que no se muestra, es igual en los dos flujos (${num(inv.flujo[10])}): la deuda ya está pagada.`}
+/>
+
+<Resultado etiqueta="Aporte propio en el momento cero" valor={num(inv.inversionNeta)} nota={`Inversión total ${num(-proyecto.flujo[0])} menos el préstamo de ${num(pr.p)}.`} />
+<Resultado etiqueta="TIR del proyecto / TIR del inversionista" valor={`${pct(proyecto.tir, 2)} / ${pct(inv.tir, 2)}`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Inversión neta del inversionista', libro: inv.libro.inversionNeta, calculado: inv.inversionNeta },
+		{ que: 'TIR de los recursos propios', libro: inv.libro.tir, calculado: inv.tir, decimales: 2, formato: 'pct' },
+	]}
+>
+Igual que en el flujo del proyecto, la TIR del libro corresponde al ejemplo calculado con un impuesto del 15%: con esa tasa, la TIR del inversionista es {pct(proyecto.con15.tirInversionista, 2)}.
+</Verificacion>
+
+La rentabilidad de los recursos propios es **mayor** que la del proyecto porque el préstamo cuesta 8% (y, neto del ahorro tributario, menos: $$8\% \times 0{,}8 = 6{,}4\%$$), mientras que el proyecto rinde más que eso. La diferencia entre lo que rinden los activos y lo que cuesta la deuda queda para el inversionista. En el año 5, en cambio, su flujo es negativo: la ampliación coincide con el pago de la cuota.
+
+<Atencion titulo="Cada TIR se compara con su propia tasa">
+La TIR del proyecto se compara con la tasa exigida a los **activos**; la del inversionista, con la tasa exigida al **patrimonio**, que es mayor porque el inversionista endeudado asume más riesgo. Que la TIR del inversionista sea más alta no significa, por sí solo, que convenga endeudarse. Las tasas se estiman en [Costo de capital](/evaluacion/costo-de-capital/) y la separación entre inversión y financiamiento se desarrolla en [VAN y TIR ajustados](/evaluacion/criterios/van-y-tir-ajustados/).
+</Atencion>
+
+<Puente titulo="Puente con la cursada: el mismo flujo con el formato de la cursada">
+La cursada suele armar directamente este flujo, el del inversionista. Con su orden y sus nombres, las cifras del ejemplo quedan así:
+
+<Tabla
+	primera="Concepto"
+	columnas={periodos(10)}
+	separarCero
+	filas={inv.cursada.filas}
+/>
+
+El flujo final es idéntico. Cambian tres cosas de presentación: el EBITDA queda solo operativo (28.840 en el año 8, sin la venta de la máquina); la venta aparece como **resultado por venta de activos** de $$2.500 - 2.000 = 500$$; y los intereses se restan después del EBIT. La última línea del libro, el valor de desecho económico, no tiene equivalente en la cursada, que en su lugar vendería los activos y recuperaría el capital de trabajo al final del horizonte. Para la tasa de descuento rige lo mismo que en el libro: este flujo se descuenta a la tasa exigida al patrimonio, no a un costo promedio ponderado que ya incluye la deuda.
+</Puente>
+
+## Costo de la deuda y costo efectivo de la deuda
+
+Como los gastos financieros se deducen del resultado antes de impuesto, la deuda reduce la base imponible y, con ella, el impuesto.
+
+<Definicion termino="Beneficio tributario de la deuda">
+El ahorro de impuesto que genera endeudarse, porque los intereses son un gasto deducible.
+</Definicion>
+
+Por ese efecto se distinguen dos medidas: el **costo de la deuda**, que es el gasto por intereses, y el **costo efectivo de la deuda**, que es ese mismo gasto neto del ahorro tributario.
+
+<Ejemplo titulo="El mismo negocio, sin deuda y con deuda">
+
+Los dos flujos son idénticos salvo por $1.000 de intereses. El impuesto es del 20%.
+
+<Tabla
+	primera="Concepto"
+	columnas={['Sin deuda', 'Con deuda']}
+	filas={[...e.filas, { label: 'Diferencial', valores: [e.diferencial, null], tipo: 'resultado' }]}
+/>
+
+Cabría esperar que el flujo con deuda fuera $1.000 menor. Es solo {num(e.diferencial)} menor: los intereses bajan la base imponible en 1.000 y el impuesto en $$1.000 \times 0{,}20 = 200$$. El costo de la deuda sigue siendo 1.000, pero lo que efectivamente le cuesta a la empresa es 800.
+
+<Verificacion
+	chequeos={[
+		{ que: 'Flujo neto sin deuda', libro: e.libro.flujoSin, calculado: e.sin.flujo[0] },
+		{ que: 'Flujo neto con deuda', libro: e.libro.flujoCon, calculado: e.con.flujo[0] },
+		{ que: 'Diferencial', libro: e.libro.diferencial, calculado: e.diferencial },
+	]}
+/>
+
+</Ejemplo>
+
+<Formula id="c14-ced" />
+
+$$
+CED = 1.000 \times (1 - 0{,}20) = 800
+$$
+
+Lo mismo vale para la tasa. Si esos $1.000 de interés vienen de una deuda inicial de $10.000 al 10% anual, con un año de gracia, la tasa de la deuda es 10%, pero la que la empresa termina pagando, descontado el ahorro tributario, es menor:
+
+<Formula id="c14-ted" />
+
+$$
+TED = 10\% \times (1 - 0{,}20) = 8\%
+$$
+
+<Nota titulo="El ahorro necesita utilidades">
+El ahorro tributario existe porque hay un impuesto que reducir. Si el resultado antes de impuesto fuera negativo y la empresa no tuviera otras utilidades contra las que compensarlo, los intereses no ahorrarían nada ese año.
+</Nota>
+
+<Puente>
+La tasa efectiva de la deuda es el **Kd (1 − t)** con el que la cursada entra el costo de la deuda en el costo promedio ponderado de capital (WACC). El cálculo de las tasas está en [Costo de capital](/evaluacion/costo-de-capital/).
+</Puente>

@@ -1,0 +1,136 @@
+---
+title: Construcción de flujos de caja
+description: Para qué se arma un flujo de caja, cuáles son sus elementos, cómo entran los impuestos y los gastos no desembolsables, y cómo se elige el horizonte de evaluación.
+sidebar:
+  label: Elementos y horizonte
+  order: 1
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import FinalidadesFlujo from '../../../../components/cap14/FinalidadesFlujo.astro';
+import { discountFactor } from '../../../../lib/finance';
+
+El flujo de caja es la pieza central de la evaluación: el VAN, la TIR y los demás criterios se calculan sobre él, así que la confiabilidad de sus cifras define la validez de los resultados. La información de base sale de los estudios de mercado, técnico, organizacional y financiero. Al armarlo se agregan datos que ningún otro estudio entrega: el efecto tributario de la depreciación y de la amortización de los activos intangibles, el valor residual, las utilidades y las pérdidas, y la carga financiera de los préstamos.
+
+El capítulo se divide en estas páginas:
+
+- **Elementos y horizonte** (esta página): qué componentes tiene todo flujo y cuántos períodos abarca.
+- [Estructura del flujo](/estudio-financiero/flujos-de-caja/estructura/): el ordenamiento general y un ejemplo completo a diez años.
+- [Flujo del inversionista](/estudio-financiero/flujos-de-caja/flujo-del-inversionista/): cómo se incorpora un préstamo y el ahorro tributario de los intereses.
+- [Flujo de la deuda y VAN ajustado](/estudio-financiero/flujos-de-caja/flujo-de-la-deuda/): el mismo resultado calculando por separado la deuda, y hasta dónde conviene endeudarse.
+- [Empresas en marcha](/estudio-financiero/flujos-de-caja/empresas-en-marcha/): flujos con y sin proyecto, y flujo incremental.
+- [EBITDA](/estudio-financiero/flujos-de-caja/ebitda/): qué mide y por qué no es un flujo de caja.
+
+## Para qué se arma el flujo
+
+El problema más común al construir un flujo de caja es que puede tener **fines distintos**: medir la rentabilidad del proyecto, la de los recursos propios o la capacidad de pago frente a los préstamos que lo financian. El flujo también cambia según cómo se financie (con deuda, con leasing, con otras fuentes) y según se trate de crear una empresa nueva o de un proyecto dentro de una empresa que ya funciona.
+
+<FinalidadesFlujo />
+
+<Atencion titulo="Primero, qué se evalúa y para qué">
+Si no se define con claridad el objetivo de la evaluación, aparecen confusiones sobre qué partidas incluir. Un mismo proyecto da un flujo para medir la rentabilidad de la inversión total y otro distinto para medir la de los recursos propios.
+</Atencion>
+
+## Los cuatro elementos del flujo
+
+Todo flujo de caja se compone de cuatro elementos básicos:
+
+1. Los **egresos iniciales** de fondos.
+2. Los **ingresos y egresos de operación**.
+3. El **momento** en que ocurren esos ingresos y egresos.
+4. El **valor de desecho** o de salvamento del proyecto.
+
+<Definicion termino="Egresos iniciales">
+El total de la inversión requerida para la puesta en marcha del proyecto.
+</Definicion>
+
+El capital de trabajo es una excepción parcial: no tiene que desembolsarse completo antes de operar. Al inicio basta con lo necesario para financiar el primer período, y los aumentos posteriores se registran cuando el nivel de operación crece (el cálculo del capital de trabajo está en [Las inversiones del proyecto](/estudio-financiero/inversiones/)).
+
+<Definicion termino="Ingresos y egresos de operación">
+Todas las entradas y salidas **reales** de caja de la operación.
+</Definicion>
+
+Es habitual estimarlos con criterios contables, pero la contabilidad registra lo **devengado**, que no siempre coincide con el movimiento de caja. Una venta a crédito se contabiliza completa como ingreso aunque se cobre después; el costo de ventas incluye solo lo vendido y deja afuera lo que se fabricó para inventario. Esa diferencia entre devengado y efectivo es justamente lo que financia el **capital de trabajo**.
+
+### Los momentos del flujo
+
+El flujo se expresa en **momentos**: intervalos que pueden ser meses, trimestres, semestres o años. Cuál usar depende de la magnitud y la relevancia de los flujos; el costo de oportunidad de los recursos pesa en esa elección.
+
+<Definicion termino="Momento cero">
+El período que refleja todos los egresos previos a la puesta en marcha del proyecto.
+</Definicion>
+
+Si durante el horizonte hay que **reemplazar un activo**, se usa una convención: en el momento del reemplazo se anotan a la vez el ingreso por la venta del equipo viejo y el egreso por la compra del nuevo. Así se evitan las distorsiones que provocarían la fecha real en que se logra vender el equipo usado o las condiciones de crédito del nuevo.
+
+El cuarto elemento, el valor de desecho, se estudia en [Beneficios del proyecto](/estudio-financiero/beneficios/).
+
+## Impuestos y gastos no desembolsables
+
+Los costos del flujo vienen de los estudios anteriores, que definen los recursos de cada área y su costo. Hay un egreso que ninguno de ellos calcula: el **impuesto a las utilidades** (los antecedentes tributarios se reúnen en el estudio legal).
+
+Para calcularlo hay que incluir gastos contables que no son movimientos de caja pero reducen la utilidad sobre la que se paga el impuesto:
+
+<Definicion termino="Gastos no desembolsables">
+Gastos deducibles para fines tributarios que no ocasionan salidas de caja: la **depreciación** de los activos fijos, la **amortización** de los activos intangibles y el **valor libro** (o contable) de los activos que se venden.
+</Definicion>
+
+La salida de caja ocurre cuando se compra el activo. La depreciación es un gasto **contable** que reconoce la pérdida de valor por el uso y, al hacerlo, reduce el impuesto: cuanto mayor la depreciación, menor el ingreso gravable (la **base imponible**) y menor el impuesto a pagar.
+
+### Depreciación lineal, sin valor residual
+
+Hay muchos métodos de depreciación, pero en los estudios de viabilidad se acepta la convención de usar el **lineal** (o de línea recta) y sin valor residual: el activo se deprecia completo, en partes iguales cada año.
+
+<Formula id="c14-depreciacion-lineal" />
+
+La razón es que la depreciación solo afecta la rentabilidad por su efecto sobre los impuestos. Con cualquier método el ahorro tributario total es el mismo; lo único que cambia es **cuándo** ocurre. Como esa diferencia es marginal, se elige el método más simple, que además da el escenario más conservador.
+
+Por ejemplo, obras físicas por $60 millones que la ley permite depreciar en 20 años generan una depreciación de $3 millones por año. Si se vendieran después de 8 años, su valor libro sería $$60 - 3 \cdot 8 = 36$$ millones.
+
+## Clasificación de los costos
+
+Una clasificación usual agrupa los costos según el objeto del gasto:
+
+| Tipo | Qué incluye |
+| --- | --- |
+| **Costos de fabricación directos** | Materiales directos y mano de obra directa (remuneraciones, previsión social, indemnizaciones, gratificaciones y otros pagos ligados al sueldo). |
+| **Costos de fabricación indirectos** (gastos de fabricación) | Mano de obra indirecta (jefes de producción, choferes, mantenimiento, limpieza, seguridad), materiales indirectos (repuestos, combustibles, lubricantes, útiles de aseo) y gastos indirectos (energía, comunicaciones, seguros, arriendos, depreciaciones). |
+| **Gastos de venta** | Gastos laborales del área, comisiones de ventas y cobranzas, publicidad, empaques, transporte y almacenamiento. |
+| **Gastos generales y de administración** | Gastos laborales, de representación, seguros, alquileres, materiales y útiles de oficina, depreciación de edificios administrativos y equipos de oficina, impuestos. |
+| **Gastos financieros** | Intereses de los préstamos, cuando el proyecto se financia con terceros. |
+| **Otros gastos** | Estimación de incobrables y un castigo por imprevistos, normalmente un porcentaje del total de gastos. |
+
+Los gastos de venta y los generales y de administración forman, juntos, los **gastos de operación**.
+
+## Horizonte de evaluación
+
+<Definicion termino="Horizonte de evaluación">
+El número de períodos que abarca el flujo de caja. Depende de las características de cada proyecto.
+</Definicion>
+
+- **Vida útil previsible.** Si el proyecto tiene una vida útil que se puede prever y no es muy larga, lo más conveniente es construir el flujo para ese número de años.
+- **Sin permanencia definida.** Hay que fijar un horizonte que permita juzgar la decisión en el largo plazo. Pero "largo plazo" es relativo: un terminal portuario tarda mucho más en recuperar la inversión que un local de comida rápida, así que necesita un horizonte mayor (aunque parte de la diferencia puede corregirse en el valor de desecho).
+- **Obsolescencia.** Cuanto más rápido es el ciclo de vida del producto, más corto debe ser el horizonte. Un diseño textil, expuesto a la obsolescencia social y cultural, se evalúa a menos años que un proyecto de envasado de sal.
+- **Estabilidad del entorno.** Con menos estabilidad política, económica, social, regulatoria, ambiental o tecnológica, los flujos proyectados son menos creíbles y es casi imposible validarlos a muchos años. A mayor estabilidad, horizonte más largo.
+- **El cálculo del VAN.** Cuanto más lejano el flujo, mayor el factor de descuento y menor su valor presente, sobre todo con tasas altas.
+
+Algunas decisiones parciales pueden evaluarse con un horizonte distinto del proyecto: por ejemplo, si la limpieza de oficinas y planta conviene hacerla con personal propio o tercerizada. Esa decisión se resuelve a menos años y su resultado se proyecta después en el flujo del proyecto.
+
+<Tabla
+	titulo="Valor actual de $100 recibidos en el año indicado"
+	primera="Año"
+	columnas={['al 8%', 'al 12%', 'al 20%']}
+	decimales={1}
+	filas={[5, 10, 20, 30, 50].map((n) => ({
+		label: String(n),
+		valores: [0.08, 0.12, 0.2].map((i) => 100 * discountFactor(i, n)),
+	}))}
+	nota="Cálculo ilustrativo, no está en el libro. A 12%, un flujo del año 20 vale hoy la décima parte de su monto; a 20%, uno del año 30 casi no pesa."
+/>
+
+<Atencion titulo="Horizonte no es lo mismo que vida útil">
+En una **concesión**, el plazo del proyecto está acotado por el de la concesión. Aun así, si la concesión es a 50 años, la conveniencia económica probablemente se puede juzgar con un horizonte bastante menor: no hace falta proyectar toda la vida útil, y los flujos posteriores pueden incluirse en el **valor de desecho económico**.
+</Atencion>
