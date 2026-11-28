@@ -1,0 +1,117 @@
+---
+title: Análisis de riesgo
+description: Qué es el riesgo de un proyecto, en qué se diferencia de la incertidumbre y cómo se identifican y clasifican sus fuentes antes de medirlo.
+sidebar:
+  label: Riesgo e incertidumbre
+  order: 1
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import FuentesRiesgo from '../../../../components/cap17/FuentesRiesgo.astro';
+import MatrizRiesgo from '../../../../components/cap17/MatrizRiesgo.astro';
+import SensibilidadCemento from '../../../../components/cap17/SensibilidadCemento.astro';
+
+Hasta ahora, los criterios de evaluación se aplicaron sobre un **caso base**: el escenario de mayor probabilidad, tratado como si sus flujos fueran ciertos. Pero un flujo de caja es una proyección, y depende de muchas variables que nadie controla del todo. Evaluar un solo flujo, sin preguntarse cuánto puede desviarse, es un análisis precario.
+
+Anticipar todo lo que puede pasar y que afecta los flujos es uno de los mayores desafíos de quien prepara y evalúa un proyecto. Este capítulo trata ese problema en tres pasos: **identificar**, **clasificar** y **medir** el riesgo, y después ve los métodos para incorporarlo a la evaluación. El riesgo de cartera (cómo se reduce al diversificar entre varias inversiones) queda fuera.
+
+## Riesgo e incertidumbre
+
+<Definicion termino="Riesgo de un proyecto">
+La variabilidad de los flujos de caja efectivos respecto de los estimados en el caso base. Cuanto mayor es esa variabilidad, mayor es el riesgo, y se refleja en la variabilidad de los rendimientos, que se calculan sobre esos flujos.
+</Definicion>
+
+Hay **riesgo** cuando una decisión tiene más de un resultado posible y la probabilidad de cada uno se conoce o puede estimarse. Hay **incertidumbre** cuando ni siquiera se sabe a qué escenarios puede enfrentarse el proyecto, con qué probabilidad ni con qué efecto económico.
+
+<Definicion termino="Incertidumbre">
+La situación en la que los resultados posibles de una estrategia no se conocen y, por lo tanto, sus probabilidades de ocurrencia no se pueden cuantificar.
+</Definicion>
+
+Un inversionista que conoce los escenarios posibles, sus probabilidades y sus efectos decide **bajo riesgo, pero no bajo incertidumbre**. Si no conoce nada de eso, decide bajo incertidumbre y bajo riesgo a la vez.
+
+Una distinción menos estricta dice que el riesgo es la **dispersión** de la distribución de probabilidades de una variable o de un resultado, y la incertidumbre es el grado de **desconfianza** en que esa distribución estimada sea la correcta.
+
+<Atencion titulo="Lo que reduce la evaluación es la incertidumbre">
+Preparar y evaluar un proyecto genera información adicional para que el inversionista reduzca lo más posible la **incertidumbre**. El riesgo es propio del negocio: no desaparece por estudiarlo mejor (se reduce diversificando, que es otro tema).
+</Atencion>
+
+La incertidumbre puede venir de información incompleta, de un exceso de datos, de información inexacta, sesgada o falsa, o de no poder identificar variables que afectan el negocio. Un caso típico es el de un proyecto de exportación de uvas de mesa que dejó de ser rentable cuando el único país comprador prohibió el ingreso de la fruta.
+
+Además, **la incertidumbre crece con el tiempo**: cuanto más lejano el período, menos se sabe de él. Basta repasar las variables que entran en un flujo de caja para ver de dónde sale:
+
+- el precio y la calidad de las materias primas;
+- el nivel tecnológico de la producción;
+- las escalas de remuneraciones;
+- la evolución de los mercados y la solvencia de los proveedores;
+- las variaciones de la demanda, en cantidad, calidad y precio;
+- las políticas de comercio exterior (sustitución de importaciones, apertura);
+- la productividad real de la operación.
+
+El tratamiento del riesgo pasa por tres etapas: **identificarlo**, **clasificarlo** y **medirlo**. Empieza con un análisis cualitativo y termina en uno cuantitativo.
+
+## La identificación del riesgo
+
+<Definicion termino="Identificar el riesgo">
+Determinar los escenarios adversos a los que el proyecto podría enfrentarse.
+</Definicion>
+
+Se trabaja en dos dimensiones: las fuentes de riesgo **internas**, que dependen de la empresa y de sus socios, y las **externas**, que vienen del entorno.
+
+<FuentesRiesgo />
+
+### Fuentes internas
+
+Las primeras tienen que ver con el **grupo emprendedor**: falta de experiencia y de know-how en quienes desarrollan y administran el proyecto, socios sin objetivos ni visión comunes, falta de compromiso, de pasión o de habilidades. Son riesgos diversificables y mitigables, pero conviene tener presente que, por sí solos, pueden hacer fracasar el proyecto.
+
+Las otras están en la **cadena de valor** de la empresa, y pueden convertir una buena idea en un negocio ineficiente:
+
+- **Actividades de soporte**: un equipo ejecutivo y administrativo inadecuado, tecnología deficiente u obsoleta, falta de liderazgo, malos incentivos, políticas y procedimientos mal definidos, controles ausentes, infraestructura inadecuada o malas prácticas de compra.
+- **Actividades primarias**: ineficiencias en la logística de abastecimiento, en los procesos productivos, en la logística del producto terminado, en la comercialización o en el servicio al cliente.
+
+Al evaluar un proyecto todas estas actividades suelen darse por sentadas, aunque el proyecto se arme sobre condiciones óptimas. Por eso hace falta un **diagnóstico sincero** de cada una. El mismo análisis sirve para las fortalezas de la empresa y de los socios, que son variaciones favorables.
+
+### Fuentes externas
+
+Las fuentes externas, también llamadas **amenazas del negocio**, vienen de cuatro frentes:
+
+1. **Los submercados** con los que el proyecto interactúa: la rivalidad con los competidores, la relación con proveedores y distribuidores, y los distintos segmentos de consumidores (ver [oportunidades de negocio](/fundamentos/oportunidades-de-negocio/)). Cuanto más dominante es la posición competitiva, menor es la exposición a amenazas.
+2. **Los stakeholders externos**: los grupos que el proyecto afecta se dividen en quienes lo apoyan y quienes lo rechazan, y estos últimos son una fuente de riesgo. Una central hidroeléctrica con oposición de ambientalistas, autoridades regionales y comunidades vecinas sufrió retrasos, mayores costos de mitigación y de puesta en marcha, más estudios y compensaciones a la comunidad, con la consiguiente caída de su rentabilidad.
+3. **El contexto local**: social, cultural, político, económico, ambiental, regulatorio y tecnológico. Cambios en los estilos de vida, voluntades políticas adversas, políticas monetarias y fiscales restrictivas, normas ambientales más exigentes, cambios tributarios, laborales o financieros y la obsolescencia tecnológica son amenazas permanentes.
+4. **El contexto internacional**: con economías cada vez más integradas, una crisis financiera en otra región, la desaceleración de una gran economía, el cambio climático (y su efecto en el precio de los alimentos), el terrorismo, las pandemias o un ciberataque repercuten en los mercados locales.
+
+## La clasificación del riesgo
+
+El riesgo se clasifica con dos enfoques:
+
+- **Por tipología**: qué clase de riesgo es. Los más relevantes son los comerciales, operacionales, financieros, regulatorios, ambientales, climáticos, tecnológicos, sociales y culturales.
+- **Por impacto**: qué efecto económico tendría en el resultado del negocio si ocurriera.
+
+No todos los riesgos pesan lo mismo: difieren en su **probabilidad de ocurrencia** y en su **efecto económico**. Cruzar las dos dimensiones da una matriz de riesgo.
+
+<MatrizRiesgo />
+
+<Definicion termino="Zona de alto riesgo">
+La de los riesgos que tienen alta probabilidad de ocurrencia y alto impacto en el desempeño económico del negocio.
+</Definicion>
+
+### Las variables que más pesan en el resultado
+
+Metodológicamente, primero hay que saber **qué variables económicas del proyecto tienen mayor impacto en su resultado**. Depende del tipo de proyecto:
+
+- en una línea aérea, las tarifas, el precio del combustible y la tasa de ocupación de los vuelos;
+- en un proyecto inmobiliario, el precio del cemento, la mano de obra y la velocidad de venta;
+- en una central eólica, el factor de planta, el precio del kWh y el valor de las turbinas.
+
+Además de la evidencia de cada industria, el propio modelo de evaluación puede mostrar cuán sensible es el resultado (usualmente el VAN) a cada variable. Con una simulación de Monte Carlo se obtiene un **gráfico de sensibilidad** de todas las variables a la vez. Este es el de un proyecto de planta de cemento:
+
+<SensibilidadCemento />
+
+En ese proyecto, el precio del cemento, el costo del klinker (su principal insumo) y la demanda explican la mayor parte del VAN. Toda debilidad o amenaza con alta probabilidad de afectar esas variables cae en la zona de alto riesgo, y **son esos riesgos los que después se sensibilizan** en la evaluación económica: se mide el VAN frente a distintos escenarios de demanda, precio, costos, etcétera. Eso es el [análisis de sensibilidad](/riesgo/analisis-de-sensibilidad/).
+
+<Nota titulo="No siempre hace falta un software">
+Las variables más sensibles también se detectan durante la propia investigación del proyecto, por sentido común o con entrevistas en profundidad a ejecutivos de la industria.
+</Nota>
+
+Identificadas y clasificadas las fuentes de riesgo, el paso siguiente es [medirlo](/riesgo/analisis-de-riesgo/medicion/).

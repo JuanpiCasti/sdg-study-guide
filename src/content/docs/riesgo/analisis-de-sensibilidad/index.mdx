@@ -1,0 +1,240 @@
+---
+title: Análisis de sensibilidad
+description: Cuánto puede cambiar cada variable antes de que el VAN se haga cero, con el modelo unidimensional, su ejemplo resuelto y un gráfico interactivo.
+sidebar:
+  label: Sensibilidad unidimensional
+  order: 1
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import SensibilidadVan from '../../../../components/cap18/SensibilidadVan.astro';
+import { unidimensional as u, limites } from '../../../../data/cap18';
+import { pctSigno } from '../../../../lib/cap18';
+import { money, num, pct } from '../../../../lib/format';
+
+export const anios = Array.from({ length: 11 }, (_, t) => `Año ${t}`);
+export const miles = (xs) => xs.map((v) => (v === 0 ? null : v / 1000));
+
+Una evaluación descansa en estimaciones, y cualquiera de ellas puede desviarse. El **análisis de sensibilidad** mide cuán sensible es el resultado a cambios en uno o más parámetros, y así entrega a quien decide más elementos de juicio. Se aplica al VAN, a la TIR, al período de recuperación o a cualquier otro indicador, y a cualquier variable del proyecto (localización, tamaño, demanda) a través de su efecto económico en el flujo de caja.
+
+## Consideraciones preliminares
+
+<Definicion termino="Sensibilidad del resultado">
+Los resultados de la evaluación son sensibles a un parámetro si, al incluir sus variaciones en el criterio de evaluación, **cambia la decisión inicial**.
+</Definicion>
+
+Ver qué variables mueven más el resultado frente a distintos errores de estimación permite decidir **dónde profundizar los estudios** para mejorar las estimaciones y reducir el riesgo por error. La [matriz de riesgo](/riesgo/analisis-de-riesgo/) indica sobre qué variables conviene sensibilizar: la herramienta genera muchísima información y, si no se la canaliza hacia lo relevante, termina confundiendo a quien decide.
+
+El efecto de un error de estimación depende del momento de la vida del proyecto, pero los errores son más frecuentes en las estimaciones lejanas, por lo incierto que es proyectar variables incontrolables como los precios reales del producto o de los insumos.
+
+Según cuántas variables se sensibilicen a la vez, el análisis es:
+
+- **Unidimensional**: se sensibiliza una sola variable.
+- **Multidimensional**: se examina el efecto de cambiar dos o más variables al mismo tiempo. El caso de exactamente dos se llama **bidimensional** y se ve, junto con la simulación de Monte Carlo, en [sensibilidad bidimensional y multidimensional](/riesgo/analisis-de-sensibilidad/bidimensional-y-multidimensional/).
+
+La sensibilización trabaja sobre las variables económico-financieras del flujo de caja, pero alcanza a cualquier variable técnica o de mercado: sensibilizar la localización, el tamaño o la tecnología se reduce a analizar sus efectos económicos en el flujo. También sirve para **comparar opciones**: por ejemplo, para saber a partir de qué nivel de operación una tecnología deja de ser la más rentable, o cuántas horas de trabajo justifican un segundo turno en lugar de pagar horas extra.
+
+## El modelo unidimensional
+
+<Definicion termino="Análisis unidimensional de la sensibilidad del VAN">
+Determina hasta dónde puede modificarse el valor de **una** variable para que el proyecto siga siendo rentable.
+</Definicion>
+
+Si en el escenario más probable el VAN es positivo, la pregunta es cuánto puede bajar el precio, caer la cantidad demandada o subir un costo hasta que el VAN llegue a cero. Se toma **VAN = 0** como equilibrio porque es el nivel mínimo para aprobar un proyecto: se recupera la inversión y se obtiene la rentabilidad exigida. El valor que lo produce es el **valor límite** (o punto de quiebre) de la variable: una variabilidad máxima para los costos, o mínima para variables positivas del flujo como el precio o la demanda.
+
+<Atencion titulo="No es el punto de equilibrio">
+El punto de equilibrio busca el precio o la cantidad que igualan ingresos y costos totales: es una herramienta de **corto plazo**, que solo considera costos directos y gastos de administración. La sensibilidad unidimensional es de **largo plazo**: además incluye la inversión y el costo de capital.
+</Atencion>
+
+La principal limitación del modelo está en su nombre: **sensibiliza una variable por vez**. Todos los demás elementos del flujo quedan en su valor más probable, el del **caso base**, y la sensibilización siempre parte de esa evaluación.
+
+<Nota titulo="Una variable en su límite congela a las demás">
+Si una variable se lleva a su valor límite y después se sensibiliza otra, esta segunda no admite ninguna variación desfavorable: el VAN ya está en cero.
+</Nota>
+
+Como el VAN es la diferencia entre ingresos y egresos actualizados, para que sea cero debe cumplirse:
+
+<Formula id="c18-van-cero" />
+
+Esta ecuación se desagrega según las variables que se quieren sensibilizar. Para el precio y la cantidad, con todos los componentes de un flujo de caja típico:
+
+<Formula id="c18-van-desagregado" />
+
+<Errata>
+La ecuación desagregada del libro omite el ingreso por la **venta del activo reemplazado** dentro de la utilidad gravable, aunque después sí lo usa al reemplazar los valores; descuenta los términos del reemplazo con el exponente $$t$$ en vez del año $$j$$ en que ocurren; escribe el índice de una sumatoria como $$C=1$$ y llama $$m$$ al horizonte en los dos últimos términos. Arriba está la forma corregida, coherente con el ejemplo.
+</Errata>
+
+<Ejemplo titulo="Hasta dónde puede bajar el precio">
+
+Un proyecto tiene estos datos de caso base:
+
+- precio de **$100** por unidad y **10.000** unidades producidas y vendidas por año;
+- costo variable unitario de **$30** y costo fijo anual de **$150.000**;
+- depreciación de **$100.000** por año durante los **10 años** de evaluación;
+- al final del año **7** se reemplaza un activo: se vende en **$250.000**, tiene un valor libro de **$150.000** y su reposición cuesta **$500.000**;
+- inversión de **$1.200.000** en capital fijo y de **$300.000** en capital de trabajo;
+- valor de desecho de **$400.000**, impuesto a las utilidades del **10%** y costo de capital del **20%**.
+
+<Tabla
+	titulo="Flujo de caja del caso base (en miles de pesos)"
+	primera="Concepto"
+	columnas={anios}
+	separarCero
+	filas={[
+		{ label: 'Ingresos', valores: miles(u.cs.ingresos) },
+		{ label: 'Venta de equipos', valores: miles(u.cs.ventaEq) },
+		{ label: 'Costo variable', valores: miles(u.cs.costoVar) },
+		{ label: 'Costo fijo', valores: miles(u.cs.costoFijo) },
+		{ label: 'Depreciación', valores: miles(u.cs.dep) },
+		{ label: 'Valor libro', valores: miles(u.cs.vl) },
+		{ label: 'Utilidad antes de impuesto', valores: miles(u.cs.uai), tipo: 'subtotal' },
+		{ label: 'Impuesto (10%)', valores: miles(u.cs.impuesto) },
+		{ label: 'Utilidad neta', valores: miles(u.cs.un), tipo: 'subtotal' },
+		{ label: 'Depreciación', valores: miles(u.cs.depSuma) },
+		{ label: 'Valor libro', valores: miles(u.cs.vlSuma) },
+		{ label: 'Inversión', valores: miles(u.cs.inversion) },
+		{ label: 'Reemplazo', valores: miles(u.cs.reemplazo) },
+		{ label: 'Capital de trabajo', valores: miles(u.cs.capTrabajo) },
+		{ label: 'Valor de desecho', valores: miles(u.cs.desecho) },
+		{ label: 'Flujo de caja', valores: miles(u.cs.flujo), tipo: 'total' },
+	]}
+	nota="La depreciación y el valor libro se restan para calcular el impuesto y se vuelven a sumar porque no son egresos de caja."
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Utilidad antes de impuesto del año 7 (miles)', libro: u.libro.uai7, calculado: u.cs.uai[7] / 1000 },
+		{ que: 'Impuesto del año 7 (miles)', libro: u.libro.impuesto7, calculado: -u.cs.impuesto[7] / 1000 },
+		{ que: 'VAN del flujo (miles)', libro: u.libro.van, calculado: u.van / 1000, decimales: 2 },
+	]}
+>
+En el año 7 la utilidad incluye la ganancia por la venta del activo (250 − 150 = 100): el libro deja 450 y 45 como en los demás años, pero su utilidad neta del año 7 (495) y su flujo (245) sí la incluyen.
+</Verificacion>
+
+Para armar la ecuación conviene tener el **valor actual de cada cuenta** al 20%:
+
+<Tabla
+	primera="Cuenta"
+	columnas={['Valor actual ($)']}
+	filas={[
+		{ label: 'Ingresos (contienen el precio)', valores: [u.vaCuentas.ingresos] },
+		{ label: 'Venta de equipos', valores: [u.vaCuentas.ventaEq] },
+		{ label: 'Costo variable', valores: [u.vaCuentas.costoVar] },
+		{ label: 'Costo fijo', valores: [u.vaCuentas.costoFijo] },
+		{ label: 'Depreciación', valores: [u.vaCuentas.dep] },
+		{ label: 'Valor libro', valores: [u.vaCuentas.vl] },
+		{ label: 'Utilidad antes de impuesto', valores: [u.vaCuentas.uai], tipo: 'subtotal' },
+		{ label: 'Impuesto', valores: [u.vaCuentas.impuesto] },
+		{ label: 'Utilidad neta', valores: [u.vaCuentas.un], tipo: 'subtotal' },
+		{ label: 'Depreciación', valores: [u.vaCuentas.depSuma] },
+		{ label: 'Valor libro', valores: [u.vaCuentas.vlSuma] },
+		{ label: 'Inversión', valores: [u.vaCuentas.inversion] },
+		{ label: 'Reemplazo', valores: [u.vaCuentas.reemplazo] },
+		{ label: 'Capital de trabajo (neto de su recuperación)', valores: [u.vaCuentas.capTrabajo] },
+		{ label: 'Valor de desecho', valores: [u.vaCuentas.desecho] },
+		{ label: 'VAN', valores: [u.van], tipo: 'total' },
+	]}
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Valor actual de los ingresos (miles)', libro: u.libro.va.ingresos, calculado: u.vaCuentas.ingresos / 1000, decimales: 2 },
+		{ que: 'Valor actual de la venta de equipos (miles)', libro: u.libro.va.ventaEq, calculado: u.vaCuentas.ventaEq / 1000, decimales: 2 },
+		{ que: 'Valor actual del costo variable (miles)', libro: -u.libro.va.costoVar, calculado: u.vaCuentas.costoVar / 1000, decimales: 2 },
+		{ que: 'Valor actual del costo fijo (miles)', libro: u.libro.vaCostoFijo, calculado: u.vaCuentas.costoFijo / 1000, decimales: 2 },
+		{ que: 'Valor actual de la utilidad antes de impuesto (miles)', libro: u.libro.va.uai, calculado: u.vaCuentas.uai / 1000, decimales: 2 },
+		{ que: 'Valor actual de la utilidad neta (miles)', libro: u.libro.va.un, calculado: u.vaCuentas.un / 1000, decimales: 2 },
+		{ que: 'Valor actual del reemplazo (miles)', libro: -u.libro.va.reemplazo, calculado: u.vaCuentas.reemplazo / 1000, decimales: 2 },
+		{ que: 'Valor actual del capital de trabajo (miles)', libro: -u.libro.va.capTrabajo, calculado: u.vaCuentas.capTrabajo / 1000, decimales: 2 },
+		{ que: 'Valor actual del valor de desecho (miles)', libro: u.libro.va.desecho, calculado: u.vaCuentas.desecho / 1000, decimales: 2 },
+	]}
+>
+El costo fijo es un egreso: su valor actual es negativo, aunque el libro lo imprime sin paréntesis.
+</Verificacion>
+
+Reemplazando en la ecuación todos los valores menos los ingresos, que contienen el precio por sensibilizar:
+
+$$
+\begin{aligned}
+0 = {} & \left( \sum_{t=1}^{10} \frac{p \cdot q}{(1{,}2)^{t}} + 69.770 - 1.257.742 - 628.871 - 419.247 - 41.862 \right)(0{,}9) \\
+& + 419.247 + 41.862 - 1.200.000 - 139.541 - 251.548 + 64.602
+\end{aligned}
+$$
+
+Como el modelo supone que el precio es constante en todos los años, sale de la sumatoria:
+
+$$
+\sum_{t=1}^{10} \frac{p \cdot q}{(1{,}2)^{t}} = p \sum_{t=1}^{10} \frac{10.000}{(1{,}2)^{t}} = 41.925\,p
+$$
+
+Agrupando términos:
+
+$$
+0 = (41.925\,p - 2.277.952)(0{,}9) - 1.065.378 = 37.733\,p - 2.050.157 - 1.065.378
+$$
+
+<Resultado
+	etiqueta="Precio límite"
+	valor={money(u.pLimite, 2)}
+	nota={`Con ese precio, vendiendo 10.000 unidades por año, el VAN es cero: el precio puede caer hasta un ${pct(-u.caida, 2)} antes de que el proyecto deje de convenir.`}
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Valor actual de q por año', libro: u.libro.factorQ, calculado: u.factorQ },
+		{ que: 'Términos dentro del paréntesis', libro: u.libro.dentro, calculado: -u.dentro },
+		{ que: 'Términos fuera del paréntesis', libro: u.libro.fuera, calculado: -u.fuera },
+		{ que: 'Coeficiente del precio', libro: u.libro.coef, calculado: u.coef },
+		{ que: 'Término constante', libro: u.libro.constante, calculado: u.constante },
+		{ que: 'Precio límite', libro: u.libro.pLimite, calculado: u.pLimite, decimales: 2 },
+		{ que: 'Caída posible del precio', libro: u.libro.caida, calculado: -u.caida, decimales: 2, formato: 'pct' },
+	]}
+/>
+
+</Ejemplo>
+
+### Las demás variables
+
+El mismo procedimiento da el valor límite de **cualquier** variable. Para la cantidad, hay que tener en cuenta que _q_ aparece tanto en los ingresos como en los costos variables. El libro calcula solo el precio; los demás valores de esta tabla se obtuvieron con el mismo modelo:
+
+<Tabla
+	primera="Variable"
+	columnas={['Caso base', 'Valor límite (VAN = 0)', 'Cambio que resiste']}
+	contable={false}
+	filas={limites.map((l) => ({ label: l.label, valores: [l.fmt(l.base), l.fmt(l.limite), pctSigno(l.variacion)] }))}
+	nota="Para la tasa de costo de capital, el valor límite es la TIR del proyecto."
+/>
+
+<Formula id="c18-variacion-limite" />
+
+Cuanto más chico es el cambio que resiste una variable, más sensible es el proyecto a ella. En este caso el precio es la variable crítica: una caída de {pct(-u.caida, 1)} alcanza para anular el VAN, mientras que el costo fijo podría más que duplicarse.
+
+El modelo tiene una limitación más: supone que la variable analizada toma **el mismo valor en todos los años**, así que el índice _t_ deja de importar y el valor límite es uno solo para todo el horizonte.
+
+<Atencion titulo="Sensibilizar la TIR es redundante">
+Buscar el valor de una variable que iguale la TIR con la tasa de descuento da exactamente lo mismo que buscar el que hace VAN = 0, porque el VAN es cero justamente cuando la TIR es igual a la tasa. Por eso puede decirse que **calcular la TIR es un análisis de sensibilidad de la tasa de costo de capital**: en este ejemplo, la tasa podría subir del {pct(u.c.i, 0)} al {pct(u.tir, 2)}.
+</Atencion>
+
+## Gráfico interactivo
+
+En el caso base, el VAN es una función lineal de cada variable del flujo (salvo la tasa): la pendiente mide cuánto cambia el VAN por cada unidad de la variable, y el valor límite es donde la recta corta el eje. Para el precio, cada peso de diferencia mueve el VAN en $$10.000 \times 4{,}1925 \times (1 - 0{,}1) \approx$$ {money(u.coef)}.
+
+<SensibilidadVan />
+
+## En una planilla de cálculo
+
+En Excel, el valor límite se obtiene con **Buscar objetivo** (en el grupo de análisis de hipótesis):
+
+1. En **Definir la celda** se indica la celda donde está calculado el VAN.
+2. En **Con el valor** se escribe 0, el VAN buscado.
+3. En **Para cambiar la celda** se indica la celda de la variable que se sensibiliza, por ejemplo el precio de venta.
+
+Para que el resultado sea correcto, **todas las celdas que dependen de esa variable tienen que estar referenciadas a ella**: si los ingresos de cada año no se calculan a partir de la celda del precio, cambiarla no los mueve. El resultado es el precio mínimo que resiste el proyecto: con él, el inversionista recupera la inversión y obtiene la rentabilidad exigida, y el aumento de su riqueza por encima de esa exigencia es cero.

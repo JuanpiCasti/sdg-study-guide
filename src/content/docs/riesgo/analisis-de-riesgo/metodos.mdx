@@ -1,0 +1,176 @@
+---
+title: Métodos para incorporar el riesgo
+description: Los enfoques para incluir el riesgo en la evaluación, con el ajuste de la tasa de descuento por una prima por riesgo y la resolución de un árbol de decisión.
+sidebar:
+  label: Métodos para tratar el riesgo
+  order: 3
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import CurvaIndiferencia from '../../../../components/cap17/CurvaIndiferencia.astro';
+import ArbolDecision from '../../../../components/cap17/ArbolDecision.astro';
+import { curvaIndiferencia as ci, arbolResuelto as a } from '../../../../data/cap17';
+import { num, pct } from '../../../../lib/format';
+
+Hay varios métodos para incluir el riesgo en la evaluación, y no siempre llevan al mismo resultado. La información disponible es, otra vez, lo que más pesa al elegir uno u otro.
+
+## Panorama de los métodos
+
+- **Criterio subjetivo.** Muy usado: se basa en consideraciones informales de quien decide, sin incorporar el riesgo más allá de su apreciación personal. Se lo intentó mejorar mirando la media y la desviación estándar del VAN, o el rango entre los valores optimista y pesimista, pero eso solo reduce la subjetividad, no la elimina.
+- **Métodos estadísticos.** Analizan la distribución de probabilidades de los flujos futuros y presentan a quien decide los rendimientos probables y su dispersión (ver [la medición del riesgo](/riesgo/analisis-de-riesgo/medicion/)). Son quizá los que mejor tratan el riesgo, aunque no de forma definitiva.
+- **Ajuste a la tasa de descuento.** Corrige solo la tasa, sin tocar los flujos. Tiene deficiencias serias, pero en la práctica resuelve las principales dificultades del riesgo.
+- **Equivalencia a certidumbre.** Con beneficios prácticos similares y sin algunas desventajas del anterior, quien decide fija su punto de indiferencia entre un flujo seguro y otro, necesariamente mayor, sujeto a riesgo.
+- **Valores esperados (árbol de decisión).** Combina las probabilidades de los resultados parciales y finales para calcular el valor esperado del rendimiento. No incluye directamente la variabilidad de los flujos, pero los ajusta al riesgo a través de las probabilidades.
+- **Análisis de sensibilidad.** Una forma especial de tratar el riesgo, que mide el efecto de cambiar uno o más parámetros sobre el resultado. Por su importancia práctica tiene su propio capítulo: [análisis de sensibilidad](/riesgo/analisis-de-sensibilidad/).
+
+## Ajuste a la tasa de descuento
+
+La idea es simple: **a mayor riesgo, mayor tasa**, para castigar la rentabilidad del proyecto. Un proyecto rentable descontado a la tasa libre de riesgo puede dejar de serlo al descontarlo a una tasa ajustada.
+
+El problema principal es **determinar la tasa apropiada** para cada proyecto. Como no considera explícitamente la distribución de probabilidades del flujo, muchos autores lo ven como una aproximación imperfecta.
+
+Para ajustar la tasa se usa una **curva de indiferencia del mercado**, que relaciona el riesgo (medido con el coeficiente de variación) con la tasa de rendimiento exigida:
+
+<CurvaIndiferencia />
+
+<Tabla
+	primera="Punto"
+	columnas={['Coeficiente de variación', 'Tasa exigida', 'Prima por riesgo']}
+	contable={false}
+	filas={[
+		{ label: 'Sin riesgo', valores: [num(0, 1), pct(ci.libre, 0), pct(0, 0)] },
+		...ci.puntos.map((p) => ({ label: p.id, valores: [num(p.cv, 1), pct(p.tasa, 0), pct(p.prima, 0)] })),
+	]}
+	nota="La prima por riesgo es la diferencia entre la tasa exigida y la tasa libre de riesgo."
+/>
+
+Los flujos de un evento sin riesgo se descuentan a la tasa libre de riesgo, del 5%: es la situación de certeza. A medida que el riesgo aumenta, se exigen rendimientos mayores para aprobar el proyecto.
+
+<Errata>
+El texto del libro dice que los puntos B, C y D (coeficientes de variación de 0,6; 1,0 y 1,4) exigen tasas de 12, 10 y 8%, respectivamente. El orden está invertido: el gráfico, y la propia idea de que más riesgo exige más tasa, ubican a B en 8%, a C en 10% y a D en 12%.
+</Errata>
+
+El mayor riesgo se compensa, entonces, con una tasa mayor, y el VAN se calcula así:
+
+<Formula id="c17-van-tasa-ajustada" />
+
+donde la tasa ajustada suma a la tasa libre de riesgo una prima:
+
+<Formula id="c17-tasa-ajustada" />
+
+<Errata>
+En la fórmula del VAN con tasa ajustada, el libro imprime un signo igual delante de la inversión inicial, $$\ldots = I_0$$. Es una resta: $$VAN = \sum BN_t/(1+f)^t - I_0$$.
+</Errata>
+
+La dificultad está en la **prima por riesgo**: es subjetiva, y distintos inversionistas pueden exigir primas distintas al mismo proyecto. Las metodologías para estimarla con más precisión, como el CAPM, se ven en [costo de capital](/evaluacion/costo-de-capital/).
+
+## Árbol de decisión
+
+<Definicion termino="Árbol de decisión">
+Una técnica gráfica para representar y analizar una serie de decisiones futuras de carácter secuencial a través del tiempo.
+</Definicion>
+
+El árbol tiene dos tipos de nodos:
+
+- **Nodos de decisión**, dibujados como un cuadrado numerado: cada rama que sale de ellos es una alternativa de acción.
+- **Nodos de azar**, dibujados como un círculo: representan los sucesos aleatorios que influyen en el resultado, y cada rama lleva su probabilidad de ocurrencia.
+
+Así, el árbol muestra todas las combinaciones posibles de decisiones y sucesos, y permite estimar el valor esperado del resultado final (un VAN, una utilidad u otro).
+
+<Formula id="c17-ve-van" />
+
+<Ejemplo titulo="Lanzamiento regional o nacional de un producto">
+
+Se estudia lanzar un producto nuevo en el ámbito **nacional** o en el **regional**. Si se empieza por el regional y la demanda resulta alta, después puede ampliarse al ámbito nacional. Cada camino termina en un VAN distinto:
+
+<ArbolDecision />
+
+El árbol se resuelve **desde el final hacia el principio**. La última decisión es la del nodo 2, que compara dos sucesos. El valor esperado de ampliar al ámbito nacional (nodo C) es:
+
+<Tabla
+	primera="Nodo C: ampliar al ámbito nacional"
+	columnas={['Probabilidad', 'VAN', 'Probabilidad × VAN']}
+	filas={[
+		...a.detalle('C').map((x) => ({ label: x.label, valores: [num(x.p, 2), x.van, x.producto] })),
+		{ label: 'Valor esperado', valores: [null, null, a.C], tipo: 'total' },
+	]}
+/>
+
+Y el de continuar en el ámbito regional (nodo D):
+
+<Tabla
+	primera="Nodo D: continuar en el ámbito regional"
+	columnas={['Probabilidad', 'VAN', 'Probabilidad × VAN']}
+	filas={[
+		...a.detalle('D').map((x) => ({ label: x.label, valores: [num(x.p, 2), x.van, x.producto] })),
+		{ label: 'Valor esperado', valores: [null, null, a.D], tipo: 'total' },
+	]}
+/>
+
+En el nodo 2 conviene **{a.eligeEn2.toLowerCase()}**, porque su VAN esperado ({num(a.C)}) es mayor. Ese valor pasa a ser el resultado de la rama "demanda alta" del lanzamiento regional, como si ya se estuviera en ese punto de decisión. Con eso se calcula el nodo A:
+
+<Tabla
+	primera="Nodo A: introducción regional"
+	columnas={['Probabilidad', 'VAN', 'Probabilidad × VAN']}
+	filas={[
+		...a.detalle('A').map((x) => ({ label: x.label, valores: [num(x.p, 2), x.van, x.producto] })),
+		{ label: 'Valor esperado', valores: [null, null, a.A], tipo: 'total' },
+	]}
+	nota={`El VAN de la demanda alta es el valor esperado de la mejor decisión en el nodo 2 (${num(a.decision2)}).`}
+/>
+
+Y el nodo B, la introducción nacional directa:
+
+<Tabla
+	primera="Nodo B: introducción nacional"
+	columnas={['Probabilidad', 'VAN', 'Probabilidad × VAN']}
+	filas={[
+		...a.detalle('B').map((x) => ({ label: x.label, valores: [num(x.p, 2), x.van, x.producto] })),
+		{ label: 'Valor esperado', valores: [null, null, a.B], tipo: 'total' },
+	]}
+/>
+
+<Resultado
+	etiqueta="Estrategia óptima"
+	valor={`Introducción regional y, si la demanda es alta, ampliar al ámbito nacional`}
+	nota={`VAN esperado de ${num(a.decision1)}, contra ${num(a.B)} de la introducción nacional directa. Esta combinación de decisiones es la que maximiza el valor esperado.`}
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Valor esperado del nodo C', libro: a.libro.C, calculado: a.C },
+		{ que: 'Valor esperado del nodo D', libro: a.libro.D, calculado: a.D },
+		{ que: 'Valor esperado del nodo A', libro: a.libro.A, calculado: a.A },
+		{ que: 'Valor esperado del nodo B', libro: a.libro.B, calculado: a.B },
+	]}
+/>
+
+</Ejemplo>
+
+### Lo que el valor esperado no muestra
+
+Así aplicado, el método **no incluye todo el efecto del riesgo**: decide sobre un VAN promedio, sin mirar la dispersión de los resultados. Según su aversión al riesgo, un inversionista podría preferir continuar en el ámbito regional. Con las medidas de [la medición del riesgo](/riesgo/analisis-de-riesgo/medicion/) se ve por qué:
+
+<Tabla
+	primera="Alternativa del nodo 2"
+	columnas={['Valor esperado', 'Desviación estándar', 'Coeficiente de variación']}
+	contable={false}
+	filas={[
+		{ label: 'Ampliar al ámbito nacional (C)', valores: [num(a.riesgoC.ve), num(a.riesgoC.sigma), num(a.riesgoC.cv, 2)] },
+		{ label: 'Continuar en el ámbito regional (D)', valores: [num(a.riesgoD.ve), num(a.riesgoD.sigma), num(a.riesgoD.cv, 2)] },
+	]}
+	nota="Cálculo propio con los datos del árbol: el libro no calcula la dispersión de las alternativas."
+/>
+
+Ampliar rinde {num(a.riesgoC.ve - a.riesgoD.ve)} más en promedio, pero con una probabilidad de 30% de perder 2.000, mientras que continuar en el ámbito regional nunca da VAN negativo.
+
+<Atencion titulo="Árboles de decisión probabilísticos">
+Una forma de superar esta limitación es representar las cantidades, variables y sucesos con **distribuciones continuas** de probabilidad. Así, el resultado de cada combinación de decisiones queda expresado como una distribución, y las alternativas se comparan considerando su dispersión y no solo su promedio.
+</Atencion>

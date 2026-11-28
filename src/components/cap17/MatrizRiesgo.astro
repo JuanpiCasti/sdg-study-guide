@@ -1,0 +1,115 @@
+---
+/**
+ * Matriz de riesgo: probabilidad de ocurrencia frente a impacto en el resultado.
+ * La intensidad del fondo crece hacia la zona de alto riesgo.
+ */
+const probabilidades = ['Alta', 'Media', 'Baja'];
+const impactos = ['Bajo', 'Medio', 'Alto'];
+// nivel 0 a 4 = suma de los índices (baja/bajo = 0)
+const nivel = (fila: number, col: number) => 2 - fila + col;
+const texto = (fila: number, col: number) => {
+	const n = nivel(fila, col);
+	if (n === 4) return 'Zona de alto riesgo';
+	if (n === 0) return 'Poca relevancia';
+	return '';
+};
+---
+
+<figure class="matriz not-content">
+	<div
+		class="grilla"
+		role="img"
+		aria-label="Matriz de riesgo: filas de probabilidad de ocurrencia (alta, media, baja) y columnas de impacto en el resultado (bajo, medio, alto). La celda de probabilidad alta e impacto alto es la zona de alto riesgo; la de probabilidad baja e impacto bajo, la de poca relevancia."
+	>
+		<div class="eje-y">Probabilidad de ocurrencia</div>
+		{
+			probabilidades.map((p, f) => (
+				<div class="fila">
+					<div class="rot">{p}</div>
+					{impactos.map((_, c) => (
+						<div class={`celda n${nivel(f, c)}`}>{texto(f, c)}</div>
+					))}
+				</div>
+			))
+		}
+		<div class="fila">
+			<div class="rot" />
+			{impactos.map((im) => <div class="rot-x">{im}</div>)}
+		</div>
+		<div class="eje-x">Impacto en el resultado del negocio</div>
+	</div>
+	<figcaption class="viz-caption">
+		Los riesgos de alta probabilidad y alto impacto forman la zona de alto riesgo: son los que después se sensibilizan en la evaluación. Los de baja probabilidad y bajo impacto pueden dejarse sin un análisis más profundo.
+	</figcaption>
+</figure>
+
+<style>
+	.matriz {
+		margin: 1.25rem 0;
+	}
+	.grilla {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0.3rem;
+		max-width: 30rem;
+	}
+	.fila {
+		display: grid;
+		grid-template-columns: 4.5rem repeat(3, 1fr);
+		gap: 0.3rem;
+	}
+	.rot {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		padding-right: 0.4rem;
+		font-size: 0.8125rem;
+		color: var(--text-2);
+	}
+	.rot-x {
+		text-align: center;
+		font-size: 0.8125rem;
+		color: var(--text-2);
+	}
+	.celda {
+		min-height: 3.2rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		padding: 0.3rem;
+		border-radius: 0.3rem;
+		border: 1px solid var(--rule);
+		font-size: 0.8125rem;
+		font-weight: 650;
+		color: var(--sl-color-white);
+	}
+	.n0 {
+		background: var(--surface-2);
+		font-weight: 500;
+		color: var(--text-2);
+	}
+	.n1 {
+		background: color-mix(in srgb, var(--c-out) 8%, transparent);
+	}
+	.n2 {
+		background: color-mix(in srgb, var(--c-out) 16%, transparent);
+	}
+	.n3 {
+		background: color-mix(in srgb, var(--c-out) 26%, transparent);
+	}
+	.n4 {
+		background: color-mix(in srgb, var(--c-out) 40%, transparent);
+		border-color: var(--c-out);
+	}
+	.eje-y,
+	.eje-x {
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: var(--text-2);
+	}
+	.eje-x {
+		text-align: center;
+		padding-left: 4.5rem;
+	}
+</style>

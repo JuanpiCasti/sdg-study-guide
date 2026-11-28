@@ -1,0 +1,101 @@
+---
+/** Fuentes de riesgo internas (de la empresa y sus socios) y externas (amenazas del negocio). */
+const dimensiones = [
+	{
+		t: 'Fuentes internas',
+		sub: 'Debilidades de la empresa y de sus socios',
+		grupos: [
+			{ g: 'Grupo emprendedor', items: ['Experiencia y know-how', 'Objetivos comunes', 'Compromiso'] },
+			{ g: 'Actividades de soporte', items: ['Infraestructura', 'Tecnología', 'Recursos humanos', 'Management'] },
+			{ g: 'Actividades primarias', items: ['Abastecimiento', 'Operaciones', 'Logística', 'Comercialización', 'Servicio'] },
+		],
+	},
+	{
+		t: 'Fuentes externas',
+		sub: 'Amenazas del negocio',
+		grupos: [
+			{ g: 'Submercados', items: ['Competidores', 'Distribuidores', 'Proveedores', 'Consumidores'] },
+			{ g: 'Stakeholders externos', items: ['Comunidad local', 'Ambientalistas', 'Autoridades'] },
+			{ g: 'Contexto local', items: ['Social y cultural', 'Político', 'Económico', 'Regulatorio', 'Ambiental', 'Tecnológico'] },
+			{ g: 'Contexto internacional', items: ['Crisis financieras', 'Pandemias', 'Terrorismo', 'Cambio climático', 'Ciberataques'] },
+		],
+	},
+];
+---
+
+<div class="fuentes not-content" role="group" aria-label="Fuentes de riesgo internas y externas de un proyecto">
+	{
+		dimensiones.map((d) => (
+			<section class="dim">
+				<p class="dim-t">{d.t}</p>
+				<p class="dim-sub">{d.sub}</p>
+				<ul class="grupos">
+					{d.grupos.map((g) => (
+						<li>
+							<span class="grupo">{g.g}</span>
+							<ul class="items">
+								{g.items.map((i) => (
+									<li>{i}</li>
+								))}
+							</ul>
+						</li>
+					))}
+				</ul>
+			</section>
+		))
+	}
+</div>
+
+<style>
+	.fuentes {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+		gap: 1rem;
+		margin: 1.25rem 0;
+	}
+	.dim {
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 0.9rem 1rem 1rem;
+	}
+	.dim-t {
+		margin: 0;
+		font-weight: 700;
+		color: var(--sl-color-white);
+	}
+	.dim-sub {
+		margin: 0.15rem 0 0.6rem;
+		font-size: 0.8125rem;
+		color: var(--text-2);
+	}
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.grupos > li {
+		margin: 0.6rem 0 0 !important;
+		padding-left: 0.75rem;
+		border-left: 2px solid var(--sl-color-accent);
+	}
+	.grupo {
+		display: block;
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+	.items {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+		margin-top: 0.3rem;
+	}
+	.items li {
+		margin: 0 !important;
+		padding: 0.1rem 0.5rem;
+		border-radius: 0.3rem;
+		background: var(--surface-2);
+		font-size: 0.8125rem;
+		color: var(--sl-color-text);
+	}
+</style>

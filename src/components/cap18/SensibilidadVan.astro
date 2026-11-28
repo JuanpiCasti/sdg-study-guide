@@ -1,0 +1,231 @@
+---
+/**
+ * Interactivo: sensibilidad unidimensional del VAN. Se elige la variable y su
+ * valor (con el control o recorriendo el gráfico) y se ve el VAN, la recta del
+ * VAN según esa variable y el valor límite que lo hace cero.
+ */
+import { lineChartSVG } from '../../lib/chart';
+import { VARIABLES_SENS, variablePorId, sensSpec, sensDatos, pctSigno } from '../../lib/cap18';
+import { acc, money, num } from '../../lib/format';
+
+interface Props {
+	inicial?: string;
+	caption?: string;
+}
+const { inicial = 'precio', caption } = Astro.props;
+const v = variablePorId(inicial);
+const x0 = v.base;
+const svg = lineChartSVG(sensSpec(v.id, x0));
+const d = sensDatos(v.id, x0);
+const limTexto = d.limite === null ? 'fuera de rango' : v.fmt(d.limite);
+const varTexto = d.variacionLimite === null ? '—' : pctSigno(d.variacionLimite);
+---
+
+<sensibilidad-van class="viz not-content" data-inicial={v.id}>
+	<div class="viz-controls">
+		<label>
+			Variable
+			<select data-var>
+				{
+					VARIABLES_SENS.map((x) => (
+						<option value={x.id} selected={x.id === v.id}>
+							{x.label}
+						</option>
+					))
+				}
+			</select>
+		</label>
+		<label>
+			<span data-corto>{v.corto}</span>
+			<input
+				type="range"
+				data-x
+				min={v.dominio[0]}
+				max={v.dominio[1]}
+				step={v.paso}
+				value={x0}
+				aria-valuetext={v.fmt(x0)}
+			/>
+			<output data-x-out class="num">{v.fmt(x0)}</output>
+			<span class="cambio" data-x-cambio>(caso base)</span>
+		</label>
+		<button type="button" class="reset" data-reset>Volver al caso base</button>
+	</div>
+	<div class="viz-plot" data-plot set:html={svg} />
+	<dl class="viz-readout">
+		<div><dt>VAN con el valor elegido</dt><dd data-van>{money(d.van)}</dd></div>
+		<div><dt data-lim-label>{v.limiteLabel ?? 'Valor límite (VAN = 0)'}</dt><dd data-lim>{limTexto}</dd></div>
+		<div><dt>Cambio hasta el límite, frente al caso base</dt><dd data-var-lim>{varTexto}</dd></div>
+		<div><dt>Decisión por VAN</dt><dd data-dec>{d.van >= -0.5 ? 'Aceptar' : 'Rechazar'}</dd></div>
+	</dl>
+	<details class="viz-detalle">
+		<summary>Ver el flujo de caja con el valor elegido</summary>
+		<table class="mini num">
+			<thead><tr><th>Año</th><th>Flujo</th><th>Factor 1/(1+i)<sup>t</sup></th><th>Valor actual</th></tr></thead>
+			<tbody data-filas>
+				{
+					d.filas.map((f) => (
+						<tr>
+							<td>{f.t}</td>
+							<td>{acc(f.f)}</td>
+							<td>{num(f.factor, 4)}</td>
+							<td>{acc(f.va)}</td>
+						</tr>
+					))
+				}
+			</tbody>
+			<tfoot><tr><th colspan="3">VAN</th><td data-total>{acc(d.van)}</td></tr></tfoot>
+		</table>
+	</details>
+	<p class="viz-caption">
+		{
+			caption ??
+				'La variable se cambia con el control o pasando el cursor sobre el gráfico; el resto de los datos queda en el caso base. La línea gris marca el caso base, el punto blanco el valor límite y la zona sombreada los valores con VAN negativo.'
+		}
+	</p>
+</sensibilidad-van>
+
+<script>
+	import { lineChartSVG, lineChartGeometry } from '../../lib/chart';
+	import { variablePorId, sensSpec, sensDatos, pctSigno, type VariableSens } from '../../lib/cap18';
+	import { acc, money, num } from '../../lib/format';
+
+	class SensibilidadVan extends HTMLElement {
+		v!: VariableSens;
+		x = 0;
+		width = 560;
+
+		connectedCallback() {
+			this.v = variablePorId(this.dataset.inicial ?? 'precio');
+			this.x = this.v.base;
+			const plot = this.querySelector<HTMLElement>('[data-plot]')!;
+			const range = this.querySelector<HTMLInputElement>('[data-x]')!;
+			const select = this.querySelector<HTMLSelectElement>('[data-var]')!;
+			const reset = this.querySelector<HTMLButtonElement>('[data-reset]')!;
+
+			range.addEventListener('input', () => {
+				this.x = Number(range.value);
+				this.render();
+			});
+			select.addEventListener('change', () => {
+				this.v = variablePorId(select.value);
+				this.x = this.v.base;
+				range.min = String(this.v.dominio[0]);
+				range.max = String(this.v.dominio[1]);
+				range.step = String(this.v.paso);
+				range.value = String(this.x);
+				this.render();
+			});
+			reset.addEventListener('click', () => {
+				this.x = this.v.base;
+				range.value = String(this.x);
+				this.render();
+			});
+			const scrub = (ev: PointerEvent) => {
+				const rect = plot.getBoundingClientRect();
+				const { x, m, width } = lineChartGeometry(sensSpec(this.v.id, this.x, this.width));
+				const sx = ((ev.clientX - rect.left) / rect.width) * width;
+				if (sx < m.left || sx > width - m.right) return;
+				const paso = this.v.paso;
+				const raw = Math.round(x.invert(sx) / paso) * paso;
+				this.x = Math.min(this.v.dominio[1], Math.max(this.v.dominio[0], raw));
+				range.value = String(this.x);
+				this.render();
+			};
+			plot.addEventListener('pointermove', scrub);
+			plot.addEventListener('pointerdown', scrub);
+			new ResizeObserver(() => {
+				const w = Math.round(Math.min(720, Math.max(320, plot.clientWidth)));
+				if (Math.abs(w - this.width) > 8) {
+					this.width = w;
+					this.render();
+				}
+			}).observe(plot);
+		}
+
+		render() {
+			const v = this.v;
+			this.querySelector<HTMLElement>('[data-plot]')!.innerHTML = lineChartSVG(sensSpec(v.id, this.x, this.width));
+			const d = sensDatos(v.id, this.x);
+			this.querySelector('[data-corto]')!.textContent = v.corto;
+			this.querySelector('[data-x-out]')!.textContent = v.fmt(this.x);
+			this.querySelector<HTMLInputElement>('[data-x]')!.setAttribute('aria-valuetext', v.fmt(this.x));
+			this.querySelector('[data-x-cambio]')!.textContent =
+				Math.abs(d.variacionElegida) < 1e-9 ? '(caso base)' : `(${pctSigno(d.variacionElegida)})`;
+			this.querySelector('[data-van]')!.textContent = money(d.van);
+			this.querySelector('[data-lim-label]')!.textContent = v.limiteLabel ?? 'Valor límite (VAN = 0)';
+			this.querySelector('[data-lim]')!.textContent = d.limite === null ? 'fuera de rango' : v.fmt(d.limite);
+			this.querySelector('[data-var-lim]')!.textContent =
+				d.variacionLimite === null ? '—' : pctSigno(d.variacionLimite);
+			this.querySelector('[data-dec]')!.textContent = d.van >= -0.5 ? 'Aceptar' : 'Rechazar';
+			this.querySelector('[data-filas]')!.innerHTML = d.filas
+				.map((f) => `<tr><td>${f.t}</td><td>${acc(f.f)}</td><td>${num(f.factor, 4)}</td><td>${acc(f.va)}</td></tr>`)
+				.join('');
+			this.querySelector('[data-total]')!.textContent = acc(d.van);
+		}
+	}
+	customElements.define('sensibilidad-van', SensibilidadVan);
+</script>
+
+<style>
+	sensibilidad-van {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+	.viz-controls select {
+		max-width: min(100%, 22rem);
+		text-overflow: ellipsis;
+	}
+	.cambio {
+		font-size: 0.8125rem;
+		font-weight: 500;
+		color: var(--text-2);
+		font-variant-numeric: tabular-nums;
+	}
+	.reset {
+		font: inherit;
+		font-size: 0.875rem;
+		padding: 0.3rem 0.7rem;
+		border-radius: var(--radius);
+		border: 1px solid var(--rule);
+		background: var(--surface-2);
+		color: var(--sl-color-white);
+		cursor: pointer;
+	}
+	.reset:hover {
+		background: var(--surface-3);
+	}
+	.reset:focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 2px;
+	}
+	.viz-detalle {
+		margin-top: 0.75rem;
+		font-size: 0.875rem;
+	}
+	.viz-detalle summary {
+		cursor: pointer;
+		color: var(--sl-color-text-accent);
+		font-weight: 600;
+	}
+	.mini {
+		border-collapse: collapse;
+		margin-top: 0.5rem;
+		width: 100%;
+	}
+	.mini :is(th, td) {
+		padding: 0.3rem 0.6rem;
+		text-align: right;
+		border-bottom: 1px solid var(--sl-color-hairline-light);
+	}
+	.mini thead th {
+		color: var(--text-2);
+		font-weight: 600;
+	}
+	.mini tfoot :is(th, td) {
+		font-weight: 700;
+		border-bottom: 0;
+	}
+</style>

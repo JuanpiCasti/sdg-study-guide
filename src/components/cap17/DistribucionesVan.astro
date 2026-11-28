@@ -1,0 +1,95 @@
+---
+/**
+ * Ilustrativo: distribución normal del VAN de dos proyectos con el mismo VAN
+ * esperado y distinta desviación estándar. Se sombrea la probabilidad de VAN < 0.
+ */
+import { linear, niceTicks, esc } from '../../lib/chart';
+import { normalPdf } from '../../lib/cap17';
+import { num, pct } from '../../lib/format';
+import { proyectosRiesgo } from '../../data/cap17';
+
+const width = 560;
+const height = 270;
+const m = { top: 28, right: 24, bottom: 44, left: 24 };
+const dom: [number, number] = [-2000, 4000];
+const ymax = Math.max(...proyectosRiesgo.map((p) => normalPdf(p.ve, p.ve, p.sigma))) * 1.12;
+const x = linear(dom, [m.left, width - m.right]);
+const y = linear([0, ymax], [height - m.bottom, m.top]);
+const base = height - m.bottom;
+const r = (v: number) => Math.round(v * 10) / 10;
+const cls = ['s-1', 's-2'];
+const N = 200;
+
+const parts: string[] = [];
+parts.push(
+	`<svg class="viz-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(
+		'Dos curvas normales centradas en un VAN esperado de 1.000: la del proyecto A, angosta (desviación 500), y la del proyecto B, más ancha (desviación 1.000). El área a la izquierda de VAN = 0 es mayor en B.'
+	)}">`
+);
+// áreas con VAN < 0
+proyectosRiesgo.forEach((p, k) => {
+	const pts: string[] = [];
+	for (let i = 0; i <= N; i++) {
+		const xv = dom[0] + ((0 - dom[0]) * i) / N;
+		pts.push(`${r(x(xv))},${r(y(normalPdf(xv, p.ve, p.sigma)))}`);
+	}
+	parts.push(
+		`<path class="area ${cls[k]}" d="M${r(x(dom[0]))},${base}L${pts.join('L')}L${r(x(0))},${base}Z"/>`
+	);
+});
+for (const t of niceTicks(dom[0], dom[1], 6)) {
+	parts.push(`<text class="viz-tick" x="${r(x(t))}" y="${base + 18}" text-anchor="middle">${esc(num(t))}</text>`);
+}
+parts.push(`<line class="viz-axis" x1="${m.left}" x2="${width - m.right}" y1="${base}" y2="${base}"/>`);
+// curvas
+proyectosRiesgo.forEach((p, k) => {
+	const d: string[] = [];
+	for (let i = 0; i <= N; i++) {
+		const xv = dom[0] + ((dom[1] - dom[0]) * i) / N;
+		d.push(`${i ? 'L' : 'M'}${r(x(xv))},${r(y(normalPdf(xv, p.ve, p.sigma)))}`);
+	}
+	parts.push(`<path class="viz-line ${cls[k]}" d="${d.join('')}"><title>${esc(p.label)}</title></path>`);
+});
+// referencias
+const x0 = r(x(0));
+const xe = r(x(proyectosRiesgo[0].ve));
+parts.push(`<line class="viz-ref" x1="${x0}" x2="${x0}" y1="${m.top - 8}" y2="${base}"/>`);
+parts.push(`<text class="viz-ref-label" x="${x0 - 6}" y="${m.top - 12}" text-anchor="end">VAN = 0</text>`);
+parts.push(`<line class="viz-ref s-muted dash" x1="${xe}" x2="${xe}" y1="${m.top - 8}" y2="${base}"/>`);
+parts.push(`<text class="viz-ref-label" x="${xe + 6}" y="${m.top - 12}">VAN esperado: ${esc(num(proyectosRiesgo[0].ve))}</text>`);
+parts.push(`<text class="viz-axis-label" x="${width - m.right}" y="${height - 6}" text-anchor="end">VAN ($)</text>`);
+parts.push('</svg>');
+const svg = parts.join('');
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		{
+			proyectosRiesgo.map((p, k) => (
+				<li>
+					<span class={`viz-key ${cls[k]}`} />
+					{p.label}: σ = {num(p.sigma)}, v = {num(p.cv, 1)}, P(VAN &lt; 0) = {pct(p.pNegativo, 1)}
+				</li>
+			))
+		}
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Ejemplo ilustrativo, no está en el libro. Los dos proyectos esperan el mismo VAN, pero B tiene el doble de dispersión: su curva es más ancha y deja más área en la zona de VAN negativo (sombreada). Con el mismo valor esperado, B es más riesgoso.
+	</figcaption>
+</figure>
+
+<style>
+	figure :global(.area) {
+		opacity: 0.22;
+	}
+	figure :global(.area.s-1) {
+		fill: var(--c-s1);
+	}
+	figure :global(.area.s-2) {
+		fill: var(--c-s2);
+	}
+	figure :global(.viz-ref.dash) {
+		stroke-dasharray: 4 3;
+	}
+</style>

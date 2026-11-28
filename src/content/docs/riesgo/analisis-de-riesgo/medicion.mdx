@@ -1,0 +1,146 @@
+---
+title: La medición del riesgo
+description: Cómo se cuantifica el riesgo a partir de la distribución de probabilidades de los flujos, con el valor esperado, la desviación estándar y el coeficiente de variación.
+sidebar:
+  label: Medición del riesgo
+  order: 2
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import DistribucionDiscreta from '../../../../components/cap17/DistribucionDiscreta.astro';
+import DistribucionesVan from '../../../../components/cap17/DistribucionesVan.astro';
+import { distribucion as d, mismaSigma } from '../../../../data/cap17';
+import { num } from '../../../../lib/format';
+import { texNum } from '../../../../lib/cap17';
+
+Si el riesgo es la variabilidad de los flujos de caja efectivos respecto de los estimados en el caso base, medirlo es cuantificar esa variabilidad. Para eso, la falta de certeza sobre cada componente del flujo se describe con una **distribución de probabilidades**. Graficarla muestra la dispersión de los resultados: a mayor dispersión, más riesgoso el proyecto.
+
+<Definicion termino="Medición del riesgo">
+La forma de medir la variabilidad de los flujos de caja respecto de los estimados en el caso base, como manera de cuantificar el riesgo de un proyecto.
+</Definicion>
+
+<Atencion titulo="Un mal resultado no prueba una mala evaluación">
+Decidir bajo riesgo implica aceptar que pueden darse escenarios en los que el proyecto no rinda lo exigido, o incluso destruya valor. Si eso pasa, no significa que estuviera mal evaluado: se dio una de las combinaciones adversas que se habían previsto como posibles. Un proyecto **sí** está mal evaluado cuando ocurre un escenario que podía preverse y no se consideró.
+</Atencion>
+
+## De las fuentes de riesgo a las variables del flujo
+
+Medir el riesgo requiere traducir las fuentes identificadas en efectos sobre las variables del caso base:
+
+1. **Relación causa-efecto.** Cada fuente de riesgo se vincula con las variables que afectaría. Si una amenaza es la rivalidad entre competidores, puede haber una guerra de precios o un bloqueo de los canales de distribución, que golpearían el precio, la demanda y la velocidad de penetración. En un proyecto agrícola, una sequía o una plaga alteran fuertemente precios y oferta.
+2. **Rango de variación.** Para las variables ligadas a la zona de alto riesgo se fijan un mínimo y un máximo, con evidencia empírica y estimaciones de expertos. Los extremos tienen que ser posibles, aunque sean poco probables.
+3. **Distribución de probabilidades.** Se elige cómo se comporta la variable dentro del rango:
+   - si los dos extremos son igualmente remotos, lo usual es una distribución **normal**;
+   - si los extremos son tan probables como los valores centrales, una **uniforme**;
+   - si el riesgo se inclina hacia un lado, una distribución **asimétrica**. Por ejemplo, con bajas barreras de entrada, muchos demandantes y poca oferta, es probable que entre un competidor y que el precio baje: conviene una distribución sesgada hacia precios menores, como la **gamma** o la **lognormal**.
+
+Los programas de simulación ofrecen muchas distribuciones (normal, triangular, uniforme, beta, lognormal, gamma, exponencial, Pareto, entre otras) y pueden ajustarlas automáticamente a datos históricos. Aun así, hay que validar que el pasado sea una buena base para predecir el futuro. Si no lo es, la distribución se define con **estimaciones subjetivas**, según la probabilidad que se asigne a cada evento.
+
+## La simulación de Monte Carlo
+
+<Definicion termino="Simulación de Monte Carlo">
+También llamada método de ensayos estadísticos, es una técnica de simulación de situaciones inciertas que permite definir valores esperados para variables no controlables mediante la selección aleatoria de valores, donde la probabilidad de elegir cada resultado respeta la distribución de probabilidades de cada variable.
+</Definicion>
+
+El programa sortea un valor para cada variable incierta, según su distribución, y calcula el VAN. Repitiendo el sorteo, por ejemplo, mil veces, obtiene mil VAN posibles, que resume en un gráfico y en estadísticas, entre ellas el **porcentaje de escenarios con VAN igual o mayor que cero**.
+
+Con variables continuas, las combinaciones posibles son infinitas. Por eso presentar solo tres escenarios (normal, pesimista y optimista) es un enfoque superado. Lo correcto es analizar múltiples escenarios, no para mostrar miles de flujos de caja sino para estimar la **probabilidad de éxito** del proyecto: el porcentaje de combinaciones que dan, como mínimo, VAN igual a cero (es decir, que recuperan la inversión y obtienen la rentabilidad exigida).
+
+<Nota titulo="Para verlo funcionando">
+En el capítulo de sensibilidad hay una [simulación ilustrativa](/riesgo/analisis-de-sensibilidad/bidimensional-y-multidimensional/) con su histograma del VAN y su probabilidad de éxito.
+</Nota>
+
+## Valor esperado y desviación estándar
+
+La simulación, igual que cualquier distribución de probabilidades, permite calcular dos medidas básicas. El **valor esperado** es el promedio de los resultados posibles, ponderado por su probabilidad:
+
+<Formula id="c17-valor-esperado" />
+
+Si los resultados son VAN, entre proyectos de igual riesgo se elige el de **mayor valor esperado**. La **desviación estándar** mide la dispersión de los resultados alrededor de ese promedio:
+
+<Formula id="c17-desviacion-estandar" />
+
+<Errata>
+En el libro, la fórmula de la desviación estándar aparece con un signo igual donde va la resta, $$(A_x = \bar{A})$$, y con el límite inferior de la sumatoria impreso como «xA1» (lo mismo pasa en la del valor esperado). Lo correcto es $$(A_x - \bar{A})^2$$, sumado desde $$x = 1$$ hasta $$n$$. En la tabla del ejemplo, además, el encabezado de la última columna eleva el desvío al cubo, aunque los cálculos (bien hechos) lo elevan al cuadrado.
+</Errata>
+
+<Ejemplo titulo="Valor esperado y desviación estándar de un flujo incierto">
+
+Un proyecto tiene tres flujos de caja posibles, cada uno con su probabilidad. El valor esperado es la suma de cada flujo multiplicado por su probabilidad:
+
+<Tabla
+	primera="Posibilidad x"
+	columnas={['Probabilidad P', 'Flujo A', 'P × A']}
+	contable={false}
+	filas={[
+		...d.filas.map((f) => ({ label: String(f.x), valores: [num(f.p, 2), f.a, f.pa] })),
+		{ label: 'Total', valores: [num(d.sumaP, 2), null, d.ve], tipo: 'total' },
+	]}
+	nota="La suma de la última columna es el valor esperado Ā."
+/>
+
+La varianza suma los desvíos respecto de ese valor esperado, elevados al cuadrado y ponderados por su probabilidad; la desviación estándar es su raíz:
+
+<Tabla
+	primera="Posibilidad x"
+	columnas={['A − Ā', '(A − Ā)²', 'Probabilidad P', '(A − Ā)² × P']}
+	contable={false}
+	filas={[
+		...d.filas.map((f) => ({ label: String(f.x), valores: [f.desvio, f.desvio2, num(f.p, 2), f.ponderado] })),
+		{ label: 'Varianza σ²', valores: [null, null, null, d.varianza], tipo: 'total' },
+	]}
+/>
+
+<Resultado etiqueta="Valor esperado y desviación estándar" tex={`\\bar{A} = ${texNum(d.ve)} \\qquad \\sigma = \\sqrt{${texNum(d.varianza)}} = ${texNum(d.sigma, 2)}`} />
+
+<DistribucionDiscreta />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Valor esperado', libro: d.libro.ve, calculado: d.ve },
+		{ que: 'Varianza', libro: d.libro.varianza, calculado: d.varianza },
+		{ que: 'Desviación estándar', libro: d.libro.sigma, calculado: d.sigma, decimales: 2 },
+	]}
+/>
+
+</Ejemplo>
+
+Otra alternativa con una desviación estándar mayor que $387,30 sería más riesgosa: sus resultados estarían más dispersos. El gráfico siguiente lo muestra con dos distribuciones del VAN de igual valor esperado:
+
+<DistribucionesVan />
+
+La desviación estándar también sirve para calcular la probabilidad de que ocurra un hecho, como la probabilidad de un VAN negativo de la leyenda del gráfico (si la distribución es normal).
+
+## El coeficiente de variación
+
+La desviación estándar no alcanza como única medida de riesgo porque **no tiene en cuenta el valor esperado**: dos proyectos de tamaño muy distinto pueden tener la misma desviación estándar. Hace falta una medida de **dispersión relativa**:
+
+<Formula id="c17-coeficiente-variacion" />
+
+Con los valores del ejemplo:
+
+<Resultado etiqueta="Coeficiente de variación" tex={`v = \\frac{${texNum(d.sigma, 2)}}{${texNum(d.ve)}} = ${texNum(d.cv, 2)}`} />
+
+<Verificacion chequeos={[{ que: 'Coeficiente de variación', libro: d.libro.cv, calculado: d.cv, decimales: 2 }]} />
+
+Si dos alternativas tienen la misma desviación estándar pero distinto valor esperado, la de mayor coeficiente de variación es la de **mayor riesgo relativo**:
+
+<Tabla
+	primera="Alternativa (ilustrativa)"
+	columnas={['Valor esperado', 'Desviación estándar', 'Coeficiente de variación']}
+	contable={false}
+	filas={mismaSigma.map((p) => ({ label: p.label, valores: [num(p.ve), num(p.sigma, 2), num(p.cv, 3)] }))}
+	nota="La misma dispersión absoluta pesa la mitad sobre un resultado esperado que es el doble."
+/>
+
+En general, se prefiere un proyecto más riesgoso **solo si su rendimiento esperado es suficientemente más alto** que el de uno menos riesgoso.
+
+Con el riesgo medido, queda decidir cómo incorporarlo a la evaluación: ese es el tema de los [métodos para tratar el riesgo](/riesgo/analisis-de-riesgo/metodos/).
