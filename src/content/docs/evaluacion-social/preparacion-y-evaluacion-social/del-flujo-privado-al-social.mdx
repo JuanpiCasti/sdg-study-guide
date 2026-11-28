@@ -1,0 +1,98 @@
+---
+title: Del flujo privado al social
+description: Los cinco pasos para convertir un flujo de caja privado en uno social, los factores de ajuste de los precios sociales, el VAN social y el criterio para decidir si conviene subsidiar a un privado.
+sidebar:
+  label: Del flujo privado al social
+  order: 2
+---
+
+import Formula from '../../../../components/content/Formula.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import PasosFlujoSocial from '../../../../components/cap19/PasosFlujoSocial.astro';
+import { co2, factoresManoDeObra, factorDivisa, tasaSocialChile, losHornos as h } from '../../../../data/cap19';
+import { num, pct, money } from '../../../../lib/format';
+
+Una pregunta recurrente es cómo pasar de un flujo de caja privado a uno social. El cálculo del VAN y de la TIR no cambia; lo que cambia es **qué filas tiene el flujo y con qué precios se valoran**. El procedimiento tiene cinco pasos:
+
+<PasosFlujoSocial />
+
+<Atencion titulo="Descontar el flujo privado a la tasa social no es una evaluación social">
+Cambiar solo la tasa deja intactos los precios de mercado, los impuestos y la ausencia de externalidades. Sin los cuatro primeros pasos, el resultado sigue midiendo la rentabilidad del inversionista.
+</Atencion>
+
+## 1. Cambiar el enfoque
+
+En lugar de preguntarse qué cobra y qué paga el privado, hay que preguntarse qué gana y qué pierde la sociedad. Lo primero es identificar, en el plano conceptual, las **externalidades positivas y negativas** del proyecto.
+
+En la evaluación privada del sistema de bicicletas públicas de Santiago de Chile, los ingresos venían de dos fuentes: la membresía de los usuarios y la explotación de derechos publicitarios. En la evaluación social, en cambio, se identificaron tres beneficios (menos contaminación, menos congestión y mejor calidad de vida, medida por un mejor estado de salud) y un costo social: la mayor probabilidad de accidentes por el uso más intenso de las ciclovías.
+
+## 2. Cuantificar las externalidades
+
+Identificadas las externalidades, hay que medirlas, muchas veces con métodos que el evaluador debe diseñar para el caso. En el ejemplo de las bicicletas, el estudio de mercado determinó qué porcentaje de los usuarios con automóvil lo dejaría por la bicicleta, y mediciones en terreno dieron la distancia promedio de cada viaje. Multiplicando usuarios, frecuencia de uso y distancia se obtienen los kilómetros que pasan del automóvil a la bicicleta. Con la emisión media de un vehículo ({num(co2.kgPorKm, 2)} kg de CO₂ por kilómetro) y el valor de los derechos de emisión ({money(co2.precioTonelada)} por tonelada) se valora el beneficio anual:
+
+<Formula id="c19-beneficio-co2" />
+
+<Nota titulo="Ejemplo ilustrativo (no está en el libro)">
+Si el sistema transfiriera {num(co2.kmIlustrativos)} kilómetros al año del automóvil a la bicicleta, se dejarían de emitir {num(co2.kmIlustrativos)} × {num(co2.kgPorKm, 2)} = {num(co2.toneladas * 1000)} kg, es decir, {num(co2.toneladas)} toneladas de CO₂, con un beneficio social de {num(co2.toneladas)} × {money(co2.precioTonelada)} = **{money(co2.beneficio)}** por año.
+</Nota>
+
+## 3. Usar precios sociales
+
+Los precios sociales (o precios sombra) buscan reflejar el **verdadero costo para la sociedad** de usar unidades adicionales de ciertos factores durante la construcción y la operación del proyecto, en particular la mano de obra y la divisa. La entidad de planificación los publica como **factores de ajuste** sobre el precio de mercado:
+
+<Formula id="c19-precio-social" />
+
+Para la mano de obra se distinguen tres categorías. Los factores vigentes en Chile son:
+
+<Tabla
+	titulo="Factores de ajuste de la mano de obra (Chile)"
+	primera="Categoría"
+	columnas={['Factor de ajuste']}
+	contable={false}
+	decimales={2}
+	filas={factoresManoDeObra.map((f) => ({ label: f.categoria, valores: [f.factor] }))}
+	nota="El factor de la mano de obra calificada es casi 1: su precio social es prácticamente el de mercado. Para la no calificada, el costo social es un 38% menor que el salario que paga el privado."
+/>
+
+Para los insumos e inversiones que se compran en el exterior, el factor de ajuste de la divisa en Chile fue de **{num(factorDivisa, 2)}** en 2013. Que esté tan cerca de 1 se explica por la apertura de la economía chilena y las pocas distorsiones de su comercio exterior. La **tasa social de descuento** era de {pct(tasaSocialChile, 0)} real anual.
+
+Cuando un activo es **transable** (se puede importar o exportar), a su precio privado hay que quitarle el IVA y el arancel, que son transferencias al Estado, y ajustarlo por el precio social de la divisa. Si el costo combina insumos nacionales e importados, la corrección se aplica solo a la parte importada:
+
+<Formula id="c19-precio-social-importado" />
+
+<Formula id="c19-costo-social-mixto" />
+
+<Nota titulo="Sobre el factor (1 − a)">
+Si el precio de mercado ya incluye el arancel, el precio sin arancel es, en rigor, $$P_m/(1+a)$$: con un arancel de 20% eso equivale a multiplicar por 0,833, no por 0,80. La forma $$(1-a)$$ es la que aplica el libro en su ejemplo y es una aproximación que subestima levemente el precio social.
+</Nota>
+
+Existen otros precios sociales para factores específicos: el valor social del tiempo, el precio social de los vehículos nuevos, del combustible, de los lubricantes y de la mano de obra de mantenimiento. Se usan sobre todo en proyectos de transporte urbano, interurbano, marítimo y aéreo, aunque sirven también en otros.
+
+## 4. Eliminar impuestos y subsidios
+
+Los impuestos y los subsidios son **transferencias** entre miembros de la sociedad: lo que uno paga, otro lo recibe, y el efecto neto para el país es nulo. Por eso se eliminan del flujo social. Como consecuencia, la depreciación, la amortización de intangibles y los valores libro **pierden todo sentido**: en el flujo privado solo importaban por su efecto sobre los impuestos. Los activos que se venden se valoran a su precio de mercado, no a su valor de desecho después de impuestos.
+
+## 5. Evaluar con los mismos criterios
+
+El horizonte de evaluación y los criterios son los mismos que en la evaluación privada, pero hay que explicitar que se trata de valores sociales: se habla de **VAN social** y de **TIR social**.
+
+<Formula id="c19-van-social" />
+
+## ¿Cuándo conviene subsidiar?
+
+Cuando un proyecto tiene VAN privado negativo pero VAN social positivo, ningún inversionista lo hará por su cuenta. Si el Estado quiere que lo ejecute un privado, tiene que subsidiarlo al menos en la pérdida que indica el VAN privado. Ese aporte se justifica si lo que la sociedad gana con el proyecto supera lo que le cuesta el subsidio:
+
+<Formula id="c19-subsidio" />
+
+<Resultado
+	etiqueta="En la aplicación de electrificación rural"
+	valor={`VAN social ${money(h.social.van)} frente a un subsidio de ${money(h.subsidio)}`}
+	nota={h.convieneSubsidiar
+		? 'El VAN social supera al subsidio: hay incentivos para que el Estado transfiera recursos al privado.'
+		: 'El proyecto es socialmente rentable, pero su VAN social no alcanza a cubrir el subsidio que necesita el privado: los recursos del Estado podrían rendir más en otras iniciativas.'}
+/>
+
+El cálculo completo está en la [aplicación](/evaluacion-social/preparacion-y-evaluacion-social/aplicacion/).
