@@ -1,0 +1,122 @@
+---
+title: Sustitución de instalaciones y costos de producción
+description: Qué costos son relevantes al reemplazar equipos, con y sin aumento de capacidad, qué elementos de costo revisar primero y cómo se aplica el análisis a fabricar o comprar, la mezcla de producción y los inventarios.
+sidebar:
+  label: Sustitución y producción
+  order: 2
+---
+
+import Formula from '../../../../components/content/Formula.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Puente from '../../../../components/content/Puente.astro';
+
+Reemplazar instalaciones es uno de los análisis de costos relevantes más difíciles. No por el procedimiento, que es el de siempre (construir el flujo diferencial y evaluarlo), sino por lo difícil que es conseguir información adecuada sobre cada alternativa.
+
+## Sustitución sin aumento de capacidad
+
+Una sustitución puede buscar **mantener** la capacidad productiva o **aumentarla**. Cuando solo la mantiene, el reemplazo responde a una de dos razones:
+
+- las instalaciones actuales llegaron a su **punto de agotamiento**, o
+- todavía funcionan, pero aparece una **alternativa más conveniente**.
+
+En el segundo caso, el cálculo cambia según la vida útil del equipo nuevo:
+
+1. igual a la vida que le queda al equipo actual, o
+2. mayor que esa vida restante.
+
+El caso de **igual vida útil** parece poco práctico, pero es la base del análisis y además es real: ocurre cuando se espera un cambio tecnológico importante en pocos años (por ejemplo, cinco) y mientras tanto ya existe una máquina mejor que la actual, aunque todavía no tan perfeccionada como la que se espera para entonces.
+
+### Qué hay que medir
+
+La pregunta es si el **ahorro en costos de operación**, fijos y variables, que produce el reemplazo alcanza para:
+
+- cubrir la **inversión adicional**, y
+- remunerar el capital a una tasa razonable, que cubra su **costo de oportunidad** según el riesgo de la decisión.
+
+<Formula id="c06-van-sustitucion" />
+
+Al armar el flujo diferencial:
+
+- Los **costos fijos y los ingresos** que no cambian se excluyen.
+- Se trabaja con **costos constantes** de los factores: si sube el precio de la materia prima o de la mano de obra, sube igual en las dos alternativas. La excepción es que el equipo nuevo permita usar materia prima más barata o personal de otra calificación; en ese caso la diferencia es un costo diferencial.
+- Si el equipo **viejo** tendría un **valor residual** al final del período de evaluación, ese valor se descuenta a la tasa exigida: al reemplazarlo, se pierde.
+- Del equipo **nuevo** se estima su valor residual al final del mismo período.
+- Se agregan los demás valores diferenciales, como los **impuestos** que cambian por el reemplazo.
+
+Con esos datos se calculan el **VAN** y la **TIR** del flujo relevante frente a la inversión de sustitución. Los detalles de la tasa exigida se ven en el capítulo de [costo de capital](/evaluacion/costo-de-capital/).
+
+## Sustitución con aumento de capacidad
+
+La mayoría de las inversiones buscan **aumentar la capacidad** para atender un mercado que crece o entrar en mercados nuevos. La inversión depende entonces de las ventas futuras estimadas y de su efecto en los ingresos netos.
+
+El aumento de capacidad puede o no cambiar los **costos variables unitarios**:
+
+- Si la sustitución **mejora el rendimiento**, los costos directos por unidad bajan.
+- Si solo **aumenta proporcionalmente** la producción, los costos variables unitarios se mantienen.
+- En cualquiera de los dos casos, el mayor volumen puede cambiar el **precio de los factores**: descuentos por volumen en materias primas o cambios en la tasa horaria de trabajo.
+
+Si el aumento es significativo, probablemente crezca también la infraestructura física y administrativa, y con ella los **costos fijos**, que entonces sí son relevantes. Cada caso exige identificar las variaciones en costos fijos, variables, ingresos y capacidad instalada; de lo contrario, el flujo relevante queda distorsionado y la decisión puede ser errónea.
+
+| Qué se mide | Sin aumento de capacidad | Con aumento de capacidad |
+| --- | --- | --- |
+| Ingresos | Iguales: se excluyen | Ingreso **diferencial** por las ventas adicionales |
+| Costos variables | Ahorro por unidad, si el equipo es más eficiente | Pueden bajar, mantenerse o cambiar por el precio de los factores |
+| Costos fijos | Solo si cambian | Suelen aumentar si el cambio es grande |
+| Inversión | Equipo nuevo menos lo que se obtiene al liquidar el viejo | Igual |
+| Valores residuales | El del nuevo se suma; el que tendría el viejo se resta | Igual |
+
+En los dos casos, el flujo relevante del reemplazo se compara, una vez actualizado, con la **inversión adicional**, corregida por el valor de liquidación del equipo antiguo.
+
+## Elementos relevantes de costos
+
+No hay una lista universal de costos relevantes: solo el examen detallado de lo que influye en cada proyecto permite clasificarlos. Una forma ordenada de hacerlo es definir primero la **función de costos** de cada alternativa; al compararlas, se descartan los costos que no aplican.
+
+Si hay que priorizar, conviene revisar primero:
+
+- costos de comercialización;
+- variaciones en los estándares de materia prima;
+- tasa de salarios y personal necesario para la operación directa;
+- necesidades de supervisión e inspección;
+- combustible y energía;
+- volumen de producción y precio de venta;
+- desperdicios o mermas;
+- valor de adquisición;
+- valor residual del equipo en cada año de su vida útil restante;
+- impuestos y seguros;
+- mantenimiento y reparaciones.
+
+A esa lista hay que sumar siempre el **costo de oportunidad externo** a las alternativas, que puede afectar a cada una de manera distinta. Suele ser el más difícil de cuantificar, pero sin él la decisión puede ser equivocada.
+
+Todos estos costos se consideran en términos reales e incorporando el **factor tiempo**: comparar la rentabilidad de alternativas obliga a proyectar los costos en un flujo y evaluarlo con los criterios habituales ([VAN y TIR](/evaluacion/criterios/van-y-tir/)), aunque los datos estén expresados como diferencias.
+
+<Puente titulo="Puente con la cursada: mermas y sueldos">
+Dos elementos de esta lista se calculan en la cursada con convenciones propias:
+
+- **Desperdicios o mermas.** La cantidad a comprar se obtiene dividiendo: $$Q_{\text{compra}} = Q_{\text{efectiva}} \,/\, (1 - \%\,\text{merma})$$. No se multiplica por $$(1 + \%\,\text{merma})$$, que se queda corto: con 20% de merma, para obtener 800 unidades útiles hay que comprar 800 / 0,8 = 1.000, no 960.
+- **Salarios.** El sueldo mensual se anualiza por 13 para incluir el **SAC** (aguinaldo), y se le suman las **cargas sociales** y, si las hay, las comisiones variables.
+</Puente>
+
+## Costos pertinentes de producción
+
+El uso más frecuente del análisis de costos pertinentes está en las decisiones de fabricación. Las principales son tres: **fabricar o comprar**, elegir la **combinación óptima de producción** y **minimizar la inversión en inventarios**. Hay otras menos frecuentes, como la localización de la planta, la elección entre materias primas o el abandono de una línea de productos.
+
+### Fabricar o comprar
+
+Es más compleja de lo que parece, porque **fabricar exige invertir**. En principio conviene fabricar si los ahorros de costos rinden sobre la inversión más que una inversión alternativa. Pero hay que proyectar variables futuras (costos de adquisición, remuneraciones, costos indirectos de fabricación) y hay costos difíciles de cuantificar. Por ejemplo, si para fabricar se usan espacios existentes, hay que estimar el beneficio que darían en otro uso: su costo de oportunidad. En la práctica, la alternativa de fabricar se evalúa como un proyecto completo.
+
+### Combinación óptima de producción
+
+Suele ser un análisis más simple. Como los costos fijos se pagan con cualquier mezcla, el estudio se centra en el **margen de contribución**: lo relevante son el precio y los costos variables de cada producto (ver [punto de equilibrio](/costos-y-estudio-tecnico/estimacion-de-costos/punto-de-equilibrio/)). Aun así, no hay que descuidar:
+
+- los costos fijos que **sí cambien** con la mezcla elegida;
+- la **cantidad vendida** de cada producto, que condiciona el beneficio neto de la decisión.
+
+### Tamaño óptimo del inventario
+
+Hay que estudiar los costos que varían con el **tamaño del lote de compra** y los **costos de mantener inventario**. Muchos costos de inventario son variables, pero pocos son relevantes para esta decisión.
+
+<Atencion titulo="El inventario es una inversión">
+Por eso hay que cargar un **interés** sobre los costos incrementales evitables, que represente el costo de oportunidad de los fondos inmovilizados.
+</Atencion>
+
+Con muchos artículos inventariables, el análisis puede concentrarse en los de **mayor valor**: normalmente no más del 20% de los artículos representa el 80% de la inversión en inventarios.

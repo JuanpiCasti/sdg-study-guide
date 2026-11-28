@@ -1,0 +1,168 @@
+---
+/**
+ * Interactivo: análisis costo-volumen-utilidad. Se eligen precio, costo
+ * variable unitario, costos fijos y una cantidad, y se ven el punto de
+ * equilibrio, la utilidad y el apalancamiento operacional a esa cantidad.
+ * El estado inicial (servidor) es el ejemplo del libro.
+ */
+import { lineChartSVG } from '../../lib/chart';
+import { cvuSpec, cvuDatos, type Cvu } from '../../lib/cap06';
+import { num } from '../../lib/format';
+
+interface Props {
+	p: number;
+	v: number;
+	F: number;
+	q: number;
+	caption?: string;
+}
+const { p, v, F, q, caption } = Astro.props;
+const c: Cvu = { p, v, F };
+const svg = lineChartSVG(cvuSpec(c, q));
+const d = cvuDatos(c, q);
+const fmtAo = (ao: number | null) => (ao === null ? 'sin utilidad' : num(ao, 2));
+const controles = [
+	{ k: 'p', label: 'Precio (p)', min: 50, max: 200, step: 5, value: p, pesos: true },
+	{ k: 'v', label: 'Costo variable unitario (v)', min: 0, max: 120, step: 5, value: v, pesos: true },
+	{ k: 'F', label: 'Costos fijos (F)', min: 5000, max: 60000, step: 1000, value: F, pesos: true },
+	{ k: 'q', label: 'Cantidad (q)', min: 0, max: 2000, step: 10, value: q, pesos: false },
+];
+---
+
+<punto-equilibrio class="viz not-content" data-inicial={JSON.stringify({ p, v, F, q })}>
+	<div class="viz-controls cvu-controls">
+		{
+			controles.map((x) => (
+				<label>
+					<span class="cvu-label">{x.label}</span>
+					<input
+						type="range"
+						data-k={x.k}
+						min={x.min}
+						max={x.max}
+						step={x.step}
+						value={x.value}
+						aria-valuetext={x.pesos ? `$${num(x.value)}` : num(x.value)}
+					/>
+					<output data-out={x.k} class="num">{x.pesos ? `$${num(x.value)}` : num(x.value)}</output>
+				</label>
+			))
+		}
+	</div>
+	<ul class="viz-legend">
+		<li><span class="viz-key s-in"></span>Ingreso total (p·q)</li>
+		<li><span class="viz-key s-out"></span>Costo total (F + v·q)</li>
+		<li><span class="viz-key s-muted"></span>Costo fijo (F)</li>
+	</ul>
+	<div class="viz-plot" data-plot set:html={svg} />
+	<dl class="viz-readout">
+		<div><dt>Margen de contribución</dt><dd data-mc>${num(d.mc)}</dd></div>
+		<div><dt>Cantidad de equilibrio</dt><dd data-qe>{d.qe === null ? 'no existe' : num(d.qe)}</dd></div>
+		<div><dt>Utilidad a la cantidad elegida</dt><dd data-r>{num(d.R)}</dd></div>
+		<div><dt>Apalancamiento operacional</dt><dd data-ao>{fmtAo(d.ao)}</dd></div>
+	</dl>
+	<p class="viz-caption">
+		{caption ?? 'Los controles cambian los datos; la cantidad también se elige pasando el cursor sobre el gráfico. La zona sombreada es la de pérdida.'}
+	</p>
+</punto-equilibrio>
+
+<script>
+	import { lineChartSVG, lineChartGeometry } from '../../lib/chart';
+	import { cvuSpec, cvuDatos, type Cvu } from '../../lib/cap06';
+	import { num } from '../../lib/format';
+
+	type Estado = Cvu & { q: number };
+
+	class PuntoEquilibrio extends HTMLElement {
+		s!: Estado;
+		width = 560;
+
+		connectedCallback() {
+			this.s = JSON.parse(this.dataset.inicial!);
+			const plot = this.querySelector<HTMLElement>('[data-plot]')!;
+			this.querySelectorAll<HTMLInputElement>('input[data-k]').forEach((input) => {
+				input.addEventListener('input', () => {
+					const k = input.dataset.k as keyof Estado;
+					this.s[k] = Number(input.value);
+					this.render();
+				});
+			});
+			const scrub = (ev: PointerEvent) => {
+				const rect = plot.getBoundingClientRect();
+				const spec = cvuSpec(this.s, this.s.q, this.width);
+				const { x, m, width } = lineChartGeometry(spec);
+				const sx = ((ev.clientX - rect.left) / rect.width) * width;
+				if (sx < m.left || sx > width - m.right) return;
+				const qInput = this.querySelector<HTMLInputElement>('input[data-k="q"]')!;
+				const step = Number(qInput.step);
+				const max = Number(qInput.max);
+				this.s.q = Math.min(max, Math.max(0, Math.round(x.invert(sx) / step) * step));
+				this.render();
+			};
+			plot.addEventListener('pointerdown', scrub);
+			plot.addEventListener('pointermove', (ev) => {
+				if (ev.pointerType === 'mouse' || ev.buttons) scrub(ev);
+			});
+			new ResizeObserver(() => {
+				const w = Math.round(Math.min(720, Math.max(320, plot.clientWidth)));
+				if (Math.abs(w - this.width) > 8) {
+					this.width = w;
+					this.render();
+				}
+			}).observe(plot);
+		}
+
+		render() {
+			const { q } = this.s;
+			const c: Cvu = { p: this.s.p, v: this.s.v, F: this.s.F };
+			this.querySelector<HTMLElement>('[data-plot]')!.innerHTML = lineChartSVG(cvuSpec(c, q, this.width));
+			for (const k of ['p', 'v', 'F', 'q'] as const) {
+				const txt = k === 'q' ? num(this.s[k]) : `$${num(this.s[k])}`;
+				this.querySelector(`[data-out="${k}"]`)!.textContent = txt;
+				const input = this.querySelector<HTMLInputElement>(`input[data-k="${k}"]`)!;
+				input.value = String(this.s[k]);
+				input.setAttribute('aria-valuetext', txt);
+			}
+			const d = cvuDatos(c, q);
+			this.querySelector('[data-mc]')!.textContent = `$${num(d.mc)}`;
+			this.querySelector('[data-qe]')!.textContent = d.qe === null ? 'no existe' : num(d.qe);
+			this.querySelector('[data-r]')!.textContent = num(d.R);
+			this.querySelector('[data-ao]')!.textContent = d.ao === null ? 'sin utilidad' : num(d.ao, 2);
+		}
+	}
+	customElements.define('punto-equilibrio', PuntoEquilibrio);
+</script>
+
+<style>
+	punto-equilibrio {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+	.cvu-controls {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+		gap: 0.5rem 1.5rem;
+	}
+	.cvu-controls label {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 0.15rem 0.6rem;
+		align-items: center;
+	}
+	.cvu-label {
+		grid-column: 1 / -1;
+		font-size: 0.875rem;
+		color: var(--text-2);
+	}
+	.cvu-controls input[type='range'] {
+		max-width: none;
+		width: 100%;
+	}
+	.cvu-controls output {
+		min-width: 4.5rem;
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+</style>

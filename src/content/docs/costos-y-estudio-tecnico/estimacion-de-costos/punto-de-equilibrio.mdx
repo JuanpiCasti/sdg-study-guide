@@ -1,0 +1,150 @@
+---
+title: Análisis costo-volumen-utilidad
+description: El punto de equilibrio, la cantidad necesaria para una utilidad deseada, el margen de contribución y el apalancamiento operacional, con el ejemplo resuelto, un gráfico interactivo y las limitaciones del modelo.
+sidebar:
+  label: Punto de equilibrio
+  order: 4
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import PuntoEquilibrio from '../../../../components/cap06/PuntoEquilibrio.astro';
+import ApalancamientoChart from '../../../../components/cap06/ApalancamientoChart.astro';
+import { cvu as c } from '../../../../data/cap06';
+import { money, num } from '../../../../lib/format';
+
+<Definicion termino="Análisis costo-volumen-utilidad">
+También llamado **análisis del punto de equilibrio**. Muestra las relaciones básicas entre costos e ingresos para distintos niveles de producción y ventas, suponiendo que precios y costos unitarios se mantienen constantes dentro de rangos razonables de operación.
+</Definicion>
+
+## La utilidad y el punto de equilibrio
+
+La combinación de precio, costos y cantidad da la utilidad del período:
+
+<Formula id="c06-utilidad" />
+
+La **cantidad de equilibrio** es la que deja una utilidad igual a cero. Se obtiene igualando _R_ a cero y despejando _q_:
+
+$$
+0 = pq - vq - F \quad\Longrightarrow\quad q\,(p - v) = F \quad\Longrightarrow\quad q^{*} = \frac{F}{p - v}
+$$
+
+<Formula id="c06-equilibrio" />
+
+El denominador es el **margen de contribución**: lo que deja cada unidad vendida una vez pagado su costo variable.
+
+<Formula id="c06-margen-contribucion" />
+
+<Definicion termino="Margen de contribución">
+La diferencia entre el precio unitario y el costo variable unitario (o costo variable medio). Muestra cuánto contribuye cada unidad vendida a cubrir primero los costos fijos y, superado el punto de equilibrio, a generar utilidades.
+</Definicion>
+
+Para saber cuánto vender para ganar un monto determinado, basta con sumar esa utilidad a los costos fijos y aplicar la misma fórmula:
+
+<Formula id="c06-cantidad-utilidad" />
+
+<Ejemplo titulo="Precio de $100, costo variable de $40 y costos fijos de $30.000">
+
+Un proyecto vende a ${num(c.p)} por unidad, tiene un costo variable medio de ${num(c.v)} y costos fijos de ${num(c.F)} dentro del rango analizado.
+
+**Cantidad de equilibrio.** Cada unidad deja un margen de contribución de 100 − 40 = ${num(c.margen)}:
+
+$$
+q^{*} = \frac{30.000}{100 - 40} = \frac{30.000}{60} = 500
+$$
+
+<Resultado etiqueta="Cantidad de equilibrio" valor={`${num(c.qEquilibrio)} unidades`} nota={`Vendiendo ${num(c.qEquilibrio)} unidades la utilidad es cero (el ingreso, ${money(c.ingresoEquilibrio)}, iguala al costo total). Con más, hay ganancia; con menos, pérdida.`} />
+
+**Cantidad para ganar $15.000.**
+
+$$
+q = \frac{F + R}{p - v} = \frac{30.000 + 15.000}{100 - 40} = \frac{45.000}{60} = 750
+$$
+
+Se comprueba reemplazando en la ecuación de la utilidad:
+
+$$
+R = (100 \times 750) - (40 \times 750) - 30.000 = 75.000 - 30.000 - 30.000 = 15.000
+$$
+
+<Resultado etiqueta="Cantidad para una utilidad de $15.000" valor={`${num(c.qObjetivo)} unidades`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Cantidad de equilibrio', libro: c.libro.qEquilibrio, calculado: c.qEquilibrio },
+		{ que: 'Cantidad para ganar $15.000', libro: c.libro.qObjetivo, calculado: c.qObjetivo },
+		{ que: 'Utilidad con 750 unidades', libro: c.libro.utilidadObjetivo, calculado: c.utilidadObjetivo },
+	]}
+/>
+
+</Ejemplo>
+
+El gráfico muestra el ejemplo: el equilibrio está donde la recta del ingreso total corta a la del costo total. A la izquierda, el costo supera al ingreso (zona de pérdida); a la derecha, la distancia entre las rectas es la utilidad. Los controles permiten cambiar los datos y ver cómo se mueve el punto de equilibrio.
+
+<PuntoEquilibrio p={c.p} v={c.v} F={c.F} q={c.qObjetivo} />
+
+## Apalancamiento operacional
+
+<Definicion termino="Apalancamiento operacional">
+También llamado **elasticidad de las ganancias**. Expresa la relación entre costos fijos y variables y mide el cambio porcentual de la utilidad total ante un aumento porcentual de la producción y las ventas.
+</Definicion>
+
+<Formula id="c06-apalancamiento" />
+
+<Errata>
+En la fórmula general, el libro escribe el denominador como $$q\,(P - V - F)$$, lo que restaría los costos fijos **multiplicados por q**. El denominador correcto es $$q\,(P - V) - F$$, es decir, la utilidad: así lo aplica el propio libro en los ejemplos numéricos.
+</Errata>
+
+El numerador es la contribución total y el denominador, la utilidad. Si _AO_ = 6, un aumento de 1% en las ventas aumenta la utilidad 6%.
+
+<Ejemplo titulo="Apalancamiento con 600 y con 700 unidades">
+
+Con los mismos datos ($$p = 100$$, $$v = 40$$, $$F = 30.000$$):
+
+$$
+\begin{aligned}
+AO_{600} &= \frac{600\,(100 - 40)}{600\,(100 - 40) - 30.000} = \frac{36.000}{6.000} = 6\\[6pt]
+AO_{700} &= \frac{700\,(100 - 40)}{700\,(100 - 40) - 30.000} = \frac{42.000}{12.000} = 3{,}5
+\end{aligned}
+$$
+
+<Tabla
+	primera="Cantidad"
+	columnas={['Contribución q(p − v)', 'Utilidad R', 'AO']}
+	filas={c.ao.map((a) => ({ label: num(a.q), valores: [a.contribucion, a.utilidad, num(a.ao, 1)] }))}
+/>
+
+<Verificacion
+	chequeos={c.ao.map((a, k) => ({ que: `Apalancamiento con ${num(a.q)} unidades`, libro: c.libro.ao[k], calculado: a.ao, decimales: 1 }))}
+/>
+
+</Ejemplo>
+
+<ApalancamientoChart />
+
+Cuanto **más lejos** del punto de equilibrio está el nivel de operación, **menor** es el apalancamiento: con una utilidad grande, el mismo aumento de ventas la cambia menos en términos porcentuales. Cerca del equilibrio ocurre lo contrario, porque la utilidad de partida es muy chica.
+
+<Atencion titulo="Margen de contribución y apalancamiento">
+El libro señala que cuanto mayor es el margen de contribución, mayor es el apalancamiento. Eso vale cuando el mayor margen viene de **sustituir costos variables por costos fijos** (una tecnología más automatizada, por ejemplo): sube el margen, pero sube más el costo fijo y el equilibrio se aleja. Con los **mismos costos fijos y la misma cantidad**, un margen mayor baja el apalancamiento, porque aumenta la utilidad: con $$F = 30.000$$ y 600 unidades, pasar de un margen de 60 a uno de 70 baja el AO de 6 a 42.000 / 12.000 = 3,5.
+</Atencion>
+
+## Los límites del modelo
+
+Es un análisis de **corto plazo**. No incorpora, entre otras cosas:
+
+- los efectos tributarios;
+- el costo de la inversión ni el **costo de capital**, es decir, la rentabilidad exigida a esa inversión;
+- la pérdida de valor que puede sufrir toda inversión en el futuro.
+
+En el corto plazo sigue siendo útil, porque dice cuánto hay que vender para cubrir al menos los costos fijos. Pero para decidir si conviene **invertir** en un proyecto, la mirada es de largo plazo y el punto de equilibrio tiene que incluir la inversión y su costo de capital. Esa versión es el análisis de sensibilidad a **VAN cero**, que se ve en el capítulo de [análisis de sensibilidad](/riesgo/analisis-de-sensibilidad/). El capítulo siguiente propone, además, un [modelo ampliado](/costos-y-estudio-tecnico/estudio-tecnico/).
+
+<Nota titulo="Notación">
+El libro usa _P_ y _V_ en mayúscula en algunas fórmulas y _p_ y _v_ en minúscula en otras; son las mismas variables. Aquí se usan siempre en minúscula.
+</Nota>

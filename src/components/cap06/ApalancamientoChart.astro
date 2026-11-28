@@ -1,0 +1,45 @@
+---
+/** Apalancamiento operacional según la cantidad vendida (p = 100, v = 40, F = 30.000). */
+import { lineChartSVG, sample } from '../../lib/chart';
+import { apalancamiento } from '../../lib/cap06';
+import { num } from '../../lib/format';
+import { cvu as c } from '../../data/cap06';
+
+const TOPE = 12;
+// Primer q donde AO baja del tope: q = TOPE·F / ((TOPE − 1)(p − v))
+const qDesde = (TOPE * c.F) / ((TOPE - 1) * c.margen);
+const curva = sample((q) => apalancamiento(c, q), [qDesde, 1500], 200);
+const marcas = c.ao.map((a) => ({ q: a.q, ao: a.ao }));
+
+const svg = lineChartSVG({
+	title: 'Apalancamiento operacional según la cantidad vendida',
+	height: 290,
+	margin: { right: 24 },
+	xDomain: [400, 1500],
+	yDomain: [0, 14],
+	xTicks: [400, 600, 800, 1000, 1200, 1400],
+	yTicks: [0, 2, 4, 6, 8, 10, 12, 14],
+	xFormat: (v) => num(v),
+	yFormat: (v) => num(v),
+	xLabel: 'Cantidad (q)',
+	yLabel: 'AO',
+	series: [{ id: 'ao', label: 'AO', cls: 's-1', points: curva }],
+	vlines: [{ x: c.qEquilibrio, cls: 's-muted', label: `Equilibrio: q* = ${num(c.qEquilibrio)}` }],
+	hlines: [{ y: 1, cls: 's-muted' }],
+	dots: marcas.map((m) => ({
+		x: m.q,
+		y: m.ao,
+		cls: 's-1',
+		label: `q = ${num(m.q)}: AO = ${num(m.ao, m.ao % 1 ? 1 : 0)}`,
+		dx: 10,
+		dy: -6,
+	})),
+});
+---
+
+<figure class="viz not-content">
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Cerca del equilibrio la utilidad es pequeña y cualquier aumento de ventas la cambia mucho en porcentaje: el AO crece sin límite al acercarse a q* = {num(c.qEquilibrio)}. Lejos del equilibrio se acerca a 1 (línea horizontal).
+	</figcaption>
+</figure>

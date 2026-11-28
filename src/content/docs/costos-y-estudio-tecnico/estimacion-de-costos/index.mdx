@@ -1,0 +1,242 @@
+---
+title: Estimación de costos
+description: Qué costos sirven para decidir. Costos contables y no contables, costos diferenciales con dos ejemplos resueltos, costos futuros, costos hundidos y costos sepultados.
+sidebar:
+  label: Costos para decidir
+  order: 1
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import FlujoDiagrama from '../../../../components/charts/FlujoDiagrama.astro';
+import { pedidoEspecial as pe, nuevoContrato as nc, terreno } from '../../../../data/cap06';
+import { money, num, pct } from '../../../../lib/format';
+
+export const anios = ['Año 0', 'Año 1', 'Año 2', 'Año 3', 'Año 4'];
+export const filasSituacion = (titulo, s, conTir = false) => [
+	{ label: titulo, tipo: 'seccion', valores: [] },
+	{ label: 'Ingresos', valores: [null, ...s.flujo.slice(1).map(() => s.ingresos)] },
+	{ label: 'Costo de producción', valores: [null, ...s.flujo.slice(1).map(() => -s.costoProduccion)] },
+	{ label: 'Costos fijos', valores: [null, ...s.flujo.slice(1).map(() => -s.fijos)] },
+	{ label: 'Inversiones', valores: [-s.inversion] },
+	{ label: 'Flujo neto', valores: s.flujo, tipo: 'subtotal' },
+	{ label: `VAN al ${pct(nc.i, 0)}`, valores: [s.van], tipo: 'resultado', decimales: 2 },
+	...(conTir ? [{ label: 'TIR', valores: [nc.tir], tipo: 'resultado', formato: 'pct', decimales: 1 }] : []),
+];
+
+Este capítulo reúne la teoría de costos que se usa en todo el estudio de un proyecto: qué costos hay que medir para decidir, cómo se comportan en el corto plazo, cuánto hay que vender para no perder y cómo influyen la contabilidad y los impuestos en el flujo de caja. Está dividido en cinco páginas:
+
+1. **Costos para decidir** (esta página): costos contables y no contables, diferenciales, futuros, hundidos y sepultados.
+2. [Sustitución y producción](/costos-y-estudio-tecnico/estimacion-de-costos/sustitucion-y-produccion/): costos relevantes al reemplazar equipos, qué elementos de costo revisar primero y las decisiones de fabricación.
+3. [Funciones de costos](/costos-y-estudio-tecnico/estimacion-de-costos/funciones-de-costos/): costos fijos, variables, medios y marginal en el corto plazo.
+4. [Punto de equilibrio](/costos-y-estudio-tecnico/estimacion-de-costos/punto-de-equilibrio/): el análisis costo-volumen-utilidad y el apalancamiento operacional.
+5. [Costos contables e IVA](/costos-y-estudio-tecnico/estimacion-de-costos/costos-contables-e-iva/): depreciación, venta de activos, efecto tributario de los costos y financiamiento del IVA.
+
+## Costos contables y costos para decidir
+
+La contabilidad de costos fue incorporando conceptos pensados para la gestión, pero cuando hay que elegir entre varios cursos de acción se siguen usando sobre todo **costos no contables**. La diferencia está en el propósito:
+
+- Los **costos contables** sirven para la administración financiera y para cumplir con las exigencias legales y tributarias.
+- Los **costos no contables** buscan medir el **efecto neto** de cada decisión en el resultado.
+
+Algunos costos decisivos ni siquiera aparecen en los estados contables, como los **costos fijos de largo plazo** y los **costos de oportunidad**. Eso no vuelve inútil a la contabilidad: su estructura sigue haciendo falta para medir los efectos reales de un costo en una situación concreta, por ejemplo, cuánto impuesto se paga.
+
+<Definicion termino="Costo de oportunidad">
+Lo que se deja de ganar por destinar un recurso a un uso en lugar de a su mejor alternativa. No figura en la contabilidad, pero puede tener un peso decisivo en el resultado de una decisión.
+</Definicion>
+
+## Costos diferenciales
+
+Entre alternativas que dan un beneficio parecido, lo que decide la elección es la **diferencia de costos**. Esos costos se llaman diferenciales.
+
+<Definicion termino="Costos diferenciales">
+El aumento o la disminución de los costos totales que provocaría cada alternativa, comparada con una situación base, que normalmente es la vigente. Son los que deben usarse en cualquier decisión que cambie los resultados esperados.
+</Definicion>
+
+El caso típico es un **pedido adicional** al programa normal de producción. Si hay capacidad ociosa y no hace falta un segundo turno, los costos fijos no cambian: el costo diferencial es, en general, solo el costo variable de las unidades extra. Para aceptar el pedido alcanza con saber si el precio cubre esos costos, que son los únicos que se agregan. Si el pedido sí aumentara algún costo fijo, ese aumento también sería diferencial.
+
+<Ejemplo titulo="Precio mínimo de un pedido especial de 7.000 unidades">
+
+Una empresa recibe un pedido especial de {num(pe.pedido)} unidades. Sus datos mensuales, sin considerar por ahora los impuestos:
+
+<Tabla
+	primera="Dato"
+	columnas={['Valor']}
+	filas={[
+		{ label: 'Capacidad máxima de producción', valores: [`${num(pe.capacidadMaxima)} unidades/mes`] },
+		{ label: 'Capacidad en uso', valores: [`${num(pe.usoActual)} unidades/mes`] },
+		{ label: 'Materias primas', valores: [`${money(pe.unitarios.materiaPrima, 2)} por unidad`] },
+		{ label: 'Mano de obra directa', valores: [`${money(pe.unitarios.manoObra, 2)} por unidad`] },
+		{ label: 'Costos indirectos de fabricación variables', valores: [`${money(pe.unitarios.cifVariables, 2)} por unidad`] },
+		{ label: `Costos indirectos de fabricación fijos (incluyen ${money(pe.fijos.depreciacionIncluida)} de depreciación)`, valores: [`${money(pe.fijos.cifFijos)} por mes`] },
+		{ label: 'Gastos de venta variables (comisiones a vendedores)', valores: [`${money(pe.unitarios.ventaVariables, 2)} por unidad`] },
+		{ label: 'Gastos de venta fijos', valores: [`${money(pe.fijos.ventaFijos)} por mes`] },
+		{ label: 'Gastos administrativos', valores: [`${money(pe.fijos.administracion)} por mes`] },
+	]}
+/>
+
+¿Cuál es el precio mínimo que debería cobrar? Hay que revisar partida por partida si **cambia** al aceptar el pedido:
+
+<Tabla
+	primera="Partida"
+	columnas={['Por unidad o por mes', '¿Cambia con el pedido?']}
+	filas={[
+		{ label: 'Materias primas', valores: [money(pe.unitarios.materiaPrima, 2), 'Sí'] },
+		{ label: 'Mano de obra directa', valores: [money(pe.unitarios.manoObra, 2), 'Sí'] },
+		{ label: 'Costos indirectos variables', valores: [money(pe.unitarios.cifVariables, 2), 'Sí'] },
+		{ label: 'Comisiones de venta', valores: [money(pe.unitarios.ventaVariables, 2), 'No: el pedido llegó sin gestión de vendedores'] },
+		{ label: 'Costos indirectos fijos', valores: [money(pe.fijos.cifFijos), 'No: se pagan igual'] },
+		{ label: 'Gastos de venta fijos y de administración', valores: [money(pe.fijos.ventaFijos + pe.fijos.administracion), 'No: no dependen del volumen'] },
+		{ label: 'Costo diferencial por unidad', valores: [money(pe.diferencialUnitario, 2), ''], tipo: 'total' },
+	]}
+/>
+
+Los costos variables de fabricación son diferenciales porque cada unidad adicional obliga a incurrir en ellos. Los costos fijos de fabricación, sea cual sea su composición, se pagan con o sin pedido. Los gastos de venta fijos y los administrativos no dependen del nivel de producción mientras no se supere la capacidad instalada; si variaran por el pedido, lo relevante sería esa variación. La comisión muestra que **no todo costo variable de la contabilidad es diferencial**.
+
+Producir las unidades extra cuesta:
+
+$$
+13{,}60 \times 7.000 = 95.200
+$$
+
+<Resultado etiqueta="Precio mínimo del pedido" valor={`${money(pe.diferencialUnitario, 2)} por unidad`} nota={`Costo adicional total: ${money(pe.diferencialTotal)}. Cualquier precio por encima de ${money(pe.diferencialUnitario, 2)} mejora el resultado de la empresa.`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Costo diferencial unitario', libro: pe.libro.diferencialUnitario, calculado: pe.diferencialUnitario, decimales: 2 },
+		{ que: 'Costo adicional del pedido', libro: pe.libro.diferencialTotal, calculado: pe.diferencialTotal },
+	]}
+/>
+
+No se cargó ningún **costo de oportunidad**: la capacidad ociosa ({num(pe.capacidadOciosa)} unidades) alcanza para el pedido sin sacrificar otra producción ni desviar recursos en uso. Si no alcanzara, lo que se deja de producir sería parte del costo del pedido.
+
+</Ejemplo>
+
+<Formula id="c06-precio-minimo" />
+
+<Nota titulo="Complemento (no está en el libro)">
+Con los mismos datos, el costo unitario "completo" que daría la contabilidad con la producción actual es {money(pe.variablesContables, 2)} de costos variables más {money(pe.fijoUnitarioActual, 2)} de costos fijos repartidos entre {num(pe.usoActual)} unidades: **{money(pe.costoCompletoActual, 2)}**. Usarlo como piso llevaría a rechazar cualquier oferta entre {money(pe.diferencialUnitario, 2)} y {money(pe.costoCompletoActual, 2)}, aunque todas mejoran el resultado: los costos fijos se pagan igual.
+</Nota>
+
+Los **impuestos** se incorporan calculando cuánto se paga en la situación actual y cuánto se pagaría con el pedido. Para obtener ese incremento se hace un cálculo estrictamente **contable**, porque los impuestos se liquidan sobre esa base.
+
+<Atencion titulo="La regla de decisión: solo el efecto neto">
+Toda partida que no cambie entre la alternativa y la situación base se **excluye** del análisis. Lo único que entra en la regla de decisión es la variación neta de costos que resulta de la comparación.
+</Atencion>
+
+### Diferencial no es lo mismo que variable
+
+Pueden coincidir, pero son conceptos distintos:
+
+- Los **costos variables** cambian con el **volumen de producción**.
+- Los **costos diferenciales** son la diferencia entre las **alternativas** que se comparan.
+
+Un costo variable puede no ser diferencial (la comisión del ejemplo) y un costo fijo puede serlo: si el cambio de actividad obliga a variar la cantidad de supervisores, equipos o seguros, esa variación es relevante, tanto si aumenta los costos como si los reduce.
+
+### El flujo relevante: con proyecto menos sin proyecto
+
+El mismo razonamiento se aplica a un proyecto completo. Hay dos caminos equivalentes: comparar el valor de la empresa con y sin el proyecto, o evaluar directamente el **flujo diferencial**.
+
+<Ejemplo titulo="Un nuevo contrato que exige ampliar la línea de producción">
+
+Una empresa vende US$500 millones por año con un contrato a cuatro años. Sus costos directos de producción son de US$80 millones anuales y sus costos fijos, de US$200 millones. Sin considerar impuestos y descontando al 12%, el valor actual de sus flujos es su **valor de empresa** hoy.
+
+Le ofrecen un nuevo contrato que eleva las ventas a US$800 millones por año. Para atenderlo debe invertir US$500 millones en ampliar la línea, y sus costos de producción suben de 80 a 128 millones. Los costos fijos no cambian.
+
+<Tabla
+	titulo="Valor de la empresa sin y con el contrato, y flujo relevante (millones de dólares)"
+	primera="Concepto"
+	columnas={anios}
+	separarCero
+	filas={[
+		...filasSituacion('Situación actual', nc.sin),
+		...filasSituacion('Situación con proyecto', nc.con),
+		...filasSituacion('Flujo relevante (con menos sin)', nc.relevante, true),
+	]}
+/>
+
+La empresa vale más con el contrato ({num(nc.con.van, 2)}) que sin él ({num(nc.sin.van, 2)}), así que el contrato conviene. Pero no hacía falta proyectar la empresa entera: el contrato agrega US$300 millones de ingresos y US$48 millones de costos variables por año, exige US$500 millones de inversión y deja los costos fijos igual. Los costos fijos son **irrelevantes**, porque se pagan con o sin proyecto.
+
+<FlujoDiagrama
+	flujos={nc.relevante.flujo}
+	titulo="Flujo relevante del contrato (millones de dólares)"
+	alto={200}
+	caption="Inversión de 500 en el momento cero y 300 − 48 = 252 por año durante cuatro años."
+/>
+
+$$
+VAN = -500 + \sum_{t=1}^{4} \frac{252}{1{,}12^{t}} = -500 + 252 \times 3{,}0373 = 265{,}41
+$$
+
+<Resultado etiqueta="VAN del flujo relevante" valor={`US$${num(nc.relevante.van, 2)} millones`} nota={`Es exactamente la diferencia de valor de la empresa: ${num(nc.con.van, 2)} − ${num(nc.sin.van, 2)} = ${num(nc.diferenciaVan, 2)}. Además, el flujo relevante permite calcular la rentabilidad de la inversión: una TIR de ${pct(nc.tir, 1)}.`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'VAN de la situación actual', libro: nc.libro.vanSin, calculado: nc.sin.van, decimales: 2 },
+		{ que: 'VAN de la situación con proyecto', libro: nc.libro.vanCon, calculado: nc.con.van, decimales: 2 },
+		{ que: 'VAN del flujo relevante', libro: nc.libro.vanRelevante, calculado: nc.relevante.van, decimales: 2 },
+		{ que: 'TIR del flujo relevante', libro: nc.libro.tir, calculado: nc.tir, decimales: 0, formato: 'pct' },
+	]}
+/>
+
+</Ejemplo>
+
+<Formula id="c06-flujo-diferencial" />
+
+<Errata>
+Al plantear el caso, el libro dice que las ventas pasan "de $300 millones anuales a $800". Según sus propios cuadros, las ventas pasan de **500 a 800** millones: 300 es el **aumento**, que es justamente el ingreso del flujo relevante.
+</Errata>
+
+<Puente>
+En la cursada esta idea se resume como **"todo es incremental"**: si el proyecto sube un sueldo, en el flujo de fondos entra solo la diferencia, no el sueldo completo; y lo que no cambia con el proyecto (o es ajeno a él) no entra.
+</Puente>
+
+Según el modelo que se aplique, se puede trabajar con costos **totales**, comparando los costos globales de la situación base y de la situación con proyecto, o con costos **diferenciales**, si el análisis es incremental entre ambas opciones. Bien hechos, los dos caminos llevan a la misma decisión.
+
+## Costos futuros y costos hundidos
+
+Toda decisión de hoy afecta resultados futuros, y solo esos resultados pueden cambiar. Los **costos históricos** ya ocurrieron: son inevitables y ninguna decisión modifica su efecto en el costo total. El ejemplo más claro es la compra de un activo fijo: desde que se compró dejó de ser evitable, y la inversión ya hecha no es relevante para ninguna alternativa.
+
+<Definicion termino="Costo hundido">
+Un costo en el que ya se incurrió y que no puede recuperarse, sea cual sea la decisión. Por eso es irrelevante para decidir.
+</Definicion>
+
+Que el costo histórico del activo sea irrelevante no significa que el activo no importe. Si puede venderse, arrendarse u operarse, lo relevante es **qué se hará con él en el futuro**: su **costo de oportunidad**, medido por su valor de mercado hoy. Ninguna evaluación usa como referencia lo que se pagó por él, ni cuándo, ni quién lo compró.
+
+<Ejemplo titulo="Un terreno comprado hace cuatro años">
+
+Un inversionista quiere hacer un proyecto inmobiliario en un terreno que compró hace {terreno.aniosAtras} años en US${num(terreno.compra)} y que hoy vale US${num(terreno.valorHoy)}.
+
+- Lo pagado (US${num(terreno.compra)}) es un **costo hundido**: no entra en el análisis.
+- El terreno tiene un **costo de oportunidad**: los US${num(terreno.valorHoy)} que podría obtener hoy vendiéndolo.
+
+Hay dos maneras correctas de evaluarlo:
+
+1. **Desde el inversionista que ya tiene el terreno**: calcular el VAN del proyecto **sin** incluir el terreno y compararlo con su costo de oportunidad, US${num(terreno.valorHoy)}.
+2. **La rentabilidad del proyecto puro**, sin importar quién lo haga: incluir el terreno como inversión, pero a **valor de mercado** (US${num(terreno.valorHoy)}), nunca a lo que se pagó.
+
+Si una contingencia legal impidiera vender el terreno, su costo de oportunidad sería otro.
+
+</Ejemplo>
+
+<Atencion titulo="Dos errores frecuentes">
+Muchos inversionistas no abandonan un proyecto que pierde porque no se resignan a perder la gran inversión que ya hicieron, sin ver que abandonar a tiempo evita que la pérdida crezca. Otros cometen el error inverso: abandonan un negocio cuando seguir les permitiría al menos **minimizar la pérdida**, aunque no deje utilidad.
+</Atencion>
+
+## Costos sepultados
+
+Hay una clase de costos irrelevantes que se cuela con frecuencia en las decisiones.
+
+<Definicion termino="Costos sepultados">
+Corresponden a una obligación de pago contraída en el pasado, aunque una parte esté pendiente de pago en el futuro.
+</Definicion>
+
+Aunque implican pagos futuros, son **inevitables**: la deuda pendiente debe pagarse con cualquiera de las alternativas, y por eso no cambia la decisión. La excepción aparece si es posible **cambiar la forma de pago** y ese cambio no está asociado a todas las alternativas: ahí el costo se vuelve relevante por el valor del dinero en el tiempo. Un costo sepultado puede ser tanto fijo como variable.
