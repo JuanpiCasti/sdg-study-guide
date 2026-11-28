@@ -85,6 +85,12 @@ Enlaces absolutos sin la base: `[VAN](/evaluacion/criterios/van-y-tir/)`. Un plu
 - Colores por clase CSS: `s-1` (azul) y `s-2` (naranja) para series; `s-in` (ingresos) y `s-out` (egresos); `s-muted` para referencias. Leyenda con `<ul class="viz-legend">` cuando hay 2 o más series. Texto siempre en colores de texto, nunca del color de la serie.
 - Interactivos: elemento personalizado con `<script>` dentro del componente, que dibuja el estado inicial en el servidor y lo redibuja en el cliente (ver `PerfilVan.astro`). Los rótulos y textos van en español neutro.
 
+## Integración (la hace quien coordina)
+
+- Barra lateral: `astro.config.mjs`, con el helper `capitulo(label, base, subpaginas)` para capítulos divididos.
+- Portada: `href` de cada capítulo en `src/data/estructura.ts`.
+- Hoja de fórmulas: se genera desde el registro con `pnpm dlx tsx scripts/formulario.ts` (no editar el MDX a mano).
+
 ## Verificación antes de terminar
 
 ```bash

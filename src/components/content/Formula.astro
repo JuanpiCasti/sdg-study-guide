@@ -57,6 +57,7 @@ const render = (s: string, display = false) =>
 		background: var(--surface-2);
 		padding: 0.75rem 1rem 0.875rem;
 		break-inside: avoid;
+		min-width: 0;
 	}
 	.formula-name {
 		font-weight: 650;
@@ -87,16 +88,19 @@ const render = (s: string, display = false) =>
 	}
 	.formula-vars div {
 		display: grid;
-		grid-template-columns: minmax(4.5rem, max-content) 1fr;
+		grid-template-columns: minmax(4.5rem, max-content) minmax(0, 1fr);
 		gap: 0.75rem;
 		align-items: baseline;
 	}
 	.formula-vars dt {
 		text-align: right;
+		max-width: 45vw;
+		overflow-x: auto;
 		color: var(--sl-color-white);
 	}
 	.formula-vars dd {
 		margin: 0;
+		overflow-wrap: anywhere;
 		color: var(--sl-color-text);
 	}
 	.formula-rule {
