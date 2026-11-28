@@ -1,0 +1,27 @@
+---
+/** Del VAN privado al VAN social: el aporte de cada corrección, en valor actual al 12%. */
+import { cascadaSVG } from '../../lib/cap19';
+import { num } from '../../lib/format';
+import { losHornos as h } from '../../data/cap19';
+
+const M = 1e6;
+const svg = cascadaSVG({
+	title: 'Del VAN privado al VAN social, corrección por corrección',
+	pasos: h.cascada,
+	valueFormat: (v) => num(v / M, 1),
+	tickFormat: (v) => num(v / M),
+	unidad: 'Millones de $',
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>VAN privado y VAN social</li>
+		<li><span class="viz-key s-in"></span>Corrección que aumenta el VAN</li>
+		<li><span class="viz-key s-out"></span>Corrección que lo reduce</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Salvo el primer paso (el cambio de tasa), cada barra es el valor actual al 12% de la diferencia entre la fila del flujo social y la del privado. Lo decisivo es reemplazar el ingreso por tarifa, que es una transferencia entre las familias y el operador, por lo que la energía vale para la comunidad.
+	</figcaption>
+</figure>

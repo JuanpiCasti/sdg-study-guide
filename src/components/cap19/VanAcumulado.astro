@@ -1,0 +1,45 @@
+---
+/** Valor actual acumulado del flujo privado (11%) y del flujo social (12%) año a año. */
+import { lineChartSVG } from '../../lib/chart';
+import { num, pct } from '../../lib/format';
+import { losHornos as h } from '../../data/cap19';
+
+const M = 1e6;
+const privado: [number, number][] = h.acumP.map((v, t) => [t, v / M]);
+const social: [number, number][] = h.acumS.map((v, t) => [t, v / M]);
+const fin = h.N;
+
+const svg = lineChartSVG({
+	title: 'Valor actual acumulado del flujo privado y del flujo social',
+	height: 320,
+	xDomain: [0, fin],
+	yDomain: [-30, 20],
+	xTicks: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20],
+	yTicks: [-30, -20, -10, 0, 10, 20],
+	xFormat: (v) => String(v),
+	yFormat: (v) => num(v),
+	xLabel: 'Año',
+	yLabel: 'Millones de $',
+	endLabels: false,
+	series: [
+		{ id: 'priv', label: 'Flujo privado', cls: 's-2', points: privado },
+		{ id: 'soc', label: 'Flujo social', cls: 's-1', points: social },
+	],
+	dots: [
+		{ x: fin, y: h.privado.van / M, cls: 's-2', label: `VAN privado ${num(h.privado.van / M, 1)}`, anchor: 'end', dx: -10, dy: 18 },
+		{ x: fin, y: h.social.van / M, cls: 's-1', label: `VAN social ${num(h.social.van / M, 1)}`, anchor: 'end', dx: -10, dy: -10 },
+		{ x: h.recuperoSocial, y: h.acumS[h.recuperoSocial] / M, cls: 's-1', label: `año ${h.recuperoSocial}`, anchor: 'start', dx: 8, dy: 16 },
+	],
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-2"></span>Flujo privado, descontado al {pct(h.privado.k, 0)}</li>
+		<li><span class="viz-key s-1"></span>Flujo social, descontado al {pct(h.social.k, 0)}</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Cada punto suma el valor actual de los flujos hasta ese año; en el año {fin} la curva llega al VAN. El flujo social recupera la inversión, ya descontada, en el año {h.recuperoSocial}. El privado nunca lo logra: lo que recupera cada año es poco frente a la inversión, y cada recambio de baterías lo hace retroceder.
+	</figcaption>
+</figure>

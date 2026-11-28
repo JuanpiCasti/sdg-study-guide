@@ -1,0 +1,420 @@
+---
+title: Electrificación rural con paneles solares
+description: Aplicación completa de evaluación privada y social de un proyecto fotovoltaico para una localidad rural, desde la situación sin proyecto hasta el VAN social y la decisión de subsidiar.
+sidebar:
+  label: Aplicación
+  order: 3
+---
+
+import Formula from '../../../../components/content/Formula.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import BeneficioEnergia from '../../../../components/cap19/BeneficioEnergia.astro';
+import VanAcumulado from '../../../../components/cap19/VanAcumulado.astro';
+import CascadaVan from '../../../../components/cap19/CascadaVan.astro';
+import { losHornos as h } from '../../../../data/cap19';
+import { valoresAgrupados as va, texNum } from '../../../../lib/cap19';
+import { num, pct, money } from '../../../../lib/format';
+
+export const P = h.privado;
+export const S = h.social;
+export const FP = P.filas;
+export const FS = S.filas;
+export const gP = P.grupos;
+export const gS = S.grupos;
+export const L = h.libro;
+
+Esta aplicación recorre el proceso completo: se arma el flujo privado, se lo transforma en social con los [cinco pasos](/evaluacion-social/preparacion-y-evaluacion-social/del-flujo-privado-al-social/) y se comparan los dos resultados para decidir si conviene subsidiar el proyecto. Los montos están en pesos chilenos.
+
+## El proyecto
+
+Los Hornos es una localidad rural del norte de la V Región de Chile, con {h.habitantes} habitantes en {h.viviendas} viviendas. Su población es de bajos recursos y vive sobre todo de la cría de ovejas, golpeada por la sequía. Tiene una escuela primaria, pero no cuenta con electricidad, agua potable ni telefonía.
+
+El poblado más cercano con acceso al sistema eléctrico interconectado está a 18 km. Por esa distancia, por la dispersión de las viviendas (unos 500 metros entre una y otra) y por el difícil acceso, conectarse a la red no es económicamente viable. La zona, en cambio, recibe radiación solar suficiente para generar electricidad con paneles fotovoltaicos todo el año.
+
+El proyecto instala **soluciones individuales** en las {h.viviendas} viviendas y en la escuela ({h.familias} en total). Cada una tiene dos paneles, un regulador de carga, dos baterías, un inversor de voltaje y una estructura de soporte, con una capacidad de 20 kW, suficiente para cuatro puntos de luz y dos tomas de corriente (una radio, un televisor y algún otro artefacto). Son sistemas simples de instalar, que pueden usar personas sin preparación, requieren poco mantenimiento y tienen una vida útil larga. Las instalaciones interiores corren por cuenta de cada usuario. El horizonte de evaluación es de {h.N} años.
+
+## Inversiones y costos de operación
+
+<Tabla
+	titulo="Inversión en equipos"
+	primera="Equipo"
+	columnas={['Cantidad', 'Precio unitario', 'Total']}
+	filas={[
+		...h.equipos.map((e) => ({ label: e.desc, valores: [e.cantidad, e.unitario, e.total] })),
+		{ label: 'Total', valores: [null, null, h.inversionEquipos], tipo: 'total' },
+	]}
+	nota="Los equipos se compran en el exterior. Sus precios están en moneda nacional e incluyen un arancel de 20%."
+/>
+
+A los equipos se suma un **capital de trabajo** de {money(h.capitalTrabajo)}, equivalente a dos meses de funcionamiento, para cubrir posibles atrasos en los pagos. La inversión total es de **{money(h.inversionTotal)}**. Las baterías tienen una vida útil económica de seis años: se reemplazan en los años {h.reemplazos.join(', ').replace(/, (?=[^,]*$)/, ' y ')}, a {money(h.bateriasTotal)} cada vez.
+
+Los costos de operación son fijos, porque la energía disponible para cada familia también lo es:
+
+<Tabla
+	titulo="Costos de operación"
+	primera="Concepto"
+	columnas={['Mensual', 'Anual']}
+	filas={[
+		{ label: 'Contabilidad externa', valores: [h.costosMes.contador, h.costosAnio.contador] },
+		{ label: 'Operador técnico', valores: [h.costosMes.operador, h.costosAnio.operador] },
+		{ label: 'Mantenimiento', valores: [h.costosMes.mantenimiento, h.costosAnio.mantenimiento] },
+		{ label: 'Total', valores: [h.costoMes, h.costoAnio], tipo: 'total' },
+	]}
+	nota="Los insumos y repuestos del mantenimiento son en un 60% nacionales y en un 40% importados."
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Inversión en equipos', libro: L.inversionEquipos, calculado: h.inversionEquipos },
+		{ que: 'Inversión total con capital de trabajo', libro: L.inversionTotal, calculado: h.inversionTotal },
+	]}
+/>
+
+## La situación sin proyecto
+
+Hoy las familias satisfacen sus necesidades de iluminación, entretenimiento y comunicación con **energéticos sustitutos**, en los que gastan entre $6.000 y $15.000 por vivienda al mes:
+
+- **Velas**: duran 2,5 horas; combinadas con otros energéticos, se usan unas 20 por mes.
+- **Parafina**: el farol más usado rinde unas 32 horas por litro; cada hogar consume 6 litros al mes.
+- **Baterías**: se usan para el televisor, unas {h.tv.horasSemana} horas por semana. Con {num(h.semanasPorMes, 2)} semanas por mes son {num(h.tv.horasMes)} horas mensuales. Una batería común de 12 V y 60 Ah almacena {num(h.tv.capacidadWh)} Wh, pero admite una descarga de 80%: quedan {num(h.tv.disponibleWh)} Wh, que rinden {h.tv.horasPorCarga} horas por carga. Hacen falta {h.tv.cargas} cargas al mes, a {money(h.tv.precioCarga)} cada una.
+- **Pilas**: para la radio ({h.radio.horasSemana} horas por semana, unas {num(h.radio.horasMes, 2)} al mes) y para la linterna ({h.linterna.minutosDia} minutos diarios). Se usan unas {h.radio.pilas} pilas al mes para la radio y {num(h.linterna.pilas, 1)} para la linterna.
+
+Con factores de conversión a kW se obtiene el **consumo energético** equivalente de cada sustituto, y con su precio, el **gasto** mensual. El cociente entre ambos es el precio medio que hoy paga cada familia por su energía:
+
+<Formula id="c19-precio-medio-sin-proyecto" />
+
+<Tabla
+	titulo="Gasto mensual en energía por vivienda, sin proyecto"
+	primera="Fuente"
+	columnas={['Cantidad al mes', 'kW por unidad', 'kW/mes', 'Precio unitario', 'Gasto ($/mes)']}
+	filas={[
+		...h.sustitutos.map((s) => ({
+			label: `${s.fuente} (${s.unidad})`,
+			valores: [s.cantidad, num(s.factor, 3), num(s.kw, 3), s.precio, s.gasto],
+		})),
+		{ label: 'Total por vivienda', valores: [null, null, num(h.Q0, 3), null, h.G0], tipo: 'total' },
+	]}
+/>
+
+<Resultado
+	etiqueta="Precio medio de la energía sin proyecto"
+	tex={`P_0 = \\dfrac{${texNum(h.G0)}}{${texNum(h.Q0, 3)}} = ${texNum(h.P0, 2)} \\text{ \\$ por kW/mes}`}
+	nota={`Para obtener ${num(h.Q0, 3)} kW al mes, cada familia gasta ${money(h.G0)}.`}
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Consumo mensual por vivienda (kW/mes)', libro: L.Q0, calculado: h.Q0, decimales: 3 },
+		{ que: 'Gasto mensual por vivienda', libro: L.G0, calculado: h.G0 },
+		{ que: 'Precio medio sin proyecto', libro: L.P0, calculado: h.P0, decimales: 2 },
+	]}
+/>
+
+<Errata titulo="Separador decimal en el cuadro de consumos">
+En el cuadro del libro, los consumos de velas, baterías y parafina y el total aparecen como 3 200, 2 880 y 8 987, con el separador de miles. Son {num(h.sustitutos[0].kw, 1)}, {num(h.sustitutos[1].kw, 2)} y {num(h.Q0, 3)} kW/mes, como confirma el propio cálculo del precio medio.
+</Errata>
+
+## La situación con proyecto
+
+La tarifa la fija la autoridad para zonas rurales de estas características: **{money(h.tarifa)} por kW al mes**, reajustada por inflación para mantenerla en términos reales. Los inversionistas no pueden modificarla. Como es menor que lo que hoy paga cada familia por kW ({money(h.P0, 2)}), el consumo aumenta de {num(h.Q0, 3)} kW a {h.Q1} kW por vivienda, la capacidad máxima de los equipos. Cada familia paga entonces {h.Q1} × {money(h.tarifa)} = **{money(h.G1)}** al mes.
+
+No se proyecta crecimiento del consumo: la población de Los Hornos tiende a emigrar y la capacidad de los equipos se usa completa desde el inicio.
+
+## El flujo privado
+
+**Beneficios.** Provienen del cargo fijo mensual que paga cada familia:
+
+<Formula id="c19-beneficio-privado" />
+
+<Resultado
+	etiqueta="Ingreso por tarifas"
+	tex={`BP = ${texNum(h.G1)} \\times ${h.familias} = ${texNum(P.ingresoMes)} \\text{ al mes} = ${texNum(P.ingresoAnio)} \\text{ al año}`}
+/>
+
+**Depreciación.** Todos los equipos se deprecian en línea recta en {P.vidaContable} años: {money(h.inversionEquipos)} / {P.vidaContable} = **{money(P.depInicial)}** por año en los años 1 a 3. Cada recambio de baterías se deprecia en los tres años siguientes, a {money(P.depBaterias)} por año.
+
+**Valor de desecho.** Se calcula con el método comercial: el valor de mercado esperado de cada equipo, corregido por el impuesto sobre la diferencia con su valor libro, $$VD = VM - t\,(VM - VL)$$ (ver [beneficios del proyecto](/estudio-financiero/beneficios/)), con una tasa de impuesto de {pct(P.t, 0)}.
+
+- Los **paneles** y las **estructuras** no tienen valor de mercado: ningún componente se puede reutilizar.
+- Una **batería** vale por su plomo: 23 kg a 2 dólares por kilo, con un dólar de ${P.dolar}, son {money(P.vmUnitBateria)}.
+- Del **regulador** y del **inversor** se recupera el {pct(P.recuperable, 0)} del precio de compra.
+
+<Tabla
+	titulo="Valor de desecho al año 20"
+	primera="Equipo"
+	columnas={['VM unitario', 'VM total', 'VL', 'VD']}
+	filas={[
+		...P.desecho.map((d) => ({ label: `${d.desc} (${d.cantidad})`, valores: [d.vmUnit, d.vm, d.vl, d.vd] })),
+		{ label: 'Total', valores: [null, P.vmFinal, P.desecho.reduce((s, d) => s + d.vl, 0), P.vdFinal], tipo: 'total' },
+	]}
+	nota={`VM: valor de mercado; VL: valor libro; VD: valor de desecho. Entre paréntesis, la cantidad de cada equipo. Las baterías compradas en el año 18 conservan una cuota sin depreciar. Las que se venden en los años 6, 12 y 18 ya están totalmente depreciadas, así que su valor de desecho es ${money(P.vmBaterias)} × (1 − ${pct(P.t, 0)}) = ${money(P.vdBateriasIntermedio)}.`}
+/>
+
+Con esos datos se arma el flujo privado. Los años con valores iguales se agrupan en una misma columna:
+
+<Tabla
+	titulo="Flujo de caja privado"
+	primera="Año"
+	separarCero
+	columnas={gP.map((g) => g.etiqueta)}
+	filas={[
+		{ label: 'Ingresos por tarifa', valores: va(FP.ingresoP, gP) },
+		{ label: 'Operador técnico', valores: va(FP.operadorP, gP) },
+		{ label: 'Contabilidad', valores: va(FP.contadorP, gP) },
+		{ label: 'Mantenimiento', valores: va(FP.mantP, gP) },
+		{ label: 'Depreciación', valores: va(FP.depP, gP) },
+		{ label: 'Utilidad antes de impuestos', valores: va(FP.uai, gP), tipo: 'subtotal' },
+		{ label: `Impuesto (${pct(P.t, 0)})`, valores: va(FP.impuestoP, gP, true).map((v, k) => (k === 0 ? null : v)) },
+		{ label: 'Utilidad neta', valores: va(FP.netaP, gP), tipo: 'subtotal' },
+		{ label: 'Depreciación', valores: va(FP.dep, gP) },
+		{ label: 'Inversión', valores: va(FP.inversionP, gP) },
+		{ label: 'Capital de trabajo', valores: va(FP.ctP, gP) },
+		{ label: 'Valor de desecho', valores: va(FP.desechoP, gP) },
+		{ label: 'Flujo de caja', valores: va(P.flujo, gP, true), tipo: 'total' },
+	]}
+/>
+
+No se paga impuesto en ningún año: las pérdidas de los tres primeros años, en los que se deprecian todos los equipos, son mayores que todas las utilidades posteriores y se arrastran hasta el final. A lo largo de los {h.N} años, la utilidad antes de impuestos suma {money(P.perdidaFinal)}.
+
+<Resultado
+	etiqueta={`VAN privado al ${pct(P.k, 0)}`}
+	valor={money(P.van)}
+	nota={`El proyecto no es rentable para un inversionista: ni siquiera recupera la inversión (su TIR es de ${pct(P.tir, 1)}).`}
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Depreciación anual de los años 1 a 3', libro: L.depInicial, calculado: P.depInicial },
+		{ que: 'Valor de desecho total al año 20', libro: L.vdFinal, calculado: P.vdFinal },
+		{ que: 'Flujo del año 0', libro: L.flujoP[0], calculado: P.flujo[0] },
+		{ que: 'Flujo de los años 1 a 5', libro: L.flujoP[1], calculado: P.flujo[1] },
+		{ que: 'Flujo del año 6', libro: L.flujoP[6], calculado: P.flujo[6] },
+		{ que: 'Flujo del año 20', libro: L.flujoP[20], calculado: P.flujo[20] },
+		{ que: 'VAN privado', libro: L.vanPrivado, calculado: P.van },
+	]}
+/>
+
+<Nota titulo="Un detalle de consistencia">
+Si las pérdidas acumuladas nunca se terminan de compensar, tampoco se pagaría impuesto por las ventas de activos. El libro, sin embargo, descuenta el {pct(P.t, 0)} en los valores de desecho. El efecto sobre el VAN es menor y no cambia la conclusión.
+</Nota>
+
+## El flujo social
+
+La evaluación social no considera impuestos, y valora los beneficios y los costos con precios sociales. Los beneficios indirectos y los intangibles no se incluyen, porque no se pudieron cuantificar.
+
+### Inversión a precios sociales
+
+Los equipos son **transables**: a su precio privado se le quita el arancel de {pct(S.arancel, 0)} y se lo ajusta por el precio social de la divisa, que el ejemplo supone de un {pct(S.divisa, 0)} (factor 1,10, mayor que el 1,01 vigente en Chile en 2013). Para el capital de trabajo social se toma el {pct(S.factorCT, 0)} del privado.
+
+<Formula id="c19-precio-social-importado" />
+
+<Tabla
+	titulo="Inversión privada y social"
+	primera="Concepto"
+	columnas={['Precio privado', 'Precio social']}
+	filas={[
+		...S.inversionSocialPorEquipo.map((e) => ({ label: e.desc, valores: [e.total, e.social] })),
+		{ label: 'Total equipos', valores: [h.inversionEquipos, S.inversionEquiposS], tipo: 'subtotal' },
+		{ label: 'Capital de trabajo', valores: [h.capitalTrabajo, S.capitalTrabajoS] },
+		{ label: 'Inversión total', valores: [h.inversionTotal, S.inversionTotalS], tipo: 'total' },
+	]}
+	nota={`Cada recambio de baterías cuesta, a precio social, ${money(h.bateriasTotal)} × 0,80 × 1,10 = ${money(S.bateriasS)}.`}
+/>
+
+<Resultado
+	etiqueta="Activo fijo a precio social"
+	tex={`${texNum(h.inversionEquipos)} \\times (1 - 0{,}20) \\times (1 + 0{,}10) = ${texNum(S.inversionEquiposS)}`}
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Activo fijo a precio social', libro: L.inversionEquiposS, calculado: S.inversionEquiposS },
+		{ que: 'Capital de trabajo social', libro: L.capitalTrabajoS, calculado: S.capitalTrabajoS },
+		{ que: 'Inversión social total', libro: L.inversionTotalS, calculado: S.inversionTotalS },
+	]}
+/>
+
+<Errata titulo="¿Los precios incluyen IVA?">
+El libro dice primero que los precios de los equipos incluyen el IVA y el arancel, y luego, al calcular la inversión social, que el IVA ya está descontado. El cálculo solo quita el arancel, así que es coherente con la segunda afirmación: los precios de los equipos deben leerse **sin IVA**.
+</Errata>
+
+### Beneficios sociales
+
+El beneficio bruto social directo tiene dos componentes: el **ahorro de recursos** de las familias, que dejan de comprar velas, cargas de batería, pilas y parafina, y el **mayor consumo** de energía que permite una tarifa más baja. Sin proyecto, la comunidad consume {num(h.Q0, 3)} × {h.familias} ≈ {num(S.x0, 1)} kW al mes (unos {num(Math.round(S.x0))} kW) a {money(S.p0, 2)} por kW. Con proyecto consume {num(S.x1)} kW a {money(h.tarifa)}.
+
+<BeneficioEnergia />
+
+El **ahorro de recursos** es lo que la comunidad gastaba en sustitutos: se libera para otros usos.
+
+<Formula id="c19-beneficio-ahorro" />
+
+<Resultado
+	etiqueta="Ahorro de recursos"
+	tex={`B_A = ${texNum(S.p0, 2)} \\times ${texNum(S.x0, 1)} = ${texNum(S.ahorroMes)} \\text{ al mes} = ${texNum(S.ahorroAnio)} \\text{ al año}`}
+/>
+
+El **mayor consumo** se valora por el área bajo la curva de demanda entre el consumo sin y con proyecto: un rectángulo, que es lo que se paga a la tarifa, y un triángulo, que es lo que las familias estarían dispuestas a pagar por encima de ella. El aumento es de {num(S.x1)} − {num(Math.round(S.x0))} = {num(S.dx)} kW al mes.
+
+<Formula id="c19-beneficio-mayor-consumo" />
+
+<Resultado
+	etiqueta="Rectángulo"
+	tex={`${texNum(h.tarifa)} \\times ${texNum(S.dx)} = ${texNum(S.rectMes)} \\text{ al mes}`}
+/>
+
+<Resultado
+	etiqueta="Triángulo"
+	tex={`\\dfrac{${texNum(S.dx)} \\times (${texNum(S.p0, 2)} - ${texNum(h.tarifa)})}{2} = ${texNum(S.triMes)} \\text{ al mes}`}
+/>
+
+<Formula id="c19-beneficio-social-bruto" />
+
+<Tabla
+	titulo="Beneficio bruto social"
+	primera="Componente"
+	columnas={['Mensual', 'Anual']}
+	filas={[
+		{ label: 'Ahorro de recursos', valores: [S.ahorroMes, S.ahorroAnio] },
+		{ label: 'Mayor consumo: rectángulo', valores: [S.rectMes, S.rectAnio], tipo: 'tenue' },
+		{ label: 'Mayor consumo: triángulo', valores: [S.triMes, S.triAnio], tipo: 'tenue' },
+		{ label: 'Mayor consumo', valores: [S.mayorMes, S.mayorAnio] },
+		{ label: 'Beneficio bruto social', valores: [S.bbsMes, S.bbsAnio], tipo: 'total' },
+	]}
+	nota="Se siguen los redondeos del libro: precio sin proyecto de $1.346,39, consumo actual de 314,5 kW para el ahorro y de 315 kW para calcular el aumento."
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Ahorro mensual de recursos (en el texto)', libro: L.ahorroMesTexto, calculado: S.ahorroMes },
+		{ que: 'Mayor consumo: triángulo mensual', libro: L.triMes, calculado: S.triMes },
+		{ que: 'Beneficio mensual por mayor consumo', libro: L.mayorMes, calculado: S.mayorMes },
+		{ que: 'Beneficio anual por mayor consumo', libro: L.mayorAnio, calculado: S.mayorAnio },
+	]}
+>
+En el texto, el ahorro mensual aparece como $42.440: le falta un dígito, porque en el cuadro de beneficios figura bien ($423.440). En el triángulo, el libro resta $656 en lugar de la tarifa de $646: (385 × 690,39)/2 da los $132.900 que imprime. Además, el rectángulo se describe como «385 kW × $248.710», cuando el producto es 385 kW × $646.
+</Verificacion>
+
+### Costos sociales
+
+El operador y el contador son **mano de obra calificada**, cuyo precio social es prácticamente igual al de mercado: sus costos no cambian. La mano de obra semicalificada o no calificada sí tendría un precio social menor, pero el proyecto no la usa.
+
+El **mantenimiento** sí cambia: el 40% de sus insumos es importado y se corrige como cualquier bien transable.
+
+<Formula id="c19-costo-social-mixto" />
+
+<Resultado
+	etiqueta="Costo social del mantenimiento"
+	tex={`0{,}60 \\times ${texNum(h.costosMes.mantenimiento)} + 0{,}40 \\times ${texNum(h.costosMes.mantenimiento)} \\times 0{,}80 \\times 1{,}10 = ${texNum(S.mantSMes)} \\text{ al mes}`}
+	nota={`Al año, ${money(S.mantSAnio)} en lugar de ${money(h.costosAnio.mantenimiento)}.`}
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Costo social anual del mantenimiento', libro: L.mantSAnio, calculado: S.mantSAnio },
+		{ que: 'Costo anual del contador en el flujo social', libro: L.contadorS, calculado: -FS.contadorS[1] },
+	]}
+>
+El texto aclara que los costos de contabilidad y del operador se mantienen iguales en los dos flujos, pero el cuadro del flujo social usa $132.000 anuales para el contador, en lugar de los $180.000 del flujo privado, sin explicar de dónde sale esa cifra. Aquí se mantiene el costo privado.
+</Verificacion>
+
+### Venta de activos
+
+Sin impuestos no tienen sentido los valores libro ni los ajustes tributarios: los activos se venden a su **valor de mercado**. Las baterías usadas aportan {money(P.vmBaterias)} en cada recambio y al final, y en el año 20 se suman {money(P.desecho.find((d) => d.id === 'regulador').vm)} de los reguladores y {money(P.desecho.find((d) => d.id === 'inversor').vm)} de los inversores. El capital de trabajo social se recupera al final.
+
+### El flujo social y su VAN
+
+La tasa social que usa el ejemplo es de **{pct(S.k, 0)} real anual**.
+
+<Tabla
+	titulo="Flujo de caja social"
+	primera="Año"
+	separarCero
+	columnas={gS.map((g) => g.etiqueta)}
+	filas={[
+		{ label: 'Ahorro de recursos', valores: va(FS.ahorroS, gS) },
+		{ label: 'Beneficio por mayor consumo', valores: va(FS.mayorS, gS) },
+		{ label: 'Operador técnico', valores: va(FS.operadorS, gS) },
+		{ label: 'Contabilidad', valores: va(FS.contadorS, gS) },
+		{ label: 'Mantenimiento', valores: va(FS.mantS, gS) },
+		{ label: 'Inversión', valores: va(FS.inversionS, gS) },
+		{ label: 'Capital de trabajo', valores: va(FS.ctS, gS) },
+		{ label: 'Venta de activos', valores: va(FS.ventaS, gS) },
+		{ label: 'Flujo de caja', valores: va(S.flujo, gS, true), tipo: 'total' },
+	]}
+/>
+
+<Resultado
+	etiqueta={`VAN social al ${pct(S.k, 0)}`}
+	valor={money(S.van)}
+	nota={`Con este flujo, la TIR social es de ${pct(S.tir, 1)} (el libro informa solo el VAN).`}
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Flujo social de los años sin recambio de baterías', libro: L.flujoS[1], calculado: S.flujo[1] },
+		{ que: 'VAN social', libro: L.vanSocial, calculado: S.van },
+	]}
+>
+Las dos diferencias anteriores (el triángulo calculado con $656 y el costo del contador) bajan el flujo de cada año en {money(L.flujoS[1] - S.flujo[1])}. El VAN social sigue siendo positivo y la conclusión del ejemplo no cambia.
+</Verificacion>
+
+## Privado frente a social
+
+<Tabla
+	titulo="Qué cambia de un flujo al otro"
+	primera="Concepto"
+	columnas={['Flujo privado', 'Flujo social', 'Diferencia']}
+	filas={[
+		{ label: 'Operación (cada año)', valores: [null, null, null], tipo: 'seccion' },
+		{ label: 'Ingresos por tarifa', valores: [P.ingresoAnio, null, -P.ingresoAnio] },
+		{ label: 'Ahorro de recursos', valores: [null, S.ahorroAnio, S.ahorroAnio] },
+		{ label: 'Beneficio por mayor consumo', valores: [null, S.mayorAnio, S.mayorAnio] },
+		{ label: 'Operador y contabilidad', valores: [-(h.costosAnio.operador + h.costosAnio.contador), FS.operadorS[1] + FS.contadorS[1], null] },
+		{ label: 'Mantenimiento', valores: [-h.costosAnio.mantenimiento, -S.mantSAnio, h.costosAnio.mantenimiento - S.mantSAnio] },
+		{ label: 'Flujo de un año sin recambio', valores: [P.flujo[4], S.flujo[4], S.flujo[4] - P.flujo[4]], tipo: 'subtotal' },
+		{ label: 'Inversiones y ventas de activos', valores: [null, null, null], tipo: 'seccion' },
+		{ label: 'Equipos (año 0)', valores: [-h.inversionEquipos, -S.inversionEquiposS, h.inversionEquipos - S.inversionEquiposS] },
+		{ label: 'Capital de trabajo', valores: [-h.capitalTrabajo, -S.capitalTrabajoS, h.capitalTrabajo - S.capitalTrabajoS] },
+		{ label: 'Recambio de baterías', valores: [-h.bateriasTotal, -S.bateriasS, h.bateriasTotal - S.bateriasS] },
+		{ label: 'Venta de baterías usadas', valores: [P.vdBateriasIntermedio, P.vmBaterias, P.vmBaterias - P.vdBateriasIntermedio] },
+		{ label: 'Venta de equipos al año 20', valores: [P.vdFinal, P.vmFinal, P.vmFinal - P.vdFinal] },
+		{ label: 'Indicadores', valores: [null, null, null], tipo: 'seccion' },
+		{ label: 'Tasa de descuento', valores: [pct(P.k, 0), pct(S.k, 0), null] },
+		{ label: 'VAN', valores: [P.van, S.van, null], tipo: 'resultado' },
+		{ label: 'TIR', valores: [pct(P.tir, 1), pct(S.tir, 1), null] },
+	]}
+	nota="La depreciación y los impuestos no aparecen: en el flujo privado la depreciación se resta y se vuelve a sumar, y en este caso el impuesto es cero todos los años."
+/>
+
+El gráfico acumula, año a año, el valor actual de cada flujo. La diferencia está en los beneficios: el ingreso por tarifa que recibe el operador es apenas una parte de lo que la energía vale para la comunidad.
+
+<VanAcumulado />
+
+La cascada descompone la distancia entre los dos VAN. Primero se descuenta el flujo privado a la tasa social; después, cada barra suma el valor actual de una corrección:
+
+<CascadaVan />
+
+## ¿Conviene subsidiar?
+
+El proyecto no es rentable para un privado, pero sí para la sociedad. Si el Estado quiere que lo ejecute un privado, tendrá que subsidiarlo por lo menos en la pérdida que indica el VAN privado (ver el [criterio del subsidio](/evaluacion-social/preparacion-y-evaluacion-social/del-flujo-privado-al-social/#cuándo-conviene-subsidiar)). Ese monto no es la inversión social: es el aporte necesario para que el privado llegue a un VAN igual a cero.
+
+<Resultado
+	etiqueta="VAN social frente al subsidio mínimo"
+	valor={`${money(S.van)} ${h.convieneSubsidiar ? '>' : '<'} ${money(h.subsidio)}`}
+	nota={h.convieneSubsidiar
+		? 'El VAN social supera al subsidio: hay incentivos para que el Estado aporte los recursos.'
+		: 'El VAN social es menor que el subsidio que necesita el privado: los recursos del Estado podrían asignarse a otras iniciativas con mayor retorno social.'}
+/>
+
+<Atencion titulo="Rentable socialmente no siempre significa subsidiable">
+Un VAN social positivo dice que el proyecto le conviene al país. Para justificar un subsidio, además, lo que gana la sociedad tiene que superar lo que cuesta inducir al privado a invertir. En este caso la diferencia es estrecha.
+</Atencion>
+
+<Nota titulo="El peso de la tasa social (cálculo propio)">
+El ejemplo descuenta el flujo social al {pct(S.k, 0)}. Con la tasa social vigente en Chile en 2013 ({pct(0.06, 0)}), el mismo flujo tendría un VAN social de {money(S.vanTasaChile)}, muy por encima del subsidio. La tasa que fija la autoridad puede definir la decisión.
+</Nota>
