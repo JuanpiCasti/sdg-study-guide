@@ -1,0 +1,154 @@
+---
+title: Sensibilidad bidimensional y multidimensional
+description: Cómo cambia el VAN cuando se mueven dos o más variables a la vez, con una tabla de escenarios, la simulación de Monte Carlo y los usos y abusos del análisis de sensibilidad.
+sidebar:
+  label: Bidimensional y Monte Carlo
+  order: 2
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import FronteraBidimensional from '../../../../components/cap18/FronteraBidimensional.astro';
+import HistogramaMontecarlo from '../../../../components/cap18/HistogramaMontecarlo.astro';
+import { bidimensional as b, montecarlo as mc } from '../../../../data/cap18';
+import { money, num, pct } from '../../../../lib/format';
+
+El [modelo unidimensional](/riesgo/analisis-de-sensibilidad/) mueve una variable por vez. En la realidad, varias variables se desvían juntas, y para eso están los modelos que combinan dos o más.
+
+## Modelo bidimensional
+
+<Definicion termino="Análisis de sensibilidad bidimensional">
+Busca establecer los resultados posibles del proyecto considerando cambios simultáneos en las **dos variables de mayor incidencia**.
+</Definicion>
+
+Se arma en tres pasos:
+
+1. **Elegir las dos variables** que más inciden en el resultado. La [matriz de riesgo](/riesgo/analisis-de-riesgo/), construida al clasificar el riesgo, es un buen punto de partida.
+2. **Fijar el rango** de cada una: cuál sería el mejor escenario y cuál el más adverso.
+3. **Definir los saltos** entre escenarios, es decir, el tamaño de los intervalos. Cuanto más sensible es la variable, más chicos deben ser.
+
+En Excel se usa una **tabla de datos** de dos variables (en el grupo de análisis de hipótesis): en la **celda de entrada de fila** se indica la variable que define los escenarios de las filas, por ejemplo el precio por tonelada, y en la **celda de entrada de columna**, la de las columnas, por ejemplo el costo unitario de operación. Excel recalcula el VAN para cada combinación.
+
+<Ejemplo titulo="Precio y costo por tonelada">
+
+Un proyecto se sensibiliza con seis escenarios de precio de venta por tonelada y diecinueve de costo de producción por tonelada. El caso base, el de los parámetros estimados originalmente, combina un precio de **$150** con un costo de **$70**, y tiene un VAN de **{money(b.base.libro)}**.
+
+<Tabla
+	titulo="VAN según el precio de venta y el costo de producción por tonelada"
+	primera="Costo / precio"
+	columnas={b.precios.map((p) => `$${p}`)}
+	resaltarCol={b.precios.indexOf(b.base.precio)}
+	filas={b.costos.map((c, i) => ({
+		label: `$${c}`,
+		valores: b.calculado[i].map((v) => Math.round(v)),
+		tipo: c === b.base.costo ? 'resultado' : undefined,
+	}))}
+	nota="Filas: costo de producción por tonelada. Columnas: precio de venta por tonelada. Resaltados, la columna y la fila del caso base."
+/>
+
+Hay una regularidad que la tabla deja ver: **todas las celdas de una misma diagonal tienen el mismo VAN**. Como el precio y el costo por tonelada multiplican la misma cantidad producida, el VAN depende solo del **margen por tonelada** (precio menos costo). Cada peso de margen agrega {money(b.a)} de VAN, y el VAN se anula con un margen de {money(b.margenLimite, 2)}:
+
+<FronteraBidimensional />
+
+<Resultado
+	etiqueta="Margen límite"
+	valor={money(b.margenLimite, 2)}
+	nota={`Con el precio del caso base ($150), el costo podría subir hasta ${money(b.base.precio - b.margenLimite, 2)}; con el costo del caso base ($70), el precio podría bajar hasta ${money(b.base.costo + b.margenLimite, 2)}.`}
+/>
+
+<Verificacion chequeos={b.chequeos} />
+
+</Ejemplo>
+
+<Nota titulo="Sobre la celda destacada">
+El libro resalta en su tabla la celda de precio $140 y costo $60, aunque el texto describe el caso base como $150 y $70. Las dos tienen el mismo margen ($80) y por eso el mismo VAN: el valor del caso base no cambia.
+</Nota>
+
+## Modelo multidimensional y simulación de Monte Carlo
+
+<Definicion termino="Análisis de sensibilidad multidimensional">
+Además de incorporar el efecto combinado de dos o más variables, busca determinar cómo varía el VAN frente a cambios en sus valores, como forma de medir el efecto que pueden tener en los resultados los errores de estimación.
+</Definicion>
+
+La herramienta para hacerlo es la [simulación de Monte Carlo](/riesgo/analisis-de-riesgo/medicion/): considera una enorme cantidad de combinaciones posibles de las variables inciertas, eligiéndolas al azar según sus distribuciones de probabilidad. Así da una base más científica a las predicciones en las que se apoya la decisión, y sirve también para formular estrategias y planes de acción.
+
+Con un software de simulación, los pasos principales son:
+
+1. Identificar las **variables críticas** que se quieren sensibilizar.
+2. Asignarle a cada una una **distribución de probabilidad**, con su valor promedio y su desviación estándar.
+3. Definir la **variable de resultado**, por ejemplo el VAN del proyecto o el valor de la empresa.
+4. Fijar el **número de escenarios** que se van a simular, que depende del nivel de confianza y del error que se acepten.
+
+El resultado es el **VAN esperado**, el intervalo en el que puede caer y su probabilidad asociada. La pregunta más útil suele ser **cuál es la probabilidad de que el VAN sea mayor que cero** (en el ejemplo del libro, 80%), que se lee en la distribución acumulada del VAN. También se obtienen estadísticas como los percentiles, entre el peor y el mejor escenario.
+
+La simulación muestra, además, **qué tan sensible es el resultado a cada variable**. En el ejemplo del libro, el precio por tonelada explica el 64,7% de la variación del resultado, el costo por tonelada el 15,2%, y el crecimiento esperado y la demanda el 10,0% y el 9,3%. Esas son las variables que merecen un estudio más riguroso, y ese gráfico de sensibilidad es el que permite construir la [matriz de riesgo](/riesgo/analisis-de-riesgo/).
+
+<Errata>
+Para la demanda, el libro escribe «93%». Como las cuatro participaciones tienen que sumar alrededor de 100% (64,7 + 15,2 + 10,0 + 9,3 = 99,2), el valor correcto es 9,3%.
+</Errata>
+
+<Ejemplo titulo="Una simulación del ejemplo del precio límite (ilustrativa)">
+
+El libro muestra la simulación con capturas de un programa comercial. Para ver el mecanismo con números concretos, se simuló el [ejemplo del precio límite](/riesgo/analisis-de-sensibilidad/) suponiendo que tres variables son inciertas y el resto queda en el caso base. Estos supuestos son ilustrativos: **no están en el libro**.
+
+<Tabla
+	primera="Variable"
+	columnas={['Distribución', 'Parámetros']}
+	contable={false}
+	filas={[
+		{ label: 'Precio de venta', valores: ['Normal', `media $${num(mc.supuestos.precio.media)}, desviación $${num(mc.supuestos.precio.desvio)}`] },
+		{ label: 'Unidades por año', valores: ['Triangular', `mínimo ${num(mc.supuestos.cantidad.min)}, más probable ${num(mc.supuestos.cantidad.moda)}, máximo ${num(mc.supuestos.cantidad.max)}`] },
+		{ label: 'Costo variable unitario', valores: ['Uniforme', `entre $${num(mc.supuestos.costoVariable.min)} y $${num(mc.supuestos.costoVariable.max)}`] },
+	]}
+/>
+
+<HistogramaMontecarlo />
+
+<Tabla
+	primera="Resultado de la simulación"
+	columnas={['Valor']}
+	contable={false}
+	filas={[
+		{ label: 'Escenarios simulados', valores: [num(mc.iteraciones)] },
+		{ label: 'VAN esperado', valores: [money(mc.media)] },
+		{ label: 'Desviación estándar', valores: [money(mc.desvio)] },
+		{ label: 'Coeficiente de variación', valores: [num(mc.cv, 2)] },
+		{ label: 'Percentil 5 (solo 5% de los escenarios es peor)', valores: [money(mc.p5)] },
+		{ label: 'Percentil 95 (solo 5% de los escenarios es mejor)', valores: [money(mc.p95)] },
+		{ label: 'Probabilidad de VAN mayor o igual que cero', valores: [pct(mc.pExito, 1)], tipo: 'resultado' },
+	]}
+/>
+
+El VAN esperado ({money(mc.media)}) es **menor** que el del caso base ({money(mc.vanBase)}): la distribución de la cantidad es asimétrica hacia abajo (su promedio es de {num(mc.mediaCantidad)} unidades, no 10.000). Aun así, el proyecto rinde lo exigido en el {pct(mc.pExito, 0)} de los escenarios.
+
+</Ejemplo>
+
+## Usos y abusos del análisis de sensibilidad
+
+La sensibilización sirve para conocer el desempeño del proyecto en distintos escenarios, porque los ejecutivos e inversionistas que deben aprobarlo tienen expectativas distintas y porque pronosticar bien el futuro es prácticamente imposible.
+
+<Atencion titulo="Reduce la incertidumbre, no el riesgo">
+El análisis de sensibilidad es una herramienta para reducir los niveles de **incertidumbre**. El riesgo del negocio sigue siendo el mismo.
+</Atencion>
+
+**La marginalidad del proyecto.** El monto del VAN no alcanza para saber qué tan holgado es un proyecto. La sensibilidad muestra cuán cerca del margen está el resultado: si un cambio porcentual muy chico en la cantidad o en el precio de un insumo o del producto vuelve negativo el VAN, el proyecto es claramente **marginal**. Sin incertidumbre la marginalidad no importaría, pero como el flujo es el resultado de innumerables estimaciones, siempre hace falta sensibilizarlo.
+
+**Una medida de lo riesgoso.** Si el valor de una variable es muy incierto y el resultado es muy sensible a ella, el proyecto es riesgoso.
+
+**Dónde profundizar y dónde no.** La sensibilidad indica qué variable conviene estudiar más y cuál no: si el resultado es insensible a una variable, no tiene sentido calcularla con precisión. En general, **cuanto mayor es un valor y más cerca está del momento cero, más sensible es el resultado** a cualquier error porcentual en su estimación.
+
+**Las variables cualitativas** también deben expresarse en términos cuantitativos: qué variables del modelo afectaría un escenario, en qué rango y con qué distribución. Esa traducción es incierta, y por eso también se sensibiliza.
+
+<Atencion titulo="Cuándo es un abuso">
+- Cuando el evaluador usa la sensibilidad como **excusa para no cuantificar** lo que podría haberse calculado.
+- Cuando el informe presenta solo un conjunto complicado de relaciones entre valores cambiantes, **sin dar una orientación**. El evaluador debe actuar como consejero del inversionista y usar la sensibilidad como complemento de su recomendación de aceptar o rechazar el proyecto.
+- Cuando se sensibiliza todo: la cantidad de información posible es infinita, y termina siendo contraproducente. La herramienta debe aplicarse a las variables que realmente afectan el resultado.
+</Atencion>
+
+Los tres enfoques (unidimensional, bidimensional y multidimensional) no se excluyen: dan información distinta y se complementan. Y aunque aquí se aplicaron al VAN, valen para la TIR, la utilidad o cualquier otra métrica, y para cualquier estudio del proyecto, como la localización, el tamaño o la demanda.

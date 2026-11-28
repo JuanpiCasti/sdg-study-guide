@@ -1,0 +1,52 @@
+---
+/** Curva de indiferencia del mercado: tasa exigida según el riesgo (coeficiente de variación). */
+import { lineChartSVG } from '../../lib/chart';
+import { num, pct } from '../../lib/format';
+import { curvaIndiferencia as c } from '../../data/cap17';
+
+const D = c.puntos[c.puntos.length - 1];
+/** “a; b y c”: enumeración con el separador dado (punto y coma si los números llevan coma decimal). */
+const lista = (xs: string[], sep: string) => `${xs.slice(0, -1).join(sep)} y ${xs[xs.length - 1]}`;
+const svg = lineChartSVG({
+	title: `Curva de indiferencia del mercado: la tasa exigida parte de ${pct(c.libre, 0)} sin riesgo y sube con el coeficiente de variación; B, C y D exigen ${c.puntos.map((p) => pct(p.tasa, 0)).join(', ')}`,
+	height: 300,
+	margin: { left: 56, right: 24 },
+	xDomain: [0, 1.6],
+	yDomain: [0, 0.14],
+	xTicks: [0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6],
+	yTicks: [0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12, 0.14],
+	xFormat: (v) => num(v, 1),
+	yFormat: (v) => pct(v, 0),
+	xLabel: 'Riesgo (coeficiente de variación)',
+	yLabel: 'Tasa exigida',
+	endLabels: false,
+	series: [
+		{ id: 'curva', label: 'Curva de indiferencia del mercado', cls: 's-1', points: [[0, c.libre], [1.6, c.tasa(1.6)]] },
+		{ id: 'prima', label: `Prima por riesgo del punto ${D.id}`, cls: 's-2', points: [[D.cv, c.libre], [D.cv, D.tasa]] },
+	],
+	hlines: [{ y: c.libre, cls: 's-muted' }],
+	dots: [
+		{ x: 0, y: c.libre, cls: 's-ink', label: `Tasa libre de riesgo: ${pct(c.libre, 0)}`, dx: 10, dy: 20 },
+		...c.puntos.map((p) => ({
+			x: p.cv,
+			y: p.tasa,
+			cls: 's-ink',
+			label: `${p.id}: ${pct(p.tasa, 0)}`,
+			anchor: 'end' as const,
+			dx: -10,
+			dy: -8,
+		})),
+	],
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>Curva de indiferencia del mercado</li>
+		<li><span class="viz-key s-2"></span>Prima por riesgo del punto {D.id}: {num(D.prima * 100, 0)} puntos sobre la tasa libre de riesgo</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Sin riesgo se exige la tasa libre de riesgo. Los puntos B, C y D, con coeficientes de variación de {lista(c.puntos.map((p) => num(p.cv, 1)), '; ')}, exigen {lista(c.puntos.map((p) => pct(p.tasa, 0)), ', ')}: a más riesgo, más tasa.
+	</figcaption>
+</figure>

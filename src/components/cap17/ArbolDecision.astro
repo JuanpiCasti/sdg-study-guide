@@ -1,0 +1,106 @@
+---
+/**
+ * Árbol de decisión del lanzamiento de un producto, resuelto: valor esperado
+ * en cada nodo, camino óptimo resaltado y ramas descartadas atenuadas.
+ */
+import { arbolSVG } from '../../lib/cap17';
+import { acc, num } from '../../lib/format';
+import { arbolResuelto as a } from '../../data/cap17';
+
+const svg = arbolSVG(a.raiz, {
+	fmt: (v) => acc(v),
+	fmtP: (p) => num(p, 2),
+	corto: (l) => l.replace('Demanda alta', 'Alta').replace('Demanda media', 'Media').replace('Demanda baja', 'Baja'),
+	titulo: `Árbol de decisión resuelto. Decisión 1: introducción regional (VE ${num(a.A)}) o nacional (VE ${num(a.B)}); conviene la regional. Si la demanda regional es alta, decisión 2: ampliar al ámbito nacional (VE ${num(a.C)}) o continuar regionalmente (VE ${num(a.D)}); conviene ampliar.`,
+});
+---
+
+<figure class="viz not-content arbol">
+	<ul class="viz-legend">
+		<li><span class="simb cuadrado" aria-hidden="true"></span>Nodo de decisión</li>
+		<li><span class="simb circulo" aria-hidden="true"></span>Nodo de azar: demanda alta, media o baja, con su probabilidad</li>
+		<li><span class="viz-key opt"></span>Camino óptimo</li>
+		<li><span class="viz-key desc"></span>Alternativa descartada</li>
+	</ul>
+	<div class="arbol-scroll">
+		<Fragment set:html={svg} />
+	</div>
+	<figcaption class="viz-caption">
+		Cada hoja muestra el VAN de esa combinación de decisiones y sucesos; cada nodo, su valor esperado (VE). El árbol se resuelve de derecha a izquierda.
+	</figcaption>
+</figure>
+
+<style>
+	.arbol-scroll {
+		overflow-x: auto;
+	}
+	.arbol-scroll :global(.arbol-svg) {
+		min-width: 540px;
+	}
+	.arbol :global(.ar-rama),
+	.arbol :global(.ar-tronco) {
+		fill: none;
+		stroke: var(--text-3);
+		stroke-width: 1.5;
+	}
+	.arbol :global(.ar-rama.ar-opt) {
+		stroke: var(--sl-color-accent);
+		stroke-width: 3;
+	}
+	.arbol :global(.ar-rama.ar-desc) {
+		stroke-dasharray: 5 4;
+	}
+	.arbol :global(.ar-nodo) {
+		fill: var(--surface-3);
+		stroke: var(--sl-color-white);
+		stroke-width: 1.5;
+	}
+	.arbol :global(.ar-id) {
+		fill: var(--sl-color-white);
+		font-size: 12px;
+		font-weight: 700;
+	}
+	.arbol :global(.ar-label) {
+		fill: var(--sl-color-text);
+		font-size: 11.5px;
+	}
+	.arbol :global(.ar-label-desc) {
+		fill: var(--text-2);
+	}
+	.arbol :global(.ar-van),
+	.arbol :global(.ar-ve) {
+		fill: var(--sl-color-white);
+		font-size: 12px;
+		font-weight: 650;
+		font-variant-numeric: tabular-nums;
+	}
+	.arbol :global(.ar-ve) {
+		fill: var(--text-2);
+		font-size: 11.5px;
+	}
+	.arbol :global(.ar-head) {
+		fill: var(--text-2);
+		font-size: 12px;
+		font-weight: 600;
+	}
+	.simb {
+		display: inline-block;
+		width: 0.8rem;
+		height: 0.8rem;
+		border: 1.5px solid var(--sl-color-white);
+		background: var(--surface-3);
+	}
+	.simb.cuadrado {
+		border-radius: 2px;
+	}
+	.simb.circulo {
+		border-radius: 50%;
+	}
+	.viz-key.opt {
+		color: var(--sl-color-accent);
+	}
+	.viz-key.desc {
+		color: var(--text-3);
+		background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 8px);
+	}
+</style>
