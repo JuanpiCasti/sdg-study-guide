@@ -1,0 +1,61 @@
+---
+/** Funciones lineales de costo total de tres tecnologías (cifras ilustrativas) y la de menor costo en cada tramo. */
+import { lineChartSVG, sample } from '../../lib/chart';
+import { costoTotal } from '../../lib/cap07';
+import { num } from '../../lib/format';
+import { costoVolumen as c } from '../../data/cap07';
+
+const dom: [number, number] = [0, 150];
+const svg = lineChartSVG({
+	title: 'Costo total de tres tecnologías según el volumen de producción',
+	height: 300,
+	margin: { left: 56, right: 44 },
+	xDomain: dom,
+	yDomain: [0, 1400],
+	xTicks: [0, 25, 50, 75, 100, 125, 150],
+	yTicks: [0, 200, 400, 600, 800, 1000, 1200, 1400],
+	xFormat: (v) => num(v),
+	yFormat: (v) => num(v),
+	xLabel: 'Volumen de producción (V)',
+	yLabel: 'Costo total ($)',
+	endLabels: true,
+	series: [
+		...c.techs.map((x) => ({
+			id: x.id,
+			label: x.id,
+			cls: 's-muted',
+			points: sample((v) => costoTotal(x.cf, x.cv, v), dom, 2),
+		})),
+		{ id: 'min', label: '', cls: 's-1 envolvente', points: sample(c.minimo, dom, 300) },
+	],
+	vlines: [
+		{ x: c.v1, cls: 's-muted', label: `V₁ = ${num(c.v1)}` },
+		{ x: c.v2, cls: 's-muted', label: `V₂ = ${num(c.v2)}` },
+	],
+	dots: [
+		{ x: c.v1, y: c.ct1, cls: 's-2' },
+		{ x: c.v2, y: c.ct2, cls: 's-2' },
+	],
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-muted"></span>Costo total de cada tecnología</li>
+		<li><span class="viz-key s-1"></span>Menor costo posible para cada volumen</li>
+		<li><span class="viz-key s-2"></span>Volúmenes de indiferencia</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Cifras ilustrativas. A1 tiene el menor costo fijo ({num(c.techs[0].cf)}) y el mayor costo variable ({num(c.techs[0].cv)} por
+		unidad); A3, al revés ({num(c.techs[2].cf)} y {num(c.techs[2].cv, 1)}). Hasta V₁ conviene A1, entre V₁ y V₂ conviene A2 y
+		desde V₂ conviene A3.
+	</figcaption>
+</figure>
+
+<style>
+	figure :global(.viz-line.envolvente) {
+		stroke-width: 4;
+		opacity: 0.85;
+	}
+</style>

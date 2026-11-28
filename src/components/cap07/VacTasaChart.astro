@@ -1,0 +1,47 @@
+---
+/** Valor actual de costos de las dos tecnologías según la tasa de descuento. */
+import { lineChartSVG, sample } from '../../lib/chart';
+import { npv } from '../../lib/finance';
+import { num, pct } from '../../lib/format';
+import { tecnologias as t } from '../../data/cap07';
+
+const dom: [number, number] = [0, 0.4];
+const vac = (flujo: number[]) => (r: number) => -npv(r, flujo);
+const cruceY = vac(t.A.flujo)(t.tasaCruce);
+
+const svg = lineChartSVG({
+	title: 'Valor actual de costos de las tecnologías A y B según la tasa de descuento',
+	height: 300,
+	margin: { left: 60, right: 100 },
+	xDomain: dom,
+	yDomain: [3500, 5000],
+	xTicks: [0, 0.1, 0.2, 0.3, 0.4],
+	yTicks: [3500, 4000, 4500, 5000],
+	xFormat: (v) => pct(v, 0),
+	yFormat: (v) => num(v),
+	xLabel: 'Tasa de descuento',
+	yLabel: 'VAC (miles de US$)',
+	series: [
+		{ id: 'A', label: 'A: menos inversión', cls: 's-2', points: sample(vac(t.A.flujo), dom, 160) },
+		{ id: 'B', label: 'B: más inversión', cls: 's-1', points: sample(vac(t.B.flujo), dom, 160) },
+	],
+	vlines: [{ x: t.i, cls: 's-muted', label: `${pct(t.i, 0)}` }],
+	dots: [
+		{ x: t.i, y: t.A.vac, cls: 's-2', label: num(t.A.vac), anchor: 'start', dx: 8, dy: -8 },
+		{ x: t.i, y: t.B.vac, cls: 's-1', label: num(t.B.vac), anchor: 'start', dx: 8, dy: 16 },
+		{ x: t.tasaCruce, y: cruceY, cls: 's-ink', label: `${pct(t.tasaCruce, 1)}`, anchor: 'middle', dx: 0, dy: 22 },
+	],
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-2"></span>Tecnología A: menos inversión, más costo de operación</li>
+		<li><span class="viz-key s-1"></span>Tecnología B: más inversión, menos costo de operación</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		A tasas bajas, la tecnología intensiva en capital (B) tiene el menor VAC; a partir de {pct(t.tasaCruce, 1)}, la TIR
+		del flujo diferencial, conviene la de menor inversión (A). Al 12% la diferencia es de {num(t.dif.van)} a favor de B.
+	</figcaption>
+</figure>

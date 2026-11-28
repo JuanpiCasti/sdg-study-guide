@@ -1,0 +1,140 @@
+---
+title: Antecedentes económicos del estudio técnico
+description: Qué información económica aporta el estudio de ingeniería, cómo influye el proceso productivo en inversiones y costos, y cómo crecen la inversión y los costos con la capacidad de planta.
+sidebar:
+  label: El estudio técnico
+  order: 1
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import EscalaInteractiva from '../../../../components/cap07/EscalaInteractiva.astro';
+import { escala as e } from '../../../../data/cap07';
+import { num, pct } from '../../../../lib/format';
+
+La ingeniería del proyecto es, probablemente, lo que más pesa sobre el monto de las inversiones y de los costos. Como cada proyecto tiene una ingeniería distinta, no hay un procedimiento técnico que sirva para todos. Lo que sí se puede generalizar es la forma de **ordenar, clasificar y presentar la información económica** que surge del estudio técnico: ese es el tema de este capítulo. Los respaldos técnicos de cada precio y cada costo se incluyen en el texto del proyecto o en sus anexos.
+
+## Alcance del estudio de ingeniería
+
+<Definicion termino="Estudio de ingeniería del proyecto">
+Determina la función de producción óptima para usar de manera eficiente y eficaz los recursos disponibles en la producción del bien o servicio. Para eso analiza las distintas formas de combinar los factores productivos y cuantifica los costos, los ingresos y las inversiones de cada alternativa.
+</Definicion>
+
+De la elección del proceso productivo se desprende todo lo demás:
+
+- las **necesidades de equipos y maquinaria**;
+- la **disposición en planta** (_layout_) y el **personal** que opera los equipos, de donde salen las necesidades de **espacio y obras físicas**;
+- los **costos de operación**: mano de obra, insumos, reparaciones y mantenimiento.
+
+El estudio técnico no se hace aislado. El **estudio de mercado** define las características del producto, la demanda proyectada, la estacionalidad de las ventas, el abastecimiento de materias primas y los canales de comercialización. El **estudio legal** puede restringir la localización y, con ella, el proceso: si una fábrica de bebidas solo puede instalarse donde el agua subterránea no cumple las exigencias, tendrá que invertir en equipos de purificación que en otra zona no necesitaría. Y el **estudio financiero** puede imponer la tecnología que esté al alcance de los recursos disponibles. A su vez, las decisiones técnicas condicionan sobre todo al estudio financiero y al organizacional.
+
+## El proceso de producción
+
+<Definicion termino="Proceso de producción">
+La forma en que un conjunto de insumos se transforma en productos mediante una tecnología determinada, es decir, una combinación de mano de obra, maquinaria, métodos y procedimientos de operación.
+</Definicion>
+
+El proceso y la tecnología elegidos influyen directamente sobre la cuantía de las inversiones, los costos y los ingresos. Según el **flujo productivo**, el proceso puede ser:
+
+| Proceso | Cuándo corresponde | Efecto económico típico |
+| --- | --- | --- |
+| **En serie** | Productos de diseño estable, para un mercado grande; se produce para existencias. | Economías de escala por la especialización: costos unitarios bajos. |
+| **Por pedido** | Cada pedido sigue una secuencia distinta y exige mano de obra y equipos flexibles. | Personal más especializado y mayores existencias. |
+| **Por proyecto** | Un producto complejo y único, con tareas definidas en recursos y plazos (una obra de construcción, una película). | Suele dar lugar a un estudio de viabilidad completo. |
+
+Según el **tipo de producto**, el proceso se clasifica por lo que se produce: extractivo, de transformación química, de montaje, de salud, de transporte.
+
+Cuando el mismo producto puede obtenerse con más de un proceso, hay que analizar cada uno y la **intensidad** con que usa los factores productivos. Eso define el grado de automatización y la estructura de costos: un proceso **intensivo en capital** requiere más inversión y menos costo de mano de obra, y puede afectar positiva o negativamente otros costos y los ingresos. Por eso no se elige la tecnología más avanzada, sino **la que optimiza los resultados**. Cómo compararlas se ve en [Elección entre alternativas tecnológicas](/costos-y-estudio-tecnico/estudio-tecnico/alternativas-tecnologicas/).
+
+## Efectos económicos de la ingeniería
+
+**Equipos.** La cantidad y calidad de maquinaria, herramientas, mobiliario de planta y vehículos depende del proceso elegido. Si un equipo se **arrienda** en lugar de comprarse, deja de ser una inversión y pasa a ser un costo de operación.
+
+**Obras físicas.** Se determinan sobre todo por la distribución de los equipos en el espacio (_layout_), que debe evitar flujos innecesarios de materiales, productos y personas. También hay que prever **ampliaciones futuras**: puede convenir construir desde el principio una obra física que quede ociosa un tiempo. Las vías de acceso, la circulación, las bodegas, los estacionamientos y las áreas verdes ayudan a definir el tamaño y las características del terreno.
+
+Incluso una variable que parece simple, como el edificio de la fábrica, abre varias alternativas con efectos distintos sobre el flujo de caja:
+
+1. comprar un terreno y construir;
+2. comprar un edificio que cumpla lo mínimo y remodelarlo;
+3. comprar un edificio por su ubicación, demolerlo y construir uno nuevo;
+4. arrendar un edificio.
+
+Las tres primeras implican montos de inversión distintos; la cuarta, un costo de operación. Hay que verificar que todas sean alternativas reales, porque cada una puede tener costos **y beneficios** propios: la tercera puede ser la más cara y aun así la más conveniente si la ubicación queda cerca del mercado o de los proveedores.
+
+**Costos de operación.** La tecnología incide directamente en ellos: la relación entre costo de operación e inversión es **mayor cuanto menos intensiva en capital** sea la tecnología.
+
+**Ingresos.** El estudio técnico también puede aportar ingresos: la **venta de los equipos** que se reemplazan, la venta de **subproductos o desechos** (los recortes de hojalata de una fábrica de envases se venden como chatarra) o servicios que aprovechan la **capacidad ociosa** (una fábrica de helados que arrienda sus cámaras de frío para congelar mariscos).
+
+## Economías de escala
+
+Para medir la capacidad de competir, se propone estimar el **costo fabril** en distintos niveles de capacidad. Primero se definen los componentes más relevantes del costo (materias primas y materiales, mano de obra, mantenimiento y gastos fabriles como energía y combustible) y después se comparan con la capacidad de producción y con el monto de la inversión.
+
+<Definicion termino="Masa crítica técnica">
+La relación entre el costo fabril, la capacidad de producción y el monto de la inversión. Al calcularla suele quedar fuera el efecto del tamaño de la empresa sobre los gastos administrativos y la posibilidad de no trabajar a plena capacidad.
+</Definicion>
+
+Tres relaciones describen cómo cambian los costos y la inversión con la capacidad. Las tres tienen la misma forma: una razón entre dos plantas elevada a un exponente, el **factor de volumen**. El **costo unitario de operación** baja al aumentar la capacidad:
+
+<Formula id="c07-escala-costo-unitario" />
+
+Lo mismo ocurre con el **costo de los equipos por unidad de capacidad**:
+
+<Formula id="c07-escala-costo-equipo" />
+
+La **inversión total**, en cambio, crece con la capacidad (el exponente es positivo), porque cualquier aumento de capacidad requiere más equipos. Lo que importa es que crece **menos que proporcionalmente**:
+
+<Formula id="c07-escala-inversion" />
+
+El factor de volumen de cada industria se estima observando muchos proyectos ya ejecutados. Cuanto más se acerca a uno, más despreciables son las economías que se logran al crecer:
+
+<Tabla
+	primera="Industria"
+	columnas={['Factor de volumen (f)', 'Aumento de la inversión al duplicar la capacidad']}
+	filas={e.industrias.map((x) => ({ label: x.label, valores: [num(x.f, 2), pct(x.aumento, 1)] }))}
+/>
+
+<Ejemplo titulo="Duplicar la capacidad con un factor de volumen de 0,5">
+
+Si una planta de amoníaco duplica su capacidad ($$C_2/C_1 = 2$$):
+
+$$
+\frac{I_2}{I_1} = \left(\frac{2}{1}\right)^{0{,}5} = 1{,}4142 \quad\Longrightarrow\quad I_2 = 1{,}4142\, I_1
+$$
+
+<Resultado etiqueta="Aumento de la inversión" valor={pct(e.duplicar.aumento, 1)} nota="El doble de capacidad cuesta un 41,4% más, no un 100% más: cada unidad de capacidad sale un 29,3% más barata." />
+
+<Verificacion chequeos={[{ que: 'Razón entre inversiones', libro: e.libro.razon, calculado: e.duplicar.razon, decimales: 4 }]} />
+
+<Errata>
+El libro escribe el resultado como $$I_2 = 1{,}4142$$, sin el factor $$I_1$$. Ese número es la razón $$I_2/I_1$$: la inversión nueva es 1,4142 veces la original.
+</Errata>
+
+</Ejemplo>
+
+El interactivo muestra la misma relación para cualquier capacidad relativa. La curva azul es la inversión total; la naranja, la inversión por unidad de capacidad, que cae mientras el factor sea menor que uno.
+
+<EscalaInteractiva />
+
+Si se conocen las inversiones de dos plantas de distinto tamaño, el factor de volumen se despeja tomando logaritmos:
+
+<Formula id="c07-factor-volumen" />
+
+Con esa estimación se puede proyectar la inversión de cualquier otro tamaño. Las inversiones del ejemplo de [tamaño con mercado creciente](/costos-y-estudio-tecnico/tamano/demanda-creciente/) siguen exactamente esta regla, con un factor de 0,65.
+
+<Atencion titulo="Economías de escala no es lo mismo que rentabilidad">
+Que la inversión por unidad baje con el tamaño no significa que convenga la planta más grande: también importa poder vender lo que se produce. Cómo se elige el tamaño se trata en [La determinación del tamaño](/costos-y-estudio-tecnico/tamano/).
+</Atencion>
+
+## Lo que sigue en el capítulo
+
+La información económica del estudio técnico se sistematiza en **balances**, uno por cada grupo de inversiones o de costos:
+
+- [Inversiones en equipos y obras físicas](/costos-y-estudio-tecnico/estudio-tecnico/equipos-y-obras-fisicas/): el balance de maquinarias, los conceptos de valor de un activo, el calendario de reinversiones y el balance de obras físicas.
+- [Balances de personal, materiales e insumos](/costos-y-estudio-tecnico/estudio-tecnico/personal-materiales-e-insumos/): los costos de operación que se desprenden del proceso.
+- [Elección entre alternativas tecnológicas](/costos-y-estudio-tecnico/estudio-tecnico/alternativas-tecnologicas/): cómo se comparan, con esos balances, dos o más formas de producir.

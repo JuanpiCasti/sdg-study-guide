@@ -1,0 +1,64 @@
+---
+/** Dotación proyectada por año, separando cargos fijos y cargos que crecen con la demanda. */
+import { linear, esc } from '../../lib/chart';
+import { dotacion as d } from '../../data/cap07';
+
+const width = 560;
+const height = 260;
+const m = { top: 20, right: 16, bottom: 40, left: 48 };
+const y = linear([0, 30], [height - m.bottom, m.top]);
+const band = (width - m.left - m.right) / d.total.length;
+const barW = Math.min(36, band * 0.5);
+const ticks = [0, 5, 10, 15, 20, 25, 30];
+const r = (v: number) => Math.round(v * 10) / 10;
+
+const bars = d.total.map((total, k) => {
+	const cx = m.left + band * (k + 0.5);
+	const x0 = cx - barW / 2;
+	const yBase = y(0);
+	const yFijo = y(d.fijos[k]);
+	const yTop = y(total);
+	const rad = 4;
+	// Segmento inferior (fijos), base recta.
+	const fijo = `M${r(x0)},${r(yBase)}V${r(yFijo)}H${r(x0 + barW)}V${r(yBase)}Z`;
+	// Segmento superior (variables), separado 2px y con el extremo redondeado.
+	const top = yTop;
+	const bottom = yFijo - 2;
+	const variable =
+		bottom - top > rad
+			? `M${r(x0)},${r(bottom)}V${r(top + rad)}Q${r(x0)},${r(top)} ${r(x0 + rad)},${r(top)}H${r(x0 + barW - rad)}Q${r(x0 + barW)},${r(top)} ${r(x0 + barW)},${r(top + rad)}V${r(bottom)}Z`
+			: '';
+	return { k, cx, fijo, variable, yTop, total };
+});
+
+const svg = [
+	`<svg class="viz-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc('Dotación proyectada por año: cargos fijos y cargos variables')}">`,
+	...ticks.flatMap((t) => [
+		`<line class="viz-grid" x1="${m.left}" x2="${width - m.right}" y1="${r(y(t))}" y2="${r(y(t))}"/>`,
+		`<text class="viz-tick" x="${m.left - 8}" y="${r(y(t))}" text-anchor="end" dominant-baseline="middle">${t}</text>`,
+	]),
+	...bars.flatMap((b) => [
+		`<path class="viz-col s-muted" d="${b.fijo}"><title>${esc(`Año ${b.k + 1}: ${d.fijos[b.k]} cargos fijos`)}</title></path>`,
+		b.variable
+			? `<path class="viz-col s-1" d="${b.variable}"><title>${esc(`Año ${b.k + 1}: ${d.variables[b.k]} puestos que dependen de la demanda`)}</title></path>`
+			: '',
+		`<text class="viz-value" x="${r(b.cx)}" y="${r(b.yTop - 6)}" text-anchor="middle">${b.total}</text>`,
+		`<text class="viz-tick" x="${r(b.cx)}" y="${height - m.bottom + 18}" text-anchor="middle">Año ${b.k + 1}</text>`,
+	]),
+	`<line class="viz-axis" x1="${m.left}" x2="${width - m.right}" y1="${y(0)}" y2="${y(0)}"/>`,
+	`<text class="viz-axis-label" x="${m.left}" y="${m.top - 6}">Puestos</text>`,
+	'</svg>',
+].join('');
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-muted"></span>Cargos fijos</li>
+		<li><span class="viz-key s-1"></span>Cargos que dependen de la demanda (product manager, analistas, ejecutivas)</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Los cargos fijos pasan de {d.fijos[0]} a {d.fijos[1]} cuando se incorporan el asistente y el junior. El resto del
+		crecimiento, de {d.variables[0]} a {d.variables[5]} puestos, lo explica la demanda.
+	</figcaption>
+</figure>

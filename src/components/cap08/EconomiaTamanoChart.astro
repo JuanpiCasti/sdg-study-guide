@@ -1,0 +1,60 @@
+---
+/** Ingresos y costo total según el volumen (cifras ilustrativas): hay dos tramos con utilidad. */
+import { lineChartSVG, sample } from '../../lib/chart';
+import { num } from '../../lib/format';
+import { economia as e } from '../../data/cap08';
+
+const dom: [number, number] = [0, 100];
+// El costo total salta en q2: se dibuja en dos tramos para que el escalón quede vertical.
+const ctAntes = sample(e.costoTotal, [0, e.q2 - 1e-6], 120);
+const ctDespues = sample(e.costoTotal, [e.q2, 100], 80);
+const cfAntes = sample(e.costoFijo, [0, e.q2 - 1e-6], 2);
+const cfDespues = sample(e.costoFijo, [e.q2, 100], 2);
+
+const svg = lineChartSVG({
+	title: 'Ingresos y costo total según el volumen de producción',
+	height: 320,
+	margin: { left: 52, right: 96 },
+	xDomain: dom,
+	yDomain: [0, 1000],
+	xTicks: [0, 20, 40, 60, 80, 100],
+	yTicks: [0, 200, 400, 600, 800, 1000],
+	xFormat: (v) => num(v),
+	yFormat: (v) => num(v),
+	xLabel: 'Volumen',
+	yLabel: '$',
+	endLabels: false,
+	bands: [
+		{ x0: 0, x1: e.q1, label: 'Pérdida' },
+		{ x0: e.q2, x1: e.q3, label: 'Pérdida' },
+	],
+	series: [
+		{ id: 'cf1', label: 'Costo fijo', cls: 's-muted', points: [...cfAntes, [e.q2, e.costoFijo(e.q2 - 1e-6)], ...cfDespues] },
+		{ id: 'ct', label: 'Costo total', cls: 's-out', points: [...ctAntes, ...ctDespues] },
+		{ id: 'ing', label: 'Ingresos', cls: 's-in', points: sample(e.ingresos, dom, 2) },
+	],
+	vlines: [
+		{ x: e.q1, cls: 's-muted', label: 'q₁' },
+		{ x: e.q2, cls: 's-muted', label: 'q₂' },
+		{ x: e.q3, cls: 's-muted', label: 'q₃' },
+		{ x: e.q4, cls: 's-muted', label: 'q₄' },
+	],
+	dots: [
+		{ x: e.q2 - 1e-6, y: e.ingresos(e.q2), cls: 's-in', label: `utilidad ${num(e.uQ2)}`, anchor: 'end', dx: -8, dy: -10 },
+		{ x: e.q4, y: e.ingresos(e.q4), cls: 's-in', label: `utilidad ${num(e.uQ4)}`, anchor: 'start', dx: 8, dy: 4 },
+	],
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-in"></span>Ingresos</li>
+		<li><span class="viz-key s-out"></span>Costo total (fijo + variable)</li>
+		<li><span class="viz-key s-muted"></span>Costo fijo, que sube de escalón en q₂</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Cifras ilustrativas. Hay utilidad entre q₁ y q₂ y pasado q₃. El tamaño q₄, que cubre toda la demanda, deja menos
+		utilidad ({num(e.uQ4)}) que el tamaño q₂ ({num(e.uQ2)}), que además exige menos inversión.
+	</figcaption>
+</figure>

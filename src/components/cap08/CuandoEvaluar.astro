@@ -1,0 +1,116 @@
+---
+/** Las tres situaciones de la decisión de tamaño, según la demanda y los tamaños de tecnología disponibles. */
+const casos = [
+	{
+		titulo: 'Demanda creciente y varios tamaños',
+		texto: 'Hay muchas combinaciones posibles: el tamaño óptimo se tiene que evaluar económicamente.',
+		barras: [22, 40, 58, 76],
+		demanda: [18, 84],
+		destacado: true,
+	},
+	{
+		titulo: 'Demanda constante y varios tamaños',
+		texto: 'Se elige el tamaño que mejor se adapta a esa demanda (el de menor costo medio).',
+		barras: [22, 40, 58, 76],
+		demanda: [50, 50],
+		destacado: false,
+	},
+	{
+		titulo: 'Demanda creciente y un solo tamaño',
+		texto: 'No hay opción de tamaño: se agregan módulos a medida que crece la demanda.',
+		barras: [40, 40, 40, 40],
+		demanda: [18, 84],
+		destacado: false,
+	},
+];
+const W = 200;
+const H = 110;
+const base = 96;
+---
+
+<div class="casos not-content" role="list" aria-label="Cuándo evaluar el tamaño">
+	{
+		casos.map((c) => (
+			<div class:list={['caso', { destacado: c.destacado }]} role="listitem">
+				<svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+					{c.barras.map((h, k) => (
+						<g>
+							<rect class="barra" x={14 + k * 46} y={base - h} width="34" height={h} rx="3" />
+							<text class="et" x={31 + k * 46} y={base + 11} text-anchor="middle">
+								T{k + 1}
+							</text>
+						</g>
+					))}
+					<line class="dem" x1="6" x2={W - 6} y1={base - c.demanda[0]} y2={base - c.demanda[1]} />
+				</svg>
+				<strong>{c.titulo}</strong>
+				<span>{c.texto}</span>
+			</div>
+		))
+	}
+</div>
+<p class="leyenda not-content"><span class="k"></span>Demanda proyectada · las barras son los tamaños de planta disponibles (T1 a T4)</p>
+
+<style>
+	.casos {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+		gap: 0.75rem;
+		margin: 1.25rem 0 0.4rem;
+	}
+	.caso {
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 0.75rem 0.9rem 0.9rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+		margin: 0 !important;
+	}
+	.caso.destacado {
+		border-color: var(--sl-color-accent);
+	}
+	.caso svg {
+		width: 100%;
+		max-width: 15rem;
+		height: auto;
+		margin-bottom: 0.25rem;
+	}
+	.barra {
+		fill: var(--text-3);
+		opacity: 0.55;
+	}
+	.et {
+		fill: var(--text-2);
+		font-size: 10px;
+	}
+	.dem {
+		stroke: var(--c-s1);
+		stroke-width: 2.5;
+		stroke-linecap: round;
+	}
+	.caso strong {
+		color: var(--sl-color-white);
+		font-size: 0.9375rem;
+	}
+	.caso span {
+		color: var(--sl-color-text);
+		font-size: 0.875rem;
+		line-height: 1.45;
+	}
+	.leyenda {
+		font-size: 0.8125rem;
+		color: var(--text-2);
+		margin: 0 0 1.25rem;
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+	.leyenda .k {
+		display: inline-block;
+		width: 1rem;
+		height: 0.25rem;
+		border-radius: 2px;
+		background: var(--c-s1);
+	}
+</style>

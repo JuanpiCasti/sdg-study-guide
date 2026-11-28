@@ -1,0 +1,33 @@
+---
+/** Costo medio de cada tamaño de planta para la misma demanda constante. */
+import { columnChartSVG } from '../../lib/chart';
+import { num } from '../../lib/format';
+import { constante as c } from '../../data/cap08';
+
+const svg = columnChartSVG({
+	title: 'Costo medio por envase de cada tamaño de planta',
+	height: 260,
+	categories: c.plantas.map((p) => `${p.id} · ${num(p.capacidad)}`),
+	values: c.plantas.map((p) => p.costoMedio),
+	classes: c.plantas.map((p) => (p.id === c.mejor.id ? 's-1' : 's-muted')),
+	yDomain: [0, 60],
+	yTicks: [0, 10, 20, 30, 40, 50, 60],
+	yFormat: (v) => num(v),
+	valueFormat: (v) => num(v),
+	yLabel: 'Costo medio ($ por envase)',
+	xLabel: 'Planta · capacidad diaria',
+	barTitles: c.plantas.map((p) => `Planta ${p.id} (${num(p.capacidad)} por día, ${p.operacion}): costo medio ${num(p.costoMedio)}`),
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>Menor costo medio</li>
+		<li><span class="viz-key s-muted"></span>Resto de los tamaños</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Todas las plantas producen los mismos {num(c.demanda)} envases diarios; cambia cuánto se las exige (turnos) o cuánta
+		capacidad queda ociosa. La planta {c.mejor.id} los produce al menor costo medio.
+	</figcaption>
+</figure>

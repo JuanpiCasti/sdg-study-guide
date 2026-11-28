@@ -1,0 +1,195 @@
+---
+title: Balances de personal, materiales e insumos
+description: Cómo se sistematizan los costos de operación que surgen del estudio técnico. El balance de personal y la proyección de dotación, el balance de materiales con el costo directo variabilizado y el balance de insumos generales.
+sidebar:
+  label: Personal, materiales e insumos
+  order: 3
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import DotacionChart from '../../../../components/cap07/DotacionChart.astro';
+import { personal as p, dotacion as d, materiales as mat, galvanizado as g, insumos as ins } from '../../../../data/cap07';
+import { num, pct } from '../../../../lib/format';
+
+export const filasGrupo = (grupo) =>
+	p.filas.filter((f) => f.grupo === grupo).map((f) => ({ label: f.cargo, valores: [f.puestos, f.mensual, f.anual] }));
+export const filasDotacion = (grupo) =>
+	d.filas
+		.filter((f) => f.grupo === grupo)
+		.map((f) => ({ label: f.cargo, valores: [f.productividad ?? 'Fijo', ...f.puestos] }));
+
+Los costos de operación salen directamente del proceso productivo elegido. Como con las inversiones, se ordenan en **balances**: uno de personal, uno por cada material relevante y uno de insumos generales. Cada balance debe expresarse en la **unidad de tiempo** de la evaluación (mes o año) y referirse a un **volumen de producción** determinado.
+
+## Balance de personal
+
+La mano de obra puede ser uno de los principales costos de operación. Su peso depende del tipo de proyecto, del grado de automatización, de la especialización requerida, del mercado laboral, de las leyes laborales y del número de turnos, entre otras cosas.
+
+El balance identifica y cuantifica **todo el personal** que se necesitará:
+
+- la **mano de obra directa**, que trabaja en la transformación del producto;
+- la **mano de obra indirecta**, que presta servicios complementarios: mantenimiento, supervisión, aseo;
+- el personal **administrativo, ejecutivo y directivo**.
+
+La remuneración se basa en los precios del mercado laboral y en las variaciones que se esperan. Lo que se carga es el **costo para la empresa**: además del sueldo, las leyes sociales, los bonos de alimentación y movilización, las gratificaciones y los bonos de producción. Las comisiones por venta, los premios por productividad y las asignaciones especiales (Navidad, fiestas patrias) se agregan aparte.
+
+<Ejemplo titulo="Balance de personal para un volumen de producción determinado">
+
+<Tabla
+	titulo="Remuneración bruta por cargo ($)"
+	primera="Cargo"
+	columnas={['Puestos', 'Mensual', 'Anual']}
+	filas={[
+		{ label: 'Administrativos', valores: [], tipo: 'seccion' },
+		...filasGrupo('Administrativos'),
+		{ label: 'Subtotal administrativos', valores: [p.administrativos.puestos, null, p.administrativos.anual], tipo: 'subtotal' },
+		{ label: 'Producción', valores: [], tipo: 'seccion' },
+		...filasGrupo('Producción'),
+		{ label: 'Subtotal producción', valores: [p.produccion.puestos, null, p.produccion.anual], tipo: 'subtotal' },
+		{ label: 'Total', valores: [p.puestos, null, p.anual], tipo: 'total' },
+	]}
+	nota="Remuneración anual = puestos × remuneración mensual × 12. La mensual es por puesto."
+/>
+
+<Resultado etiqueta="Costo anual de la mano de obra" valor={`$${num(p.anual)}`} nota={`${p.puestos} puestos: ${p.administrativos.puestos} administrativos y ${p.produccion.puestos} de producción.`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Total de puestos', libro: p.libro.puestos, calculado: p.puestos },
+		{ que: 'Remuneración anual total', libro: p.libro.anual, calculado: p.anual },
+	]}
+>
+Todas las remuneraciones anuales y su total coinciden con el libro; el error está solo en la suma de la columna de puestos.
+</Verificacion>
+
+</Ejemplo>
+
+<Puente>
+En la cursada la remuneración anual no se calcula ×12: se anualiza **×13** para incluir el **SAC (aguinaldo)**, y se suman las **cargas sociales** sobre el sueldo bruto. Las comisiones se tratan como costo variable, en función de las ventas.
+</Puente>
+
+### Proyección de dotación
+
+A veces hacen falta varios balances: por la diversidad de tareas o porque el volumen de producción va a cambiar. Por eso hay que precisar **a qué productividad** corresponde cada dotación. Si se proyecta crecimiento de la demanda o estacionalidad, conviene proyectar la dotación año por año, sobre todo la del personal de operaciones.
+
+<Definicion termino="Productividad">
+La capacidad máxima de atención por persona. Con ella y la demanda proyectada, el modelo de evaluación agrega o quita puestos automáticamente.
+</Definicion>
+
+<Formula id="c07-dotacion" />
+
+Multiplicando la dotación de cada año por la remuneración unitaria se obtiene el gasto anual en personal según el tamaño de la organización. Algunos cargos pueden no hacer falta al principio.
+
+<Ejemplo titulo="Dotación proyectada a seis años">
+
+La productividad indica cuántas unidades de demanda atiende cada persona; los cargos fijos no dependen de la demanda. El asistente y el junior recién se incorporan en el segundo año.
+
+<Tabla
+	titulo="Puestos por año"
+	primera="Cargo"
+	columnas={['Productividad', '1', '2', '3', '4', '5', '6']}
+	filas={[
+		{ label: 'Administrativos', valores: [], tipo: 'seccion' },
+		...filasDotacion('Administrativos'),
+		{ label: 'Operaciones', valores: [], tipo: 'seccion' },
+		...filasDotacion('Operaciones'),
+		{ label: 'Total dotación', valores: [null, ...d.total], tipo: 'total' },
+	]}
+/>
+
+<DotacionChart />
+
+<Verificacion chequeos={d.libro.total.map((v, k) => ({ que: `Total de dotación del año ${k + 1}`, libro: v, calculado: d.total[k] }))} />
+
+</Ejemplo>
+
+## Balance de materiales
+
+Cada proyecto tiene algunos insumos más relevantes que otros, y conviene armar un balance por cada uno que lo justifique. El cálculo parte de un **programa de producción** que define el tipo, la calidad y la cantidad de materiales para los niveles de producción esperados. Se incluyen los materiales **directos** (los que se convierten en el producto) y también los **indirectos** o complementarios: útiles de aseo, lubricantes, envases.
+
+<Ejemplo titulo="Balance anual de materiales de una panificadora">
+
+<Tabla
+	primera="Material"
+	columnas={['Unidad', 'Cantidad', 'Unitario ($)', 'Total anual ($)']}
+	filas={[
+		...mat.filas.map((f) => ({ label: f.material, valores: [f.unidad, f.cantidad, f.unitario, f.total] })),
+		{ label: 'Total', valores: [null, null, null, mat.total], tipo: 'total' },
+	]}
+	nota="Para un volumen de producción determinado. El libro no muestra el total; se agrega aquí."
+/>
+
+<Verificacion chequeos={mat.filas.map((f) => ({ que: `Costo total de ${f.material.toLowerCase()}`, libro: f.libroTotal, calculado: f.total }))} />
+
+</Ejemplo>
+
+Valen las mismas consideraciones que para el personal, con una diferencia: la diversidad de materiales obliga a explicitar la **unidad de medida** de cada uno (litros, kilos, metros lineales). En otras palabras, se aplican **coeficientes de consumo por unidad de producto** y después los precios.
+
+<Puente>
+En la cursada, cuando hay desperdicio o merma, la cantidad a comprar se calcula **dividiendo** la cantidad efectiva por $$(1 - \%\ \text{merma})$$, no multiplicándola por $$(1 + \%)$$. Con una merma de 20%, para usar 80 kg hay que comprar $$80 / 0{,}8 = 100$$ kg.
+</Puente>
+
+### Costo directo variabilizado
+
+Muchas veces no hace falta armar el balance año por año: alcanza con una **función** entre la demanda y el costo. Se calcula el costo directo por unidad de producto y se multiplica por las unidades proyectadas.
+
+<Formula id="c07-costo-directo" />
+
+<Ejemplo titulo="Costos directos por tonelada de una planta galvanizadora">
+
+El consumo de cada insumo por tonelada sale de un estudio técnico especializado (por eso esta parte se llama **estudio técnico-económico**); los precios, del estudio del mercado proveedor.
+
+<Tabla
+	primera="Insumo"
+	columnas={['Consumo por t', 'Precio ($)', 'Gasto por t ($)']}
+	filas={[
+		...g.filas.map((f) => ({ label: f.insumo, valores: [`${num(f.consumo, 2)} ${f.unidad}`, f.precio, f.gasto] })),
+		{ label: 'Costo directo por tonelada', valores: [null, null, g.total], tipo: 'total' },
+	]}
+/>
+
+<Resultado etiqueta="Costo directo por tonelada galvanizada" valor={`$${num(g.total)}`} nota={`El zinc explica el ${pct(g.participacionZinc, 1)} del costo directo. Como la demanda se proyectó en toneladas, el costo directo de cada año es ese valor por las toneladas producidas.`} />
+
+<Verificacion
+	chequeos={g.filas.map((f) => ({ que: `Gasto por tonelada en ${f.insumo.toLowerCase()}`, libro: f.libroGasto, calculado: f.gasto }))}
+>
+Con los precios impresos, 24 litros de ácido a $104 dan $2.496. El gasto que muestra el libro corresponde a un precio de {num(g.precioImplicito.acido, 2)} por litro. Algo parecido pasa con el zinc (80 kg a $744 son $59.520, contra $59.486 en el libro, un precio implícito de {num(g.precioImplicito.zinc, 2)}), pero esa diferencia queda dentro del redondeo.
+</Verificacion>
+
+</Ejemplo>
+
+## Balance de insumos generales
+
+<Definicion termino="Balance de insumos generales">
+Agrupa los insumos heterogéneos que no se pueden reunir en torno a una variable común: agua potable, energía eléctrica, combustible, seguros, arriendos.
+</Definicion>
+
+Se arma igual que el de materiales. Si un costo no tiene unidad de medida (el gasto común de una instalación arrendada, por ejemplo), se anota directamente el desembolso mensual y anual.
+
+<Ejemplo titulo="Balance anual de insumos generales">
+
+<Tabla
+	primera="Insumo"
+	columnas={['Unidad', 'Cantidad', 'Unitario ($)', 'Total anual ($)']}
+	filas={[
+		...ins.filas.map((f) => ({ label: f.insumo, valores: [f.unidad, f.cantidad, f.unitario, f.total] })),
+		{ label: 'Total', valores: [null, null, null, ins.total], tipo: 'total' },
+	]}
+	nota="El libro no muestra el total; se agrega aquí."
+/>
+
+<Verificacion chequeos={ins.filas.map((f) => ({ que: `Costo total de ${f.insumo.toLowerCase()}`, libro: f.libroTotal, calculado: f.total }))} />
+
+</Ejemplo>
+
+<Atencion titulo="Imprevistos: mejor en la sensibilización que en el flujo">
+Es habitual agregar márgenes de **imprevistos** a la obra física, a los equipos o a los costos de materiales, mano de obra e insumos. Una alternativa mejor es dejar el flujo original **lo más real posible**, sin ese ítem, y tratar las posibles variaciones en el [análisis de sensibilidad](/riesgo/analisis-de-sensibilidad/).
+</Atencion>
+
+Los balances de este capítulo cubren el proceso productivo. La tecnología administrativa, el personal directivo y los gastos generales de administración se estudian con los [aspectos organizacionales](/organizacion-y-legal/aspectos-organizacionales/), con formularios similares.

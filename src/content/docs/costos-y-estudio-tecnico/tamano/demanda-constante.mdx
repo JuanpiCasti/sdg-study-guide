@@ -1,0 +1,75 @@
+---
+title: Tamaño con demanda constante
+description: Cuando la demanda es fija y conocida, el tamaño de mayor VAN es el de menor costo medio. La demostración con la inversión anualizada y el ejemplo de una planta de envases.
+sidebar:
+  label: Demanda constante
+  order: 4
+---
+
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import CostoMedioChart from '../../../../components/cap08/CostoMedioChart.astro';
+import { constante as c } from '../../../../data/cap08';
+import { num } from '../../../../lib/format';
+
+Un modelo menos frecuente, pero útil cuando la información está disponible, es el de **demanda constante**: cuando la demanda es interna al proyecto (fabricar un insumo que hoy se compra para el producto final), cuando se conoce la cantidad fija que hay que atender o cuando el inversionista decide producir una cantidad determinada. En esos casos se elige el tamaño con el **menor costo medio**, es decir, el menor costo total por unidad producida.
+
+## Por qué alcanza con el costo medio
+
+Si la demanda $$q_o$$ es fija y conocida, todos los tamaños que pueden atenderla venden lo mismo y tienen los mismos ingresos. El VAN de un tamaño $$T_o$$ es:
+
+<Formula id="c08-van-demanda-constante" />
+
+Si la inversión se convierte en una cuota anual equivalente:
+
+<Formula id="c08-caei" />
+
+el VAN queda expresado solo con flujos anuales:
+
+<Formula id="c08-van-caei" />
+
+Y agrupando los costos de operación con la inversión anualizada en un costo total anual:
+
+<Formula id="c08-van-costo-medio" />
+
+La demanda, el precio y el factor de anualidad son los mismos para todos los tamaños. Lo único que cambia es el **costo medio** $$CT/q_o$$: el tamaño de menor costo medio es el de mayor VAN. Y como la demanda es la misma, también es el de **menor costo total**.
+
+<Errata>
+El libro imprime las tres expresiones del VAN de esta página con $$(1 - i)^t$$ en el denominador; debe ser $$(1 + i)^t$$, como en cualquier actualización. En las dos primeras falta además el signo menos entre el ingreso y el costo de operación: es $$p\,q_o - C_o(T_o)$$. Y al definir el [VAN en función del tamaño](/costos-y-estudio-tecnico/tamano/optimizacion/), el beneficio neto es el del período _t_, no el del «período I».
+</Errata>
+
+<Atencion titulo="La depreciación no va en el costo medio">
+Es habitual incluir la depreciación contable dentro de los costos fijos. Eso sirve para costear el producto y para calcular impuestos, pero no para evaluar: la inversión ya está en el cálculo (aquí, como CAEI), y sumar además la depreciación la contaría **dos veces**.
+</Atencion>
+
+## Una planta de envases
+
+<Ejemplo titulo="Fabricar los 30.000 envases diarios que hoy se compran">
+
+Una empresa estudia fabricar los {num(c.demanda)} envases diarios que necesita para su producción normal. Hay cinco tamaños de planta que pueden satisfacer esa demanda, trabajando con distinto número de turnos o dejando capacidad ociosa:
+
+<Tabla
+	primera="Planta"
+	columnas={['Capacidad diaria', 'Operación', 'Costo medio ($)']}
+	filas={c.plantas.map((p) => ({
+		label: p.id,
+		valores: [p.capacidad, p.operacion, p.costoMedio],
+		tipo: p.id === c.mejor.id ? 'resultado' : undefined,
+	}))}
+	nota="Capacidad en envases por día. La planta E trabaja un turno al 75% de su capacidad."
+/>
+
+<CostoMedioChart />
+
+<Resultado etiqueta="Tamaño elegido" valor={`Planta ${c.mejor.id}: costo medio $${num(c.mejor.costoMedio)}`} nota={`Produce los ${num(c.demanda)} envases en un turno, al menor costo medio y, por lo tanto, al menor costo total (${num(c.mejor.costoTotal)} por día).`} />
+
+</Ejemplo>
+
+<Nota titulo="El «VAC»">
+Cuando los beneficios son iguales para todas las opciones, se suele hablar de un **valor actual de costos** (VAC). La opción de menor VAC es la misma que la de mayor VAN, por la misma razón: lo único que difiere entre ellas son los costos.
+</Nota>

@@ -1,0 +1,102 @@
+---
+/**
+ * Tres lecturas del mismo óptimo (modelo ilustrativo): el VAN de cada tamaño,
+ * el VAN incremental de cada aumento y la TIR marginal frente a la tasa de corte.
+ */
+import { lineChartSVG } from '../../lib/chart';
+import { num, pct } from '../../lib/format';
+import { optimo as o } from '../../data/cap08';
+
+const To = o.optimo.T;
+const xs = o.filas.map((f) => f.T);
+const xDomain: [number, number] = [0.5, 11.5];
+const xFormat = (v: number) => num(v);
+const margin = { left: 72, right: 24, top: 22, bottom: 36 };
+
+const vanSvg = lineChartSVG({
+	title: 'VAN de cada tamaño',
+	height: 220,
+	margin,
+	xDomain,
+	yDomain: [0, 600000],
+	xTicks: xs,
+	yTicks: [0, 200000, 400000, 600000],
+	xFormat,
+	yFormat: (v) => num(v),
+	yLabel: 'VAN ($)',
+	series: [{ id: 'van', label: 'VAN', cls: 's-1', points: o.filas.map((f) => [f.T, f.van] as [number, number]) }],
+	vlines: [{ x: To, cls: 's-muted', label: `Tₒ = ${To}` }],
+	dots: [{ x: To, y: o.optimo.van, cls: 's-1', label: num(o.optimo.van), anchor: 'start', dx: 10, dy: 20 }],
+});
+
+const inc = o.filas.slice(1);
+const dVanSvg = lineChartSVG({
+	title: 'VAN incremental de pasar al tamaño siguiente',
+	height: 220,
+	margin,
+	xDomain,
+	yDomain: [-60000, 120000],
+	xTicks: xs,
+	yTicks: [-60000, -30000, 0, 30000, 60000, 90000, 120000],
+	xFormat,
+	yFormat: (v) => num(v),
+	yLabel: 'VAN incremental ($)',
+	series: [{ id: 'dvan', label: 'VAN incremental', cls: 's-1', points: inc.map((f) => [f.T, f.dVan!] as [number, number]) }],
+	vlines: [{ x: To, cls: 's-muted' }],
+	dots: [
+		{ x: To, y: o.optimo.dVan!, cls: 's-1', label: num(o.optimo.dVan!), anchor: 'end', dx: -8, dy: 18 },
+		{ x: To + 1, y: o.siguiente!.dVan!, cls: 's-out', label: num(o.siguiente!.dVan!), anchor: 'start', dx: 8, dy: -10 },
+	],
+});
+
+const tirPts = o.filas
+	.filter((f) => f.tirMarginal !== null)
+	.map((f) => [f.T, f.tirMarginal!] as [number, number]);
+const tirSvg = lineChartSVG({
+	title: 'TIR marginal de cada aumento de tamaño',
+	height: 220,
+	margin,
+	xDomain,
+	yDomain: [-0.1, 0.5],
+	xTicks: xs,
+	yTicks: [-0.1, 0, 0.1, 0.2, 0.3, 0.4, 0.5],
+	xFormat,
+	yFormat: (v) => pct(v, 0),
+	yLabel: 'TIR marginal',
+	xLabel: 'Tamaño (miles de unidades por año)',
+	series: [{ id: 'tirm', label: 'TIR marginal', cls: 's-2', points: tirPts }],
+	hlines: [{ y: o.i, cls: 's-muted', label: `Tasa de corte ${pct(o.i, 0)}` }],
+	vlines: [{ x: To, cls: 's-muted' }],
+	dots: [
+		{ x: To, y: o.optimo.tirMarginal!, cls: 's-2', label: pct(o.optimo.tirMarginal!, 1), anchor: 'end', dx: -8, dy: 16 },
+		{ x: To + 1, y: o.siguiente!.tirMarginal!, cls: 's-2', label: pct(o.siguiente!.tirMarginal!, 1), anchor: 'end', dx: -8, dy: 16 },
+	],
+});
+
+---
+
+<figure class="viz not-content">
+	<p class="panel">VAN de cada tamaño</p>
+	<Fragment set:html={vanSvg} />
+	<p class="panel">VAN incremental de cada aumento (desde el tamaño anterior)</p>
+	<Fragment set:html={dVanSvg} />
+	<p class="panel">TIR marginal de cada aumento</p>
+	<Fragment set:html={tirSvg} />
+	<figcaption class="viz-caption">
+		Modelo ilustrativo. El VAN es máximo en el tamaño {To}; el último aumento que agrega valor es el que llega a {To} (VAN
+		incremental {num(o.optimo.dVan!)}, TIR marginal {pct(o.optimo.tirMarginal!, 1)}) y el siguiente ya rinde
+		menos que el {pct(o.i, 0)} exigido.
+	</figcaption>
+</figure>
+
+<style>
+	.panel {
+		font-size: 0.875rem;
+		font-weight: 650;
+		color: var(--text-2);
+		margin: 0.75rem 0 0.25rem !important;
+	}
+	.panel:first-child {
+		margin-top: 0 !important;
+	}
+</style>

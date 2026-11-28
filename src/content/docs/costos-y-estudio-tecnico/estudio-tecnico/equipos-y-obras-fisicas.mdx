@@ -1,0 +1,194 @@
+---
+title: Inversiones en equipos y obras físicas
+description: El balance de maquinarias y el de obras físicas, la diferencia entre vida útil contable y técnica, los distintos conceptos de valor de un activo y el calendario de reinversiones (plan de Capex).
+sidebar:
+  label: Equipos y obras físicas
+  order: 2
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import CapexChart from '../../../../components/cap07/CapexChart.astro';
+import { maquinas as m, obras as o, HORIZONTE } from '../../../../data/cap07';
+import { num, pct } from '../../../../lib/format';
+
+export const anios = Array.from({ length: HORIZONTE }, (_, k) => `Año ${k + 1}`);
+
+La **inversión en equipamiento** comprende todo lo que permite la operación normal de la planta: maquinaria, herramientas, vehículos, mobiliario y equipos en general. Como en el resto del estudio técnico, interesa la información **económica**, pero cada cifra tiene que estar respaldada técnicamente en el informe o en sus anexos.
+
+La información se sistematiza en **balances**, uno por cada grupo de equipos (maquinaria, vehículos, herramientas) según su complejidad y cantidad. De cada balance sale lo que el flujo de caja necesita: la inversión inicial, las **reinversiones** durante la operación y los **ingresos por venta** de los equipos que se reemplazan.
+
+## Balance de maquinarias, equipos y tecnología
+
+<Ejemplo titulo="Balance de máquinas de una planta">
+
+<Tabla
+	primera="Máquina"
+	columnas={['Cantidad', 'Unitario', 'Total', 'Vida útil', 'Desecho']}
+	filas={[
+		...m.filas.map((f) => ({ label: f.maquina, valores: [f.cantidad, f.unitario, f.total, `${f.vidaContable} / ${f.vidaTecnica}`, f.desecho] })),
+		{ label: 'Inversión inicial en máquinas', valores: [null, null, m.total, null, null], tipo: 'total' },
+	]}
+	nota="Costo unitario, costo total y valor de desecho en $. Vida útil contable / técnica, en años. El valor de desecho es el que se espera recibir al final de la vida útil técnica de cada máquina."
+/>
+
+<Verificacion chequeos={[{ que: 'Inversión inicial en máquinas', libro: m.libro.total, calculado: m.total }]} />
+
+</Ejemplo>
+
+Cada columna tiene su respaldo:
+
+- **Máquina y cantidad**: salen del estudio de la tecnología. Si hay dos tipos de torno, se listan por separado. Un anexo técnico debe justificar que con esa configuración se produce el bien en la cantidad y la calidad requeridas.
+- **Costo unitario**: el precio del equipo puesto en planta e instalado, según las cotizaciones (o las bases de cálculo, si no hay cotización). Se incluye **sin IVA**, salvo las excepciones vistas en [Estimación de costos](/costos-y-estudio-tecnico/estimacion-de-costos/).
+- **Vida útil contable y técnica**, y **valor de desecho**: se explican a continuación.
+
+### Vida útil contable y vida útil técnica
+
+<Definicion termino="Vida útil contable">
+El plazo que fija el organismo fiscal para depreciar el activo. Donde se aplican las IFRS, la empresa puede estimar ese plazo.
+</Definicion>
+
+<Definicion termino="Vida útil técnica">
+La duración efectiva del activo en el proyecto, según su uso y la tecnología. Determina el **momento de reemplazo** y la definen el preparador y evaluador del proyecto junto con el profesional técnico.
+</Definicion>
+
+Las dos importan, por razones distintas. La contable da la señal de **depreciación** para el cálculo de impuestos; la técnica indica **cuándo hay que reemplazar** el equipo. Pueden diferir mucho:
+
+- Una tecnología que trabaja las 24 horas puede necesitar reemplazo todos los años aunque fiscalmente se deprecie en un plazo largo.
+- Una flota de camiones que se deprecia en tres años puede operar muchos más si su uso no es intensivo.
+- Hay criterios **estratégicos**: una empresa puede renovar sus camiones seguido para transmitir modernidad, y una viña puede no renovarlos nunca para transmitir tradición.
+
+En un estudio de perfil es frecuente suponer que el período de reemplazo coincide con el de depreciación.
+
+### Los conceptos de valor de un activo
+
+La última columna del balance usa el **valor de desecho**, que no es lo mismo que el valor de mercado ni que el valor libro. Conviene distinguir los nombres:
+
+| Concepto | Otros nombres | Qué representa |
+| --- | --- | --- |
+| **Valor de compra** | De factura, de adquisición | Lo que se paga por el bien, sin IVA. |
+| **Valor contable** | Valor libro, valor fiscal | El valor de compra menos la depreciación acumulada. Baja cada año hasta que el bien queda totalmente depreciado. |
+| **Valor de mercado** | De venta, de enajenación, de liquidación, comercial, de salvamento | Lo que el mercado pagaría por el bien al decidir venderlo. |
+| **Valor de desecho** | — | El valor de mercado ajustado por el efecto tributario de la venta: lo que efectivamente se espera recibir. |
+| **Valor residual contable** | — | La parte del valor que la autoridad tributaria no permite depreciar. En la evaluación se supone cero, por su efecto casi nulo. |
+
+Al vender un activo se paga impuesto sobre la **utilidad contable** de la venta (valor de mercado menos valor libro), mientras que el valor libro se recupera sin impuesto. Por eso:
+
+<Formula id="c07-valor-desecho-comercial" />
+
+Por ejemplo, con cifras supuestas: un equipo con valor libro de $300 que se vende en $800, con un impuesto de 20%, deja $$(800 - 300)(1 - 0{,}2) + 300 = 700$$. Si se vende por debajo del valor libro, la pérdida contable genera un ahorro de impuesto y el valor de desecho queda por encima del precio de venta.
+
+El valor de desecho puede ser **negativo**: si para deshacerse del equipo hay que pagar, o si desmantelarlo y trasladarlo cuesta más de lo que vale en el mercado.
+
+<Puente>
+En la cursada no se usa el nombre *valor de desecho*. En el flujo de fondos, la venta aparece antes de impuestos como una sola línea, **resultado por venta de activos (VV − VL)**, que paga Ganancias; después de impuestos, el valor libro se vuelve a sumar entre los ajustes por gastos no desembolsables. El efecto en caja es el mismo que el de la fórmula: $$(VV - VL)(1 - t) + VL$$.
+</Puente>
+
+## Calendario de reinversiones: el plan de Capex
+
+Durante la operación puede ser necesario invertir en equipos, para **reemplazarlos** o para **ampliar la capacidad**. Esa proyección se llama **plan de Capex** (del inglés _capital expenditures_). Con el balance de maquinarias se arman dos calendarios: el de **reinversiones** y el de **ingresos por venta** de los equipos reemplazados.
+
+<Definicion termino="Calendario de reinversiones">
+La programación de las inversiones de reemplazo de los equipos cuya vida útil técnica termina antes del final del período de evaluación.
+</Definicion>
+
+Se habla de **momento** de reemplazo, y no de año, porque los flujos se ubican en un instante: el momento 3 es el final del tercer período y el comienzo del cuarto. Lo que cuenta es el momento del **desembolso**, no el de la recepción del equipo: si una máquina debe pagarse con bastante anticipación a su puesta en marcha, el egreso se ubica en el momento anterior. Aunque se pueda trabajar en meses o semestres, el plan de Capex suele proyectarse en años.
+
+<Ejemplo titulo="Calendario de reinversiones y de ventas, horizonte de 10 años">
+
+Cada máquina se recompra al **término de su vida útil técnica**, por el mismo costo total del balance. La sierra, con vida útil de cuatro años, se reemplaza en los momentos 4 y 8; la soldadora, en los momentos 5 y 10.
+
+<Tabla
+	titulo="Reinversiones en maquinaria ($)"
+	primera="Año"
+	columnas={[...m.filas.map((f) => f.maquina), 'Total']}
+	resaltarCol={m.filas.length}
+	filas={[
+		{ label: 'Vida útil técnica', valores: [...m.filas.map((f) => f.vidaTecnica), null], tipo: 'tenue' },
+		...anios.map((a, k) => ({ label: a, valores: [...m.filas.map((f) => f.reinversion[k] || null), m.reinversion[k] || null] })),
+	]}
+/>
+
+Al final de su vida útil, cada equipo reemplazado se vende por su valor de desecho. Se supone que la venta ocurre lo más cerca posible del reemplazo: si el cobro llega dentro de los seis meses, se asigna al mismo momento; si tarda más (ocho meses, por ejemplo), al momento siguiente.
+
+<Tabla
+	titulo="Ingresos por venta de la maquinaria reemplazada ($)"
+	primera="Año"
+	columnas={[...m.filas.map((f) => f.maquina), 'Total']}
+	resaltarCol={m.filas.length}
+	filas={anios.map((a, k) => ({ label: a, valores: [...m.filas.map((f) => f.venta[k] || null), m.venta[k] || null] }))}
+/>
+
+La diferencia entre lo que hay que invertir y lo que se recibe por los equipos reemplazados es el **plan de Capex neto**. Solo los años con reemplazos tienen movimiento:
+
+<Tabla
+	primera="Año"
+	columnas={['Reinversiones', 'Venta de equipos', 'Capex neto']}
+	filas={[
+		...anios
+			.map((a, k) => ({ a, k }))
+			.filter(({ k }) => m.reinversion[k] > 0)
+			.map(({ a, k }) => ({ label: a, valores: [-m.reinversion[k], m.venta[k], -m.neto[k]] })),
+		{ label: 'Total en el horizonte', valores: [-m.reinversion.reduce((x, y) => x + y, 0), m.venta.reduce((x, y) => x + y, 0), -m.neto.reduce((x, y) => x + y, 0)], tipo: 'total' },
+	]}
+	nota="En $. Egresos entre paréntesis. El total no está descontado: solo resume los montos."
+/>
+
+<CapexChart />
+
+<Errata titulo="El libro ubica cada reemplazo un año antes">
+El libro anuncia el mismo supuesto (compra al término de la vida útil técnica), pero en sus cuadros pone cada reemplazo y cada venta **un año antes**: las sierras en los años 3 y 7, las soldadoras en los años 4 y 9, los tornos en el año 7, y las prensas y pulidoras en el año 9. Los montos por año coinciden con los de arriba ({num(m.libro.reinversion[3])}, {num(m.libro.reinversion[4])}, {num(m.libro.reinversion[7])} y {num(m.libro.reinversion[9])} de reinversión), solo que corridos un período. Con su propia definición de momento, una sierra de cuatro años comprada en el momento 0 se agota en el momento 4, no en el 3. Además, el libro advierte que hay reemplazos que coinciden con el final del horizonte, cosa que con sus cuadros no ocurre y con el supuesto enunciado sí (el año 10).
+</Errata>
+
+</Ejemplo>
+
+<Atencion titulo="Reemplazos que coinciden con el final del horizonte">
+Las prensas, las pulidoras y la segunda soldadora se reemplazan justo en el momento 10, el último del horizonte. Esa reinversión se puede incluir o se puede omitir, pero la decisión tiene que ser **coherente con el valor que se asigne al proyecto al final** (su valor de desecho), que se estudia en [Beneficios del proyecto](/estudio-financiero/beneficios/).
+</Atencion>
+
+La moneda en que se expresen estos calendarios tiene que ser consistente con la tasa con que después se actualicen. El mismo procedimiento sirve para vehículos, mobiliario de planta, herramientas y cualquier otro activo que se reemplace.
+
+## Balance de obras físicas
+
+Las obras físicas van desde construir o remodelar edificios, oficinas y salas de venta hasta caminos, cercos y estacionamientos. En un estudio de **prefactibilidad** alcanza con estimaciones aproximadas, como el costo promedio del metro cuadrado construido. En uno de **factibilidad** la información se perfecciona con estudios de ingeniería y de _layout_: al estudiar un puerto seco, por ejemplo, hubo que considerar el espesor de cada vía, porque su costo cambiaba según fuera acceso o estacionamiento y según la usaran camiones pesados, livianos, autos o peatones.
+
+<Definicion termino="Balance de obras físicas">
+El cuadro donde se ordena la información sobre las inversiones en obras físicas: cada construcción, terreno, vía de acceso, instalación (sanitaria, eléctrica, de agua) y cierre, con su unidad de medida, cantidad, costo unitario, costo total, vidas útiles y valor de desecho.
+</Definicion>
+
+<Ejemplo titulo="Balance de obras físicas">
+
+<Tabla
+	primera="Ítem"
+	columnas={['Cantidad', 'Unitario', 'Total', 'Vida útil', 'Desecho']}
+	filas={[
+		...o.filas.map((f) => ({ label: f.item, valores: [`${num(f.cantidad)} ${f.unidad}`, f.unitario, f.total, `${f.vidaContable} / ${f.vidaTecnica}`, pct(f.desecho, 0)] })),
+		{ label: 'Inversión total en obras físicas', valores: [null, null, o.total, null, null], tipo: 'total' },
+	]}
+	nota="Costo unitario y total en $ (ml: metros lineales). Vida útil contable / técnica, en años. El valor de desecho es un porcentaje del costo total, al término del período de evaluación."
+/>
+
+<Verificacion chequeos={[{ que: 'Inversión total en obras físicas', libro: o.libro.total, calculado: o.total }]} />
+
+</Ejemplo>
+
+Algunas pautas para armarlo:
+
+- No hace falta el máximo detalle: se agrupa por **ítems de costo**, pero con la unidad de medida que mejor represente cada uno (metros cuadrados, metros lineales, unidades). El costo total es la cantidad por el costo unitario.
+- Lo que se **arrienda** (una bodega refrigerada, por ejemplo) no va en este balance: es un costo de operación.
+- A diferencia del balance de máquinas, el valor de desecho se mide **al término del período de evaluación**, no al final de la vida útil técnica de cada ítem.
+- Como la construcción suele hacerse por etapas, hay que armar un **calendario de inversiones** y considerar los gastos financieros durante la construcción; se ve en [Construcción de flujos de caja](/estudio-financiero/flujos-de-caja/).
+- No todo se invierte antes de la puesta en marcha: puede haber **ampliaciones** programadas, **reemplazos**, una inversión desfasada según crezca la demanda u **obras transitorias** que después se cambian por definitivas. Todo eso integra el plan de Capex y puede requerir un balance por cada configuración.
+- El **mantenimiento** de las obras puede ser un costo importante y entra como costo de operación.
+
+<Nota>
+Una construcción sólida suele tener una vida útil técnica muy superior al horizonte de evaluación, así que no entra en el plan de reposición. Por lo específico de la inversión y por ser inamovible, puede ser muy difícil de liquidar: su valor de desecho puede ser cero.
+</Nota>

@@ -1,0 +1,37 @@
+---
+/** Plan de Capex neto por año: reinversiones menos ingresos por venta de los equipos reemplazados. */
+import { columnChartSVG } from '../../lib/chart';
+import { num } from '../../lib/format';
+import { maquinas as m, HORIZONTE } from '../../data/cap07';
+
+const anios = Array.from({ length: HORIZONTE }, (_, k) => k + 1);
+const svg = columnChartSVG({
+	title: 'Plan de Capex neto de las máquinas, por año',
+	height: 270,
+	categories: anios.map((a) => String(a)),
+	values: m.neto,
+	classes: anios.map((a) => (a === HORIZONTE ? 's-muted' : 's-1')),
+	yDomain: [0, 14000],
+	yTicks: [0, 2000, 4000, 6000, 8000, 10000, 12000, 14000],
+	yFormat: (v) => num(v),
+	valueFormat: (v) => (v ? num(v) : ''),
+	yLabel: 'Capex neto ($)',
+	xLabel: 'Año',
+	barTitles: anios.map(
+		(a, k) =>
+			`Año ${a}: reinversión ${num(m.reinversion[k])}, venta de equipos ${num(m.venta[k])}, neto ${num(m.neto[k])}`
+	),
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>Capex neto dentro del horizonte</li>
+		<li><span class="viz-key s-muted"></span>Reemplazos que coinciden con el fin del horizonte</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Los reemplazos se concentran en pocos años porque varias máquinas comparten vida útil. El año 10 reúne las
+		prensas, las pulidoras y la segunda reposición de las soldadoras.
+	</figcaption>
+</figure>

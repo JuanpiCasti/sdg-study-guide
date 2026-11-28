@@ -1,0 +1,177 @@
+---
+title: Elección entre alternativas tecnológicas
+description: Cómo elegir entre tecnologías que producen lo mismo. El valor actual de costos, el flujo diferencial, el efecto de la tasa de descuento y del horizonte, el costo total según el volumen y los factores cualitativos.
+sidebar:
+  label: Alternativas tecnológicas
+  order: 4
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import VacTasaChart from '../../../../components/cap07/VacTasaChart.astro';
+import CostoVolumenChart from '../../../../components/cap07/CostoVolumenChart.astro';
+import { tecnologias as t, costoVolumen as cv } from '../../../../data/cap07';
+import { num, pct } from '../../../../lib/format';
+
+export const anios = ['Año 0', 'Año 1', 'Año 2', 'Año 3', 'Año 4'];
+export const rep = (v) => [null, v, v, v, v];
+export const filasTec = (x) => [
+	{ label: 'Costos de mantenimiento', valores: rep(-x.mantenimiento) },
+	{ label: 'Insumo de materiales', valores: rep(-x.materiales) },
+	{ label: 'Remuneraciones', valores: rep(-x.remuneraciones) },
+	{ label: 'Depreciaciones', valores: rep(-x.dep) },
+	{ label: 'Resultado antes de impuesto', valores: rep(x.rai), tipo: 'subtotal' },
+	{ label: `Impuesto (${pct(t.t, 0)})`, valores: rep(x.imp) },
+	{ label: 'Resultado después de impuesto', valores: rep(x.rdi), tipo: 'subtotal' },
+	{ label: 'Depreciaciones', valores: rep(x.dep) },
+	{ label: 'Inversión', valores: [-x.inversion, null, null, null, null] },
+	{ label: 'Flujo neto', valores: x.flujo, tipo: 'total' },
+];
+
+Una misma producción puede lograrse con distintas tecnologías. Si se supone que **los ingresos son iguales** para todas (algo que, por sus distintas capacidades, no siempre es cierto), conviene elegir la que tenga el **menor valor actual de sus costos**.
+
+<Formula id="c07-vac" />
+
+Cada alternativa tiene **sus propios balances** de equipos, personal, materiales e insumos: una puede usar intensivamente la maquinaria y poca mano de obra, y otra al revés. La única exigencia es que todas produzcan, en cantidad y calidad, lo que definió el estudio de mercado. Los desembolsos que son **iguales** en todas las opciones se pueden omitir, porque no cambian la decisión.
+
+La comparación casi siempre enfrenta una tecnología con **mucha inversión y bajos costos de operación** contra otra con **poca inversión y costos de operación altos**. Por eso el resultado depende de dos definiciones: la **tasa de descuento** y el **horizonte de evaluación**.
+
+## Valor actual de costos
+
+<Ejemplo titulo="Dos tecnologías con los mismos ingresos, al 12%">
+
+Valores en miles de dólares. Los activos se deprecian en cuatro años y no tienen valor de desecho al final de la evaluación. El impuesto es de 20%.
+
+<Tabla titulo="Tecnología A: menos inversión" primera="Concepto" columnas={anios} separarCero filas={filasTec(t.A)} />
+
+<Tabla titulo="Tecnología B: más intensiva en capital" primera="Concepto" columnas={anios} separarCero filas={filasTec(t.B)} />
+
+<Resultado etiqueta="Valor actual de costos al 12%" valor={`A: ${num(t.A.vac)} · B: ${num(t.B.vac)}`} nota="B invierte más, pero ahorra en mantenimiento e insumos mucho más de lo que gasta de más en remuneraciones. Es la alternativa más eficiente." />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Flujo anual de A', libro: t.libro.anualA, calculado: t.A.anual },
+		{ que: 'Flujo anual de B', libro: t.libro.anualB, calculado: t.B.anual },
+		{ que: 'Valor actual de costos de A', libro: t.libro.vacA, calculado: t.A.vac },
+		{ que: 'Valor actual de costos de B', libro: t.libro.vacB, calculado: t.B.vac },
+	]}
+/>
+
+<Nota titulo="¿Por qué el impuesto es positivo?">
+Como solo se comparan costos, el resultado antes de impuesto es negativo. El impuesto positivo representa el **ahorro tributario** que esos costos y la depreciación generan, suponiendo que la empresa tiene otras utilidades contra las cuales descontarlos.
+</Nota>
+
+<Errata>
+Las tablas del libro están en miles de dólares, pero el texto expresa los resultados en millones (un valor actual de costos de 4.270 y 4.111 «millones de dólares», un beneficio de 159 «millones»). Son miles.
+</Errata>
+
+</Ejemplo>
+
+### El flujo diferencial
+
+La diferencia de valores actuales ($$4.270 - 4.111 = 159$$) es el **beneficio económico neto** de elegir B. El mismo resultado sale de construir directamente el **flujo de costos diferenciales**, B menos A, donde un ahorro aparece con signo positivo:
+
+<Ejemplo titulo="Flujo diferencial: qué se gana invirtiendo más en B">
+
+<Tabla
+	primera="Concepto"
+	columnas={anios}
+	separarCero
+	filas={[
+		{ label: 'Ahorro en mantenimiento', valores: rep(t.dif.mantenimiento) },
+		{ label: 'Ahorro en materiales', valores: rep(t.dif.materiales) },
+		{ label: 'Ahorro en remuneraciones', valores: rep(t.dif.remuneraciones) },
+		{ label: 'Mayor depreciación', valores: rep(-t.dif.dep) },
+		{ label: 'Resultado antes de impuesto', valores: rep(t.dif.rai), tipo: 'subtotal' },
+		{ label: `Impuesto (${pct(t.t, 0)})`, valores: rep(t.dif.imp) },
+		{ label: 'Resultado después de impuesto', valores: rep(t.dif.rdi), tipo: 'subtotal' },
+		{ label: 'Depreciación', valores: rep(t.dif.dep) },
+		{ label: 'Mayor inversión', valores: [-t.dif.inversion, null, null, null, null] },
+		{ label: 'Flujo neto diferencial', valores: t.dif.flujo, tipo: 'total' },
+	]}
+/>
+
+<Resultado etiqueta="VAN del flujo diferencial al 12%" valor={`${num(t.dif.van)} · TIR ${pct(t.dif.tir, 1)}`} nota="Invertir 500 mil dólares más genera ahorros netos de 217 mil por año: una rentabilidad de algo más de 26% anual, aunque solo se estén comparando costos." />
+
+<Verificacion
+	chequeos={[
+		{ que: 'VAN del flujo diferencial', libro: t.libro.vanDif, calculado: t.dif.van },
+		{ que: 'TIR del flujo diferencial', libro: t.libro.tirDif, calculado: t.dif.tir, decimales: 0, formato: 'pct' },
+	]}
+/>
+
+</Ejemplo>
+
+El VAN del flujo diferencial es igual a la diferencia entre los dos valores actuales de costos. La ventaja de construirlo es que muestra la **rentabilidad** de la decisión: cuánto rinde la inversión adicional.
+
+### El efecto de la tasa de descuento
+
+Al subir la tasa, los valores actuales de ambas alternativas bajan, pero a distinto ritmo. A tasas bajas tiene menor valor actual la alternativa de **mayor inversión**; a tasas altas, la de **mayores costos de operación**, porque esos costos futuros pesan cada vez menos. La tasa donde se cruzan es la TIR del flujo diferencial.
+
+<VacTasaChart />
+
+La tasa que se use tiene que ser **la misma con la que después se evaluará el proyecto completo** (su cálculo se ve en [Costo de capital](/evaluacion/costo-de-capital/)). Hay que considerar además que la alternativa intensiva en capital es la **más riesgosa**, por su exposición a la obsolescencia técnica, y por eso suele exigírsele un período de recuperación más corto.
+
+### El efecto del horizonte
+
+Si una alternativa invierte más y gasta menos en operación, siempre existe un momento en que ambas se igualan en valor actual de costos: con un horizonte corto conviene la de menor inversión, y con uno largo, la otra. Si el horizonte no se define bien, el análisis no puede resolver la elección. En un estudio de **perfil** se puede usar un año promedio representativo, como si fuera a perpetuidad: si una alternativa es mejor en un año promedio, en general lo será siempre.
+
+<Atencion titulo="Menor costo o mayor VAN">
+Se elige la alternativa de **menor valor actual de costos** cuando los ingresos son iguales. Si las tecnologías cambian las características del producto y con ellas el precio, hay que elegir la de **mayor VAN**.
+</Atencion>
+
+## Costo total según el volumen
+
+Otra forma de comparar, también con ingresos iguales, es calcular el costo de cada tecnología **a distintos volúmenes de producción**: como cada una tiene su propia estructura de costos, la más barata a cierto volumen puede ser la más cara a otro. En el modelo lineal, el costo fijo es la ordenada en el origen y el costo variable por unidad, la pendiente:
+
+<Formula id="c07-costo-total-lineal" />
+
+Una tecnología intensiva en mano de obra tiene poco costo fijo y mucho costo variable; una intensiva en capital, al revés. Donde sus rectas se cortan, las dos cuestan lo mismo:
+
+<Formula id="c07-volumen-indiferencia" />
+
+<Ejemplo titulo="Tres tecnologías con costos lineales (cifras ilustrativas)">
+
+<Tabla
+	primera="Tecnología"
+	columnas={['Costo fijo ($)', 'Costo variable por unidad ($)']}
+	decimales={1}
+	filas={cv.techs.map((x) => ({ label: x.label, valores: [num(x.cf), num(x.cv, 1)] }))}
+/>
+
+$$
+V_1 = \frac{250 - 100}{8 - 5} = 50 \qquad V_2 = \frac{500 - 250}{5 - 2{,}5} = 100
+$$
+
+<CostoVolumenChart />
+
+<Resultado etiqueta="Tecnología de menor costo" valor="A1 hasta 50 · A2 entre 50 y 100 · A3 desde 100" />
+
+</Ejemplo>
+
+### Las limitaciones del modelo lineal
+
+El modelo deja afuera tres factores importantes:
+
+1. **La estructura de costos cambia con el volumen.** Al producir más se pueden conseguir descuentos por volumen de compra (economías de escala), y pasado cierto nivel puede hacer falta más personal o ampliar la planta, lo que sube el costo fijo **en escalones**. Las funciones dejan de ser rectas, y una misma tecnología puede ser la mejor en **varios tramos** de volumen distintos.
+2. **La tecnología puede cambiar el producto y su precio.** Si los ingresos difieren, hay que elegir por **rentabilidad**, comparando ingresos con costos fijos y variables, y no por menor costo.
+3. **Hay otros costos relevantes**, como los impuestos y el costo de capital, que el modelo no considera.
+
+## Los factores cualitativos
+
+No siempre la opción de menor costo actualizado es la correcta. Hay factores **cualitativos o estratégicos** que pueden revertir la decisión:
+
+- la duración de la garantía y la disponibilidad de repuestos;
+- la velocidad de respuesta del soporte técnico del proveedor y su nivel de servicio (asistencia en terreno ante una falla, soporte las 24 horas, asesoría para optimizar el uso de la tecnología);
+- el respaldo y la solidez financiera del proveedor, y su imagen de marca.
+
+<Atencion titulo="En síntesis">
+En prefactibilidad o factibilidad se construyen los flujos de cada alternativa a partir de **sus propios balances** y se elige la de menor valor actual de costos, o la de mayor VAN si los precios difieren. La tasa de descuento y el horizonte pueden cambiar el resultado, y los factores cualitativos pueden justificar apartarse del óptimo económico.
+</Atencion>
