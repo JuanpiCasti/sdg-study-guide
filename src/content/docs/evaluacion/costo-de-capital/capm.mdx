@@ -1,0 +1,279 @@
+---
+title: CAPM y beta
+description: El modelo de valoración de activos de capital. Riesgo sistemático y diversificable, cómo se estiman la tasa libre de riesgo, la prima de mercado y el beta, y cómo se desapalanca y se ajusta por riesgo país.
+sidebar:
+  order: 2
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import { MESES, parametrosCapm as pc, betaPesquero as bp, betaRetail as br, riesgoPais as rp } from '../../../../data/cap16';
+import { num, pct } from '../../../../lib/format';
+
+export const filasMensuales = (filas) => filas.map((f) => ({ label: String(f.anio), valores: f.valores.map((v) => (v === null ? '' : v)), formato: 'pct', decimales: 2 }));
+
+El **CAPM** (*capital asset pricing model*, modelo de valoración de activos de capital) nace de la **teoría de portfolio**, que explica el riesgo de una inversión a partir de una relación positiva entre riesgo y retorno. Quien evalúa una inversión no mira solo su riesgo propio, sino cómo afecta al conjunto de inversiones que ya tiene. Para eso compara la rentabilidad de esa inversión con la del **mercado**, que se observa en el índice general de precios de las acciones, porque reúne a todos los sectores de la economía.
+
+## Riesgo sistemático y no sistemático
+
+El riesgo total de una inversión se divide en dos partes.
+
+<Definicion termino="Riesgo sistemático o no diversificable">
+El que depende de las fluctuaciones que afectan a toda la economía y al mercado. No desaparece por más que se diversifique.
+</Definicion>
+
+<Definicion termino="Riesgo no sistemático o diversificable">
+El riesgo propio de la empresa, que no depende de los movimientos del mercado: una huelga, la llegada de un competidor. Se reduce invirtiendo en varias empresas a la vez.
+</Definicion>
+
+La idea central del CAPM es que el único riesgo que se remunera es el de **mercado**, porque el otro se puede eliminar diversificando. Ese riesgo se mide con el **beta** (β): la sensibilidad de la rentabilidad de una inversión ante los cambios de la rentabilidad del mercado.
+
+| Beta | Qué significa | Ejemplo |
+| --- | --- | --- |
+| β = 1 | Tiene el riesgo del mercado | Bancos, que participan en casi todos los sectores |
+| β > 1 | Es más riesgosa que el mercado | Líneas aéreas |
+| β < 1 | Es menos riesgosa que el mercado | Distribuidoras de energía |
+| β = 0 | Es libre de riesgo | Bonos del Tesoro |
+
+Con esos elementos, el costo de los recursos propios es:
+
+<Formula id="c16-capm" />
+
+El problema práctico es estimar cada componente. Los ejemplos que siguen usan datos de Chile.
+
+## Retorno esperado del mercado y tasa libre de riesgo
+
+La mejor aproximación a la rentabilidad del mercado de un país es el rendimiento de su **bolsa de valores**: el Merval en Argentina, el IPSA y el IGPA en Chile, el Bovespa en Brasil, el Dow Jones en EE. UU. Cuantas más acciones distintas reúne el índice, más representativo es.
+
+Como el proyecto se evalúa a largo plazo, el parámetro también tiene que serlo. Algunos analistas usan los últimos 60 meses (cinco años); si los datos son erráticos, conviene un período más largo. Puede usarse un promedio o un modelo de proyección: lo importante es que el valor represente el comportamiento de largo plazo.
+
+La **tasa libre de riesgo** es el rendimiento de un instrumento sin riesgo, en general un documento emitido por el Estado. La referencia por excelencia son los bonos del Tesoro de EE. UU., pero cada país tiene la suya. En Chile se usa la tasa de los bonos del banco central a 10 años expresada sobre la UF, una unidad que se reajusta exactamente con el índice de precios al consumidor: todo rendimiento por sobre la UF es, por lo tanto, un rendimiento **real**.
+
+<Ejemplo titulo="Parámetros del CAPM para Chile">
+
+Se toman 120 meses del índice bursátil general (diciembre de 2002 a noviembre de 2012), la inflación del mismo período y las licitaciones disponibles de bonos del banco central.
+
+<details>
+<summary>Ver los rendimientos mensuales del índice bursátil</summary>
+
+<Tabla primera="Año" columnas={MESES} contable={false} filas={filasMensuales(pc.mercadoFilas)} />
+
+</details>
+
+<details>
+<summary>Ver la variación mensual del índice de precios al consumidor</summary>
+
+<Tabla primera="Año" columnas={MESES} contable={false} filas={filasMensuales(pc.ipcFilas)} />
+
+</details>
+
+<details>
+<summary>Ver las tasas reales de los bonos del banco central a 10 años</summary>
+
+<Tabla primera="Año" columnas={MESES} contable={false} nota="Los meses en blanco no tuvieron licitación." filas={filasMensuales(pc.rfFilas)} />
+
+</details>
+
+Con los promedios simples de cada serie, anualizados multiplicando por 12:
+
+<Tabla
+	primera="Serie"
+	columnas={['Datos', 'Promedio mensual', 'Anual']}
+	contable={false}
+	filas={[
+		{ label: 'Retorno nominal del mercado', valores: [pc.nMercado, pct(pc.rmMensual, 2), pct(pc.rmAnual, 2)] },
+		{ label: 'Inflación', valores: [pc.nIpc, pct(pc.ipcMensual, 2), pct(pc.ipcAnual, 2)] },
+		{ label: 'Tasa libre de riesgo (ya es real y anual)', valores: [pc.nRf, '', pct(pc.rf, 2)] },
+	]}
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Retorno promedio mensual del mercado', libro: pc.libro.rmMensual, calculado: pc.rmMensual, decimales: 2, formato: 'pct' },
+		{ que: 'Retorno anual del mercado', libro: pc.libro.rmAnual, calculado: pc.rmAnual, decimales: 2, formato: 'pct' },
+		{ que: 'Inflación promedio mensual', libro: pc.libro.ipcMensual, calculado: pc.ipcMensual, decimales: 2, formato: 'pct' },
+		{ que: 'Inflación anual', libro: pc.libro.ipcAnual, calculado: pc.ipcAnual, decimales: 2, formato: 'pct' },
+		{ que: 'Tasa libre de riesgo', libro: pc.libro.rf, calculado: pc.rf, decimales: 2, formato: 'pct' },
+	]}
+>
+Con los 120 datos de la tabla, el promedio mensual del mercado es {pct(pc.rmMensual, 3)}, y anualizado igual que la inflación (multiplicando por 12, que es lo que reproduce el 3,20% del libro) da {pct(pc.rmAnual, 2)}. Ni siquiera el 1,19% impreso lleva a 14,23% (daría 14,28%). Para no alterar el resto del capítulo, los cálculos siguientes usan los valores del libro.
+</Verificacion>
+
+Como la evaluación se hace en moneda constante, el retorno del mercado se pasa a términos **reales** restándole la inflación, y la prima es la diferencia con la tasa libre de riesgo:
+
+$$
+E(R_m)_{\text{real}} = 14{,}23\% - 3{,}20\% = 11{,}03\%
+\qquad\qquad
+\text{Prima} = 11{,}03\% - 2{,}95\% = 8{,}08\%
+$$
+
+<Resultado etiqueta="Parámetros para el CAPM" valor={`Rf = ${pct(pc.libro.rf, 2)} · E(Rm) = ${pct(pc.rmReal, 2)} · prima = ${pct(pc.prima, 2)}`} />
+
+<Nota titulo="La resta es una aproximación">
+Restar la inflación es una aproximación. Con la relación exacta, $$R = \tfrac{r - \phi}{1 + \phi}$$ (ver [inflación](/evaluacion/criterios/inflacion/)), el retorno real del mercado sería {pct(pc.rmRealExacta, 2)}. El libro sigue con 11,03%, y esta guía también.
+</Nota>
+
+</Ejemplo>
+
+<Formula id="c16-prima" />
+
+## El cálculo del beta
+
+<Formula id="c16-beta" />
+
+La covarianza y la varianza se calculan con los desvíos de cada rentabilidad respecto de su promedio:
+
+<Formula id="c16-cov-var" />
+
+<Ejemplo titulo="Beta del sector pesquero">
+
+Se conocen las rentabilidades anuales del sector pesquero y del mercado de los últimos cinco años.
+
+<Tabla
+	primera="Año"
+	columnas={['Sector', 'Mercado', 'Desvío S', 'Desvío M', 'S × M', 'M²']}
+	contable={false}
+	nota="Desvío S y desvío M: diferencia entre la rentabilidad del año y el promedio del sector y del mercado. S × M: producto de los dos desvíos. M²: desvío del mercado al cuadrado."
+	filas={[
+		...bp.filas.map((f) => ({
+			label: String(f.anio),
+			valores: [num(f.ri, 2), num(f.rm, 2), num(f.di, 3), num(f.dm, 3), num(f.prod, 5), num(f.dm2, 5)],
+		})),
+		{ label: 'Suma', valores: [num(bp.sumaRi, 2), num(bp.sumaRm, 2), '', '', num(bp.sumaProd, 5), num(bp.sumaDm2, 5)], tipo: 'subtotal' },
+		{ label: 'Promedio', valores: [num(bp.mi, 3), num(bp.mm, 3), '', '', '', ''], tipo: 'tenue' },
+	]}
+/>
+
+**Paso 1.** Promedios: $$\bar R_i = \tfrac{0{,}31}{5} = 0{,}062$$ y $$\bar R_m = \tfrac{0{,}61}{5} = 0{,}122$$. Con ellos se calculan los desvíos de cada año.
+
+**Paso 2.** Covarianza y varianza, las dos divididas por el número de datos:
+
+$$
+\operatorname{Cov}(R_i, R_m) = \frac{0{,}00638}{5} = 0{,}001276
+\qquad\qquad
+\operatorname{Var}(R_m) = \frac{0{,}00708}{5} = 0{,}001416
+$$
+
+**Paso 3.** Beta:
+
+$$
+\beta = \frac{0{,}001276}{0{,}001416} = 0{,}90
+$$
+
+Si se dividen las dos por $$n - 1 = 4$$, el resultado es el mismo: $$0{,}001595 / 0{,}00177 = 0{,}90$$.
+
+<Resultado etiqueta="Beta del sector pesquero" valor={num(bp.beta, 2)} nota="Menor que 1: el sector es algo menos riesgoso que el mercado." />
+
+<Verificacion chequeos={[{ que: 'Beta del sector pesquero', libro: bp.libro.beta, calculado: bp.beta, decimales: 2 }]}>
+El libro divide la covarianza por $$n = 5$$ (0,001276) pero la varianza por $$n - 1 = 4$$ (0,00177), y así obtiene 0,7209. Hay que usar el mismo denominador en las dos. Es el error típico de combinar en Excel las funciones `COVAR` (que divide por _n_) y `VAR` (que divide por _n_ − 1). Además, la fórmula impresa dice $$\operatorname{Cov}(R_m, R_m)$$, que es la varianza del mercado; debe decir $$\operatorname{Cov}(R_i, R_m)$$.
+</Verificacion>
+
+</Ejemplo>
+
+En Excel, el beta sale directamente con `=PENDIENTE(rango Ri; rango Rm)`: es la pendiente de la regresión de la rentabilidad del sector sobre la del mercado.
+
+Cuando no hay datos de la empresa o del sector, se puede usar el beta que publican las empresas que cotizan en bolsa (por ejemplo, el promedio ponderado de las empresas del rubro) o los listados de betas por industria, como los que publica el profesor Aswath Damodaran.
+
+## Beta con deuda y beta sin deuda
+
+El beta de una empresa que cotiza incluye el efecto de **su** endeudamiento: mide a la vez el riesgo operacional y el financiero. Para usarlo como referencia de otro proyecto hay que **desapalancarlo**, es decir, quitarle el riesgo financiero propio de la estructura de esa empresa.
+
+<Formula id="c16-beta-cd" />
+
+Despejando el beta sin deuda:
+
+<Formula id="c16-beta-sd" />
+
+<Ejemplo titulo="Beta sin deuda del sector retail">
+
+Una empresa del sector tiene un beta de {num(br.betaCD, 2)}. Sus activos valen {num(br.activos)} y su patrimonio {num(br.patrimonio)}, así que su deuda es de {num(br.deuda)} (en la misma unidad). La tasa de impuesto es {pct(br.t, 0)}.
+
+$$
+\frac{D}{P} = \frac{466}{630} = 0{,}74
+$$
+
+$$
+\beta^{s/d} = \frac{1{,}48}{1 + (1 - 0{,}20) \times 0{,}74} = \frac{1{,}48}{1{,}59} = 0{,}93
+$$
+
+El beta sin deuda es menor porque se le quitó el riesgo financiero. Con ese beta y los parámetros de Chile, la tasa exigida a los activos del sector es:
+
+$$
+E(R_i) = 2{,}95\% + (11{,}03\% - 2{,}95\%) \times 0{,}93 = 10{,}46\%
+$$
+
+<Resultado etiqueta="Tasa exigida a los activos del sector retail" valor={pct(br.ke, 2)} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Relación deuda/patrimonio', libro: br.libro.dp, calculado: br.dp, decimales: 2 },
+		{ que: 'Beta sin deuda', libro: br.libro.betaSD, calculado: br.betaSD, decimales: 2 },
+		{ que: 'Tasa exigida', libro: br.libro.ke, calculado: br.ke, decimales: 2, formato: 'pct' },
+	]}
+/>
+
+</Ejemplo>
+
+## Sin empresas comparables en la bolsa local
+
+Si en el país no cotiza ninguna empresa del rubro, se aplica el mismo procedimiento con una empresa de EE. UU., cuyo mercado es más profundo y donde es más fácil encontrar empresas del sector. En ese caso, todos los componentes del CAPM se estiman con parámetros estadounidenses: el rendimiento del Dow Jones y la tasa de los bonos del Tesoro.
+
+La tasa que se obtiene corresponde a EE. UU., no al país del proyecto, y puede no reflejar la realidad regional. Por eso se le suma el **riesgo país**.
+
+<Definicion termino="Riesgo país">
+Índice que intenta medir el riesgo de un país para las inversiones extranjeras. Es la sobretasa (*spread*) que paga el país por sus bonos respecto de la que paga el Tesoro de EE. UU.
+</Definicion>
+
+<Tabla
+	titulo="Sobretasa sobre los bonos del Tesoro de EE. UU. a cinco años (enero de 2013)"
+	primera="País"
+	columnas={['Puntos básicos', 'Sobretasa']}
+	contable={false}
+	filas={rp.spreads.map((s) => ({ label: s.pais, valores: [num(s.pb, s.pb % 1 ? 2 : 0), pct(s.pb / 10000, 2)] }))}
+	nota="100 puntos básicos equivalen a 1%. El riesgo país cambia constantemente: estos valores son solo de referencia y hay que usar los vigentes al momento de estimar la tasa."
+/>
+
+Si la empresa no cotiza en bolsa, puede agregarse además un **premio por liquidez**: no es lo mismo tener acciones que se venden todos los días en la bolsa que acciones de una sociedad cerrada. Cuanto más difícil es vender, mayor es el castigo. La estimación es arbitraria, y hay opiniones encontradas.
+
+<Tabla
+	primera="Tipo de empresa"
+	columnas={['Premio por liquidez anual']}
+	contable={false}
+	filas={rp.liquidez.map((l) => ({ label: l.tipo, valores: [l.rango] }))}
+/>
+
+<Formula id="c16-riesgo-pais" />
+
+<Ejemplo titulo="Tasa para un sector industrial en Perú estimada con datos de EE. UU.">
+
+Con parámetros estadounidenses, la tasa para el sector resulta de {pct(rp.kEEUU, 2)} anual. Se le suman 240 puntos básicos de riesgo país:
+
+$$
+k = 12{,}24\% + 2{,}40\% = 14{,}64\% \text{ real anual}
+$$
+
+<Resultado etiqueta="Tasa de descuento ajustada por riesgo país" valor={pct(rp.k, 2)} />
+
+<Verificacion chequeos={[{ que: 'Tasa ajustada por riesgo país', libro: rp.libro.k, calculado: rp.k, decimales: 2, formato: 'pct' }]} />
+
+<Errata titulo="Un riesgo país distinto del informado">
+El ejemplo suma 240 puntos básicos para Perú, pero en la lista de sobretasas que da el libro ese país figura con 98. Con ese valor, la tasa sería $$12{,}24\% + 0{,}98\% =$$ {pct(rp.kConPeru, 2)}. El procedimiento no cambia.
+</Errata>
+
+</Ejemplo>
+
+<Atencion titulo="Cuándo se suma el riesgo país">
+El ajuste corresponde porque la tasa se estimó con datos de **otro** mercado. En el ejemplo de Chile, donde la tasa libre de riesgo y el retorno de mercado son locales, el libro no suma riesgo país.
+</Atencion>
+
+<Puente titulo="Puente con la cursada: CAPM más riesgo país">
+En la cursada el costo del patrimonio se arma como $$K_e = R_f + \beta\,(R_m - R_f) + \text{riesgo país}$$. Coincide con el libro cuando $$R_f$$, $$R_m$$ y $$\beta$$ son de EE. UU. Si alguno de esos datos ya es local (por ejemplo, un bono del Estado argentino como tasa libre de riesgo), el riesgo del país ya está incluido en él y sumarlo de nuevo lo cuenta dos veces. Conviene revisar de dónde sale cada dato del ejercicio.
+</Puente>

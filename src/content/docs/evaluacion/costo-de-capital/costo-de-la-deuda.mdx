@@ -1,0 +1,59 @@
+---
+title: Costo de la deuda
+description: Cómo se mide el costo de un préstamo o un bono, por qué se corrige por impuestos y por qué el ahorro tributario va en la tasa o en el flujo, pero no en los dos.
+sidebar:
+  order: 1
+---
+
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import Definicion from '../../../../components/content/Definicion.astro';
+import { escenarioD as d } from '../../../../data/cap16';
+import { num, pct } from '../../../../lib/format';
+
+Tanto un préstamo como un bono se devuelven en una fecha futura por un monto **mayor** que el recibido. Esa diferencia es lo que cuesta la deuda. Si se consigue un préstamo al 11% de interés anual, el costo de la deuda es de 11%.
+
+<Definicion termino="Costo de la deuda (kd)">
+La tasa de interés que se paga por los fondos prestados, **antes de impuesto**.
+</Definicion>
+
+Como los intereses se descuentan de las utilidades, reducen el impuesto que se paga. Ese efecto se puede incluir directamente en la tasa, que así resulta menor: es el **costo efectivo de la deuda**.
+
+<Formula id="c16-ced" />
+
+<Ejemplo titulo="Préstamo de $48.000 al 10% con un impuesto de 15%">
+
+Con los datos del préstamo que se usa en el [escenario D](/evaluacion/costo-de-capital/escenarios/#d-inversionista-particular-con-crédito-bancario):
+
+$$
+CED = 10\% \times (1 - 0{,}15) = 8{,}5\%
+$$
+
+En el primer año se pagan ${num(-d.gastosFin[0])} de intereses ($$48.000 \times 10\%$$). Como son un gasto deducible, el impuesto baja en ${num(d.ahorro[0])} ($$4.800 \times 15\%$$). El costo neto es ${num(-d.rdi[0])}, que equivale exactamente al {pct(d.kdEfectivo, 1)} del saldo adeudado.
+
+<Resultado etiqueta="Costo efectivo de la deuda" valor={pct(d.kdEfectivo, 1)} nota={`El préstamo cuesta ${pct(d.kd, 0)} antes de impuesto y ${pct(d.kdEfectivo, 1)} después de impuesto.`} />
+
+</Ejemplo>
+
+## Dos condiciones para el ahorro tributario
+
+<Atencion titulo="Solo si hay utilidades">
+El beneficio tributario de los intereses existe solo si el proyecto tiene **utilidades contables**. Con pérdidas no hay impuesto que reducir, y el costo de la deuda es la tasa completa, $$k_d$$.
+</Atencion>
+
+<Atencion titulo="En la tasa o en el flujo, nunca en los dos">
+El efecto tributario de la deuda se incorpora **una sola vez**. Si el flujo ya resta los intereses y suma su ahorro de impuestos (como el flujo del inversionista o el flujo de la deuda), la tasa no vuelve a descontarlo. Si se usa $$k_d(1-t_c)$$ en la tasa, por ejemplo dentro del costo promedio ponderado, el flujo no debe incluir intereses. Hacer las dos cosas cuenta el beneficio dos veces.
+</Atencion>
+
+Por eso, en el [VAN ajustado](/evaluacion/criterios/van-y-tir-ajustados/), el flujo de la deuda, que ya incluye el ahorro tributario, se descuenta a la tasa del préstamo **antes de impuesto**: su VAN resulta igual al valor presente de ese ahorro.
+
+## La deuda dentro del costo de capital
+
+El costo de capital del proyecto puede calcularse de dos formas: ponderando el costo de las distintas fuentes de financiamiento (donde la deuda entra con su costo efectivo) o directamente como el retorno exigido a los activos según su riesgo. La primera se desarrolla en [costo promedio ponderado](/evaluacion/costo-de-capital/costo-promedio-ponderado/) y la segunda, con el CAPM, en [CAPM y beta](/evaluacion/costo-de-capital/capm/).
+
+<Puente titulo="Puente con la cursada: la tasa y el impuesto">
+En los ejercicios, la tasa del préstamo suele darse como **TNA**. Para usarla como $$k_d$$ anual primero hay que pasarla a **TEA**, $$TEA = (1 + \tfrac{TNA}{m})^m - 1$$ (ver [matemática financiera](/evaluacion/criterios/matematica-financiera/)). La tasa $$t_c$$ es la alícuota del impuesto a las ganancias (**IIGG**).
+</Puente>

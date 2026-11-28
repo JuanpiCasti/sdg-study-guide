@@ -1,0 +1,183 @@
+---
+title: Costo de capital
+description: Qué es la tasa de costo de capital, por qué puede cambiar la decisión entre proyectos, de dónde vienen los fondos y qué factores intervienen al estimarla.
+sidebar:
+  label: Introducción
+  order: 0
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import VanTasaAB from '../../../../components/cap16/VanTasaAB.astro';
+import { proyectosAB as ab } from '../../../../data/cap16';
+import { pct } from '../../../../lib/format';
+
+La tasa con la que se descuentan los flujos de caja es una de las variables que más pesan en el resultado de una evaluación. Aunque las ventas, los costos y las inversiones estén bien proyectados, una tasa de descuento mal elegida lleva a una conclusión equivocada: puede recomendar un proyecto que no conviene o descartar uno que sí. Aun así, es frecuente ver estudios muy detallados en todo lo demás que fijan la tasa con una superficialidad sorprendente.
+
+Este capítulo da las pautas para estimar esa tasa. Su cálculo combina elementos cuantitativos (modelos y datos de mercado) con otros cualitativos y, por lo tanto, subjetivos.
+
+## Por qué importa la tasa
+
+<Ejemplo titulo="Dos proyectos excluyentes con distinta inversión">
+
+Una empresa debe elegir entre dos proyectos. A invierte menos y tiene una TIR mayor; B invierte más.
+
+<Tabla
+	primera="Flujo neto"
+	columnas={['Año 0', 'Año 1', 'Año 2', 'Año 3', 'Año 4', 'TIR']}
+	separarCero
+	filas={[
+		{ label: 'Proyecto A', valores: [...ab.A, pct(ab.tirA, 1)] },
+		{ label: 'Proyecto B', valores: [...ab.B, pct(ab.tirB, 1)] },
+	]}
+/>
+
+Si se los compara por el VAN, la respuesta depende de la tasa:
+
+<Tabla
+	primera="Tasa de descuento"
+	columnas={ab.tasas.map((t) => pct(t, 0))}
+	filas={[
+		{ label: 'VAN del proyecto A', valores: ab.vanA },
+		{ label: 'VAN del proyecto B', valores: ab.vanB },
+		{
+			label: 'Mayor VAN',
+			valores: ab.tasas.map((_, k) => (Math.abs(ab.vanA[k] - ab.vanB[k]) < 1 ? 'Iguales' : ab.vanA[k] > ab.vanB[k] ? 'A' : 'B')),
+			tipo: 'resultado',
+		},
+	]}
+/>
+
+<VanTasaAB />
+
+- Cuanto **mayor** es la tasa, **menor** es el VAN de los dos proyectos: un retorno exigido más alto significa un factor de descuento más grande y menos valor hoy para los flujos futuros.
+- Con tasas **bajas** conviene **B**, que invierte más pero genera flujos mucho mayores. Al subir la tasa, el VAN de B cae más rápido: en {pct(ab.fisher, 0)} los dos VAN son iguales y por encima conviene **A**. Al 25%, B ya tiene VAN negativo.
+- La TIR de A es mayor, pero eso **no resuelve la elección**. Si los dos proyectos tienen el mismo riesgo, se descuentan a la misma tasa y la decisión es clara. Si no, hay que establecer qué rentabilidad corresponde al riesgo de cada uno, y solo entonces se sabe cuál conviene.
+
+<Verificacion
+	chequeos={[
+		{ que: 'TIR del proyecto A', libro: ab.libro.tirA, calculado: ab.tirA, decimales: 0, formato: 'pct' },
+		{ que: 'TIR del proyecto B', libro: ab.libro.tirB, calculado: ab.tirB, decimales: 0, formato: 'pct' },
+		...ab.tasas.flatMap((t, k) => [
+			{ que: `VAN de A al ${pct(t, 0)}`, libro: ab.libro.vanA[k], calculado: ab.vanA[k] },
+			{ que: `VAN de B al ${pct(t, 0)}`, libro: ab.libro.vanB[k], calculado: ab.vanB[k] },
+		]),
+	]}
+/>
+
+<Errata titulo="Los proyectos están intercambiados en el texto">
+Al comentar este ejemplo, el libro dice que con tasas bajas conviene A y que es A el que tiene VAN negativo al 25%. Su propia tabla y su gráfico muestran lo contrario: con tasas bajas B tiene más VAN, y el que da VAN negativo al 25% es B (−5.794).
+</Errata>
+
+</Ejemplo>
+
+El conflicto entre el VAN y la TIR al comparar proyectos excluyentes se analiza en [VAN vs. TIR](/evaluacion/criterios/van-vs-tir/). Lo que agrega este capítulo es que la tasa no es un dato dado: depende del **riesgo** de cada proyecto.
+
+<Definicion termino="Costo de capital">
+La tasa que se usa para calcular el valor actual de los flujos futuros de un proyecto. Representa la rentabilidad que se le debe exigir a la inversión por renunciar a usar esos recursos en otros proyectos de riesgo similar.
+</Definicion>
+
+## Riesgo y tasa
+
+Los primeros métodos para fijar el costo de capital (la relación precio/utilidad, los dividendos esperados, el retorno esperado de las acciones, el retorno de proyectos marginales) **no consideraban el riesgo** de la inversión.
+
+Si un proyecto fuera libre de riesgo, bastaría con usar el retorno de un activo sin riesgo, como los pagarés del gobierno. Pero casi ningún proyecto lo es: se usan recursos ciertos hoy a cambio de retornos futuros inciertos, y por eso se les exige un **premio por sobre la tasa libre de riesgo**, que crece con el riesgo.
+
+Estimar ese premio es difícil: no hay una metodología común y la información para calcularlo suele faltar. Por eso es habitual fijar la tasa por intuición, lo que distorsiona la asignación de recursos.
+
+<Nota titulo="Qué hacen en la práctica">
+Una encuesta a ejecutivos financieros de América Latina (2012) encontró que, en orden de preferencia, fijan la tasa según: la rentabilidad que el inversionista desea obtener; las tasas bancarias; el CAPM; un promedio entre lo deseado y las tasas bancarias; el CAPM con factores de riesgo adicionales; los rendimientos históricos de las acciones; y, por último, decisiones regulatorias. Muestra cómo se decide, no cómo se debería decidir.
+</Nota>
+
+En las últimas décadas, la **teoría de portfolio** cuantificó el riesgo de cada inversión y lo relacionó con la rentabilidad, principalmente mediante el [CAPM](/evaluacion/costo-de-capital/capm/) y el **APT** (*arbitrage pricing theory*). El APT sostiene que el retorno exigido no se explica solo por el riesgo de la inversión frente al del mercado, sino también por otro conjunto de factores.
+
+## De dónde vienen los fondos
+
+Los recursos de un proyecto provienen de dos fuentes generales, cada una con su costo:
+
+- **Recursos propios.** Su costo es un **costo de oportunidad**: lo que el inversionista deja de ganar por no invertirlos en otro proyecto de riesgo similar.
+- **Préstamos de terceros.** Su costo es el interés cobrado, corregido por su **efecto tributario** (ver [costo de la deuda](/evaluacion/costo-de-capital/costo-de-la-deuda/)).
+
+Según quién las genera, las fuentes se clasifican en:
+
+| Internas | Externas |
+| --- | --- |
+| Emisión de acciones | Créditos de proveedores |
+| Utilidades retenidas cada período (después de impuesto) | Préstamos bancarios de corto y largo plazo |
+| | Arriendos financieros y *leasing* |
+
+Las fuentes internas suelen ser **escasas**. Financiar un proyecto solo con recursos propios exige que la empresa los genere justo cuando el proyecto los necesita, lo que pone en riesgo su viabilidad. A cambio, tienen ventajas: menor riesgo de insolvencia y una gestión menos presionada.
+
+<Definicion termino="Costo del capital propio">
+El retorno mínimo que debe obtenerse en los proyectos financiados con capital propio para mantener sin cambios el valor de ese capital.
+</Definicion>
+
+Las fuentes externas ofrecen créditos con distintas tasas, plazos, períodos de gracia, riesgos y reajustes. Un mismo proyecto puede combinar varias: en un proyecto agroindustrial, una fundación internacional puede financiar la compra de animales, un proveedor dar crédito para la maquinaria y un banco prestar el capital de trabajo de la puesta en marcha. Por eso conviene estudiar **todas** las opciones de financiamiento: sus condiciones de plazo, tasa, amortización y garantías, y también los trámites, los avales exigidos y el tiempo hasta que el crédito se concreta. Evaluadas correctamente, llevan a la mezcla óptima de financiamiento.
+
+<Definicion termino="Tasa de descuento o tasa de costo de capital">
+El precio que se paga por los fondos necesarios para cubrir la inversión. Es la rentabilidad mínima que se exigirá al proyecto según su riesgo: el retorno esperado tiene que cubrir la inversión inicial, los egresos de operación, los intereses de la parte financiada con préstamos y la rentabilidad que el inversionista exige a su propio capital.
+</Definicion>
+
+Aunque se puede calcular el costo de cada fuente de deuda para elegir la más conveniente, para evaluar el proyecto interesa una **tasa promedio ponderada** de todas las fuentes, que se ve en [costo promedio ponderado](/evaluacion/costo-de-capital/costo-promedio-ponderado/). Y, como se vio al [construir los flujos de caja](/estudio-financiero/flujos-de-caja/), la forma de presentar el flujo tiene que ser **consecuente con la tasa** elegida.
+
+<Atencion titulo="Qué tasa va con qué flujo">
+El flujo del proyecto puro se descuenta a la tasa exigida a los activos; el flujo del inversionista, que ya incluye el préstamo, los intereses y las amortizaciones, a la tasa exigida al patrimonio. Mezclarlos cuenta dos veces el financiamiento. La regla completa está en [escenarios de evaluación](/evaluacion/costo-de-capital/escenarios/#qué-tasa-va-con-qué-flujo).
+</Atencion>
+
+## Factores que intervienen en la estimación
+
+La primera consideración es **no incorporar todavía el financiamiento**. Al flujo del proyecto puro se le exige la tasa de costo de capital asociada a los **activos**. Si el proyecto no es rentable a esa tasa, conseguir un crédito más barato no lo vuelve rentable: sería difícil justificar ante el banco un proyecto que solo cierra gracias al préstamo.
+
+Para un inversionista en particular, la tasa depende al menos de cinco factores, algunos cuantitativos y otros subjetivos.
+
+### Tasa libre de riesgo
+
+Las tasas de interés del mercado responden en buena medida a la autoridad monetaria (el Tesoro de EE. UU. o el banco central de cada país), que las ajusta según la situación de la economía. Esas tasas alientan o desalientan la inversión real: si el banco central fija una tasa de 0% anual, como ocurrió en Japón durante mucho tiempo, busca que el dinero vaya a proyectos y no a depósitos; si los depósitos pagan mucho, conviene dejar el dinero en el banco.
+
+La tasa libre de riesgo funciona como **piso** de la rentabilidad exigida: a medida que aumenta el riesgo de la inversión, el retorno exigido sube desde ahí.
+
+### El modelo CAPM
+
+Según el CAPM, el costo de los recursos propios es la tasa libre de riesgo más el **riesgo sistemático** del proyecto (el beta del sector) multiplicado por la **prima de riesgo del mercado**, que es la diferencia entre la rentabilidad de la economía de un país y la tasa libre de riesgo. Los tres factores son difíciles de estimar:
+
+- **Tasa libre de riesgo:** hay varias (el Tesoro de EE. UU. tiene distintas tasas según el plazo, y cada país tiene la suya y su propia inflación), aunque son datos públicos.
+- **Prima de mercado:** depende de cómo se comporte la bolsa, y las caídas de 1987 (25%), de 2008 y de la crisis europea muestran que no es estable. Por eso se calcula con una mirada de largo plazo, con series de al menos 60 meses, o 120 si los datos son muy volátiles.
+- **Beta:** no siempre hay información del sector. Usar como referencia el beta de empresas que cotizan obliga a desapalancarlo, porque incluye su riesgo financiero, y aun así puede no representar al proyecto.
+
+El cálculo completo está en [CAPM y beta](/evaluacion/costo-de-capital/capm/).
+
+### Costo de oportunidad
+
+No todos tienen las mismas oportunidades. Un inversionista con varias alternativas de negocio puede descartar proyectos que a otro le resultarían atractivos. El entorno en el que se mueve y su red de contactos determinan sus opciones, y con ellas su exigencia de rentabilidad.
+
+### Aversión al riesgo
+
+Todo proyecto implica riesgo, y es precisamente lo que legitima la rentabilidad: quien no quiera asumirlo puede depositar su dinero en una cuenta libre de riesgo. Algunas personas aceptan más riesgo que otras, y la disposición suele bajar con la edad. Por eso, la tasa también depende de las características personales del inversionista, que puede rechazar proyectos que otro aceptaría.
+
+### Riesgo país
+
+La incertidumbre macroeconómica, la falta de liquidez de algunos mercados, el riesgo político, los cambios de reglas, los controles de capitales, el incumplimiento de contratos, la conflictividad social o las exigencias ambientales hacen impredecible el comportamiento futuro de cada país. No hay una fórmula consensuada para llevar todo eso a la tasa, y los ajustes suelen hacerse de forma arbitraria o intuitiva. Los índices de riesgo país describen un momento puntual en un entorno que cambia, por lo que importa más su comportamiento de largo plazo.
+
+Además:
+
+- Muchos de esos riesgos son **diversificables** para el inversionista, por lo que podrían tratarse en el **flujo de caja** (sensibilizándolos) en lugar de en la tasa.
+- Las crisis de la zona euro y de EE. UU. mostraron que la idea de una tasa menor para los países desarrollados y mayor para los emergentes no siempre es válida.
+
+En [CAPM y beta](/evaluacion/costo-de-capital/capm/#sin-empresas-comparables-en-la-bolsa-local) se ve cómo se suma el riesgo país a una tasa estimada con datos de EE. UU.
+
+### Conclusión
+
+No existe una metodología única que garantice un resultado confiable. La aproximación más razonable es considerar todos estos factores y que sea el propio inversionista, persona o empresa, quien con ese conocimiento adopte la tasa que mejor represente sus intereses.
+
+## Cómo sigue el capítulo
+
+1. [Costo de la deuda](/evaluacion/costo-de-capital/costo-de-la-deuda/): la tasa de interés y su efecto tributario.
+2. [CAPM y beta](/evaluacion/costo-de-capital/capm/): cómo se estiman la tasa libre de riesgo, la prima de mercado y el beta, con y sin deuda.
+3. [Costo del patrimonio](/evaluacion/costo-de-capital/costo-del-patrimonio/): por qué la deuda eleva el retorno exigido a los recursos propios y otros métodos para estimarlo.
+4. [Costo promedio ponderado](/evaluacion/costo-de-capital/costo-promedio-ponderado/): la tasa ponderada, cómo cambian sus ponderadores al pagar la deuda y cuándo sirve como tasa corporativa.
+5. [Escenarios de evaluación](/evaluacion/costo-de-capital/escenarios/): qué tasa usar según quién invierte y cómo se financia, con el VAN ajustado.

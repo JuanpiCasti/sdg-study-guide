@@ -1,0 +1,53 @@
+---
+/**
+ * Línea del mercado de valores con dos proyectos: A rinde más que la tasa
+ * corporativa pero menos que lo exigido por su riesgo; B, al revés.
+ */
+import { lineChartSVG } from '../../lib/chart';
+import { pct } from '../../lib/format';
+import { lineaMercado as l } from '../../data/cap16';
+
+const dom: [number, number] = [0, 1.6];
+const svg = lineChartSVG({
+	title: 'Línea del mercado de valores, tasa corporativa y proyectos A y B',
+	height: 320,
+	margin: { left: 56, right: 24 },
+	xDomain: dom,
+	yDomain: [0, 0.22],
+	xTicks: [0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6],
+	yTicks: [0, 0.04, 0.08, 0.12, 0.16, 0.2],
+	xFormat: (v) => (Math.abs(v - 1) < 1e-9 ? 'β = 1' : v.toLocaleString('es-AR', { maximumFractionDigits: 1 })),
+	yFormat: (v) => pct(v, 0),
+	xLabel: 'Riesgo sistemático (β)',
+	yLabel: 'Rentabilidad',
+	series: [
+		{ id: 'lmv', label: 'Línea del mercado de valores', cls: 's-1', points: [[dom[0], l.exigida(dom[0])], [dom[1], l.exigida(dom[1])]] },
+		{ id: 'gapA', label: 'Brecha de A', cls: 's-muted', points: [[l.A.beta, l.A.esperada], [l.A.beta, l.A.exigida]] },
+		{ id: 'gapB', label: 'Brecha de B', cls: 's-muted', points: [[l.B.beta, l.B.exigida], [l.B.beta, l.B.esperada]] },
+	],
+	endLabels: false,
+	hlines: [{ y: l.tasaCorporativa, cls: 's-muted' }],
+	vlines: [{ x: 1, cls: 's-muted' }],
+	dots: [
+		{ x: l.A.beta, y: l.A.esperada, cls: 's-out', label: `A: ${pct(l.A.esperada, 0)} < ${pct(l.A.exigida, 0)}`, dx: 10, dy: 4 },
+		{ x: l.B.beta, y: l.B.esperada, cls: 's-in', label: `B: ${pct(l.B.esperada, 0)} > ${pct(l.B.exigida, 0)}`, anchor: 'end', dx: -10, dy: 18 },
+		{ x: l.A.beta, y: l.A.exigida, cls: 's-ink' },
+		{ x: l.B.beta, y: l.B.exigida, cls: 's-ink' },
+	],
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>Línea del mercado de valores (rentabilidad exigida)</li>
+		<li><span class="viz-key s-muted"></span>Tasa corporativa (empresa con β = 1)</li>
+		<li>Rótulos: rentabilidad esperada del proyecto frente a la exigida sobre la recta</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Con la tasa corporativa se acepta A (16% &gt; 15%) y se rechaza B (14% &lt; 15%). Con la línea del mercado, que
+		exige a cada proyecto según su propio beta, la decisión se invierte: A queda por debajo de la recta y B por encima.
+		El libro no informa la tasa libre de riesgo ni los betas; el gráfico supone {pct(l.rfSupuesta, 0)} de tasa libre de
+		riesgo, con lo que β<sub>A</sub> = {l.A.beta.toLocaleString('es-AR')} y β<sub>B</sub> = {l.B.beta.toLocaleString('es-AR')}.
+	</figcaption>
+</figure>

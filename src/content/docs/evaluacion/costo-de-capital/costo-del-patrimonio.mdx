@@ -1,0 +1,163 @@
+---
+title: Costo del patrimonio
+description: Por qué la deuda eleva el retorno exigido a los recursos propios, cómo se calcula con el CAPM y el beta con deuda, y dos métodos alternativos.
+sidebar:
+  order: 3
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import KeApalancamiento from '../../../../components/cap16/KeApalancamiento.astro';
+import { posicionApalancada as pa, kePatrimonio as kp, dividendos as dv } from '../../../../data/cap16';
+import { num, pct, money } from '../../../../lib/format';
+
+<Definicion termino="Capital patrimonial">
+La parte de la inversión que se financia con recursos propios. En una empresa constituida, proviene de las utilidades que se retienen en lugar de repartirlas como dividendos o de nuevos aportes de los socios.
+</Definicion>
+
+El inversionista destina sus recursos al proyecto si la rentabilidad esperada compensa lo que obtendría en otra alternativa de **igual riesgo**. Por eso el costo del capital propio, $$k_e$$, es un **costo de oportunidad**: abarca tanto el rendimiento de otras inversiones posibles como la posibilidad de consumir hoy. Si el inversionista tiene varias alternativas (bonos del Tesoro sin riesgo, depósitos con algo de riesgo, operaciones más riesgosas o inversiones en otras actividades productivas), toma como costo de oportunidad la **mejor rentabilidad esperada, ajustada por riesgo**.
+
+## Por qué la deuda eleva el retorno exigido
+
+Cuando el proyecto se financia en parte con deuda, el patrimonio pasa a segundo plano en el reparto de lo que genera la operación: primero se paga a los acreedores y después a los accionistas. Por eso el beta del patrimonio empieza a diferir del beta de los activos. Si la deuda supera su nivel óptimo, aparecen la probabilidad de quiebra y sus costos. La rentabilidad esperada del patrimonio sube, pero también el riesgo de perderlo.
+
+<Ejemplo titulo="Una posición apalancada cinco veces">
+
+Con un capital de {money(pa.capital)} se toma una posición de {money(pa.posicion)}: se piden prestados {money(pa.deuda)}, que por simplicidad no pagan interés.
+
+<Tabla
+	primera="Concepto"
+	columnas={['El activo rinde +20%', 'El activo rinde −20%']}
+	filas={[
+		{ label: 'Valor de la posición al final', valores: [pa.sube.valor, pa.baja.valor] },
+		{ label: 'Deuda a devolver', valores: [-pa.deuda, -pa.deuda] },
+		{ label: 'Patrimonio final', valores: [pa.sube.patrimonio, pa.baja.patrimonio], tipo: 'subtotal' },
+		{ label: 'Rentabilidad del patrimonio', valores: [pct(pa.sube.rentabilidad, 0), pct(pa.baja.rentabilidad, 0)], tipo: 'resultado' },
+	]}
+/>
+
+Una variación de 20% en el activo se convierte en una de 100% en el patrimonio. En el escenario favorable el inversionista duplica su capital; en el desfavorable lo pierde todo, porque la posición vale exactamente lo que se debe.
+
+Cuanto mayor es el apalancamiento, menor es la caída que alcanza para extinguir el patrimonio:
+
+<Tabla
+	primera="Apalancamiento"
+	columnas={pa.extincion.map((e) => `${e.veces} veces`)}
+	contable={false}
+	filas={[{ label: 'Caída del activo que hace desaparecer el patrimonio', valores: pa.extincion.map((e) => pct(e.caida, 0)) }]}
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Valor de la posición si rinde +20%', libro: pa.libro.valorSube, calculado: pa.sube.valor },
+		{ que: 'Rentabilidad del patrimonio si rinde +20%', libro: pa.libro.rentabilidadSube, calculado: pa.sube.rentabilidad, decimales: 0, formato: 'pct' },
+		{ que: 'Valor de la posición si rinde −20%', libro: pa.libro.valorBaja, calculado: pa.baja.valor },
+	]}
+/>
+
+</Ejemplo>
+
+Por esta razón el beta del patrimonio, y con él el retorno exigido, crece cada vez más rápido a medida que la deuda aumenta.
+
+<Puente titulo="Puente con la cursada: apalancamiento positivo y negativo">
+La cursada llama **apalancamiento positivo** al caso en que la deuda cuesta menos que lo que rinde el proyecto: la diferencia queda para el inversionista y la rentabilidad del patrimonio sube (en el ejemplo, la deuda cuesta 0% y el activo rinde 20%). Si el proyecto rinde menos que la deuda, el apalancamiento es **negativo** y la rentabilidad del patrimonio cae más que la del proyecto. El libro muestra el mismo efecto sin usar esos nombres, y agrega que en los dos casos el patrimonio queda más expuesto.
+</Puente>
+
+## Retorno exigido al patrimonio con el CAPM
+
+Si el proyecto se financia 100% con capital propio, la rentabilidad exigida a los activos y la exigida al patrimonio coinciden. A medida que se toma deuda, la del patrimonio aumenta: ante un escenario adverso, el patrimonio es el último en cobrar. Si la empresa quiebra, el orden de pago es:
+
+1. el síndico,
+2. el fisco,
+3. los trabajadores,
+4. los acreedores con garantía,
+5. los acreedores sin garantía,
+6. y, por último, los inversionistas.
+
+Con deuda elevada, la empresa puede caer en **angustia financiera** (*financial distress*), un espiral de deterioro que se acelera y deja al patrimonio en una posición muy riesgosa. Por eso el retorno exigido al patrimonio es mucho mayor cuando el apalancamiento es alto.
+
+El retorno exigido al patrimonio se calcula con el mismo [CAPM](/evaluacion/costo-de-capital/capm/) que el de los activos, pero con el **beta con deuda**, que incorpora el riesgo de los activos y el riesgo adicional que asume el patrimonio. Si la deuda se considera libre de riesgo (beta de la deuda igual a cero):
+
+<Formula id="c16-beta-cd" />
+
+Hay entonces tres betas: el de los **activos**, que se usa cuando el proyecto no tiene deuda; el del **patrimonio**, cuando se toma deuda; y el de la **deuda**. Sin deuda, los dos primeros son iguales.
+
+<Ejemplo titulo="Proyecto de $10.000 financiado 40% con deuda">
+
+El proyecto requiere {money(kp.activos)} en activos. La tasa libre de riesgo es 2,95%, el retorno esperado del mercado 11,03% y el beta de la industria (sin deuda) {num(kp.betaSD, 1)}. El impuesto es {pct(kp.t, 0)}.
+
+**Paso 1.** Retorno exigido a los activos, con el beta sin deuda:
+
+$$
+E(R_i) = 2{,}95\% + (11{,}03\% - 2{,}95\%) \times 1{,}2 = 12{,}65\%
+$$
+
+**Paso 2.** Si el 40% se financia con deuda, hay {money(kp.deuda)} de deuda y {money(kp.patrimonio)} de patrimonio. El beta con deuda es:
+
+$$
+\beta^{c/d} = 1{,}2 + (1 - 0{,}20) \times \frac{4.000}{6.000} \times 1{,}2 = 1{,}84
+$$
+
+**Paso 3.** Con ese beta, el retorno exigido al patrimonio:
+
+$$
+k_e = 2{,}95\% + (11{,}03\% - 2{,}95\%) \times 1{,}84 = 17{,}82\%
+$$
+
+<Resultado etiqueta="Retorno exigido al patrimonio" valor={pct(kp.ke, 2)} nota={`Frente a ${pct(kp.kActivos, 2)} para los activos: el beta con deuda suma al riesgo operacional el riesgo financiero.`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Retorno exigido a los activos', libro: kp.libro.kActivos, calculado: kp.kActivos, decimales: 2, formato: 'pct' },
+		{ que: 'Beta con deuda', libro: kp.libro.betaCD, calculado: kp.betaCD, decimales: 2 },
+	]}
+/>
+
+<Nota>
+El libro llega hasta el beta con deuda; el paso 3 completa el cálculo con el mismo CAPM.
+</Nota>
+
+</Ejemplo>
+
+El retorno exigido al patrimonio **no crece en línea recta** con la deuda. El beta con deuda depende de la relación deuda/patrimonio, que aumenta cada vez más rápido a medida que la deuda ocupa una parte mayor de los activos: con 40% de deuda, D/P es 0,67; con 60%, 1,5; con 80%, 4. El gráfico usa los datos del ejemplo.
+
+<KeApalancamiento />
+
+## Métodos alternativos
+
+El costo del capital propio también puede calcularse como la tasa libre de riesgo más un **premio por riesgo**: lo que exige el inversionista por elegir una inversión distinta de una de rentabilidad asegurada. Ese premio puede medirse como la diferencia media histórica entre la rentabilidad del mercado y la tasa libre de riesgo.
+
+<Formula id="c16-ke-rp" />
+
+Para un proyecto de una empresa en funcionamiento que cotiza en bolsa, otra opción es el **modelo de dividendos**:
+
+<Formula id="c16-ke-dividendos" />
+
+<Ejemplo titulo="Costo del patrimonio a partir de los dividendos">
+
+La acción de la empresa vale {money(dv.P)} en el mercado, el dividendo por acción será de {money(dv.D)} y se espera que crezca a una tasa constante de {pct(dv.g, 0)} anual.
+
+$$
+k_e = \frac{184}{2.165} + 4\% = 8{,}50\% + 4\% = 12{,}5\%
+$$
+
+<Resultado etiqueta="Costo del patrimonio" valor={pct(dv.ke, 1)} />
+
+<Verificacion chequeos={[{ que: 'Costo del patrimonio', libro: dv.libro.ke, calculado: dv.ke, decimales: 1, formato: 'pct' }]} />
+
+<Errata titulo="Dos precios distintos para la acción">
+El enunciado da un precio de $2.165, pero la fórmula del libro divide por 2.160. El resultado redondeado es el mismo, 12,5%.
+</Errata>
+
+</Ejemplo>
+
+<Nota titulo="Varios métodos para lo mismo">
+Hay muchos modelos para estimar el costo del patrimonio, y el CAPM es uno de los más usados. Como parten de datos distintos (el beta del sector, la historia del mercado, el precio y los dividendos de la acción), en general no dan el mismo valor.
+</Nota>

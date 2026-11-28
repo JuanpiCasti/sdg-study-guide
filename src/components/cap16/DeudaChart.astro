@@ -1,0 +1,42 @@
+---
+/** Composición de la cuota constante: los intereses bajan y la amortización sube. */
+import { lineChartSVG } from '../../lib/chart';
+import { num } from '../../lib/format';
+import { ccppAmortizacion as c } from '../../data/cap16';
+
+const pagos = c.anios.filter((a) => a.cuota > 0);
+const svg = lineChartSVG({
+	title: 'Cuota, gastos financieros y amortización de capital del crédito de $5.000',
+	height: 290,
+	margin: { right: 110 },
+	xDomain: [1, c.n],
+	yDomain: [0, 1200],
+	xTicks: pagos.map((a) => a.t),
+	yTicks: [0, 200, 400, 600, 800, 1000, 1200],
+	xFormat: (v) => `Año ${v}`,
+	yFormat: (v) => num(v),
+	yLabel: 'Pago anual ($)',
+	series: [
+		{ id: 'cuota', label: 'Cuota', cls: 's-muted', points: pagos.map((a) => [a.t, a.cuota]) },
+		{ id: 'amort', label: 'Amortización', cls: 's-1', points: pagos.map((a) => [a.t, a.amortizacion]) },
+		{ id: 'int', label: 'Intereses', cls: 's-2', points: pagos.map((a) => [a.t, a.interes]) },
+	],
+	dots: [
+		{ x: 1, y: pagos[0].interes, cls: 's-2', label: num(pagos[0].interes), dy: -10, dx: 4 },
+		{ x: 1, y: pagos[0].amortizacion, cls: 's-1', label: num(pagos[0].amortizacion), dy: 18, dx: 4 },
+	],
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-muted"></span>Cuota constante ({num(c.cuota)})</li>
+		<li><span class="viz-key s-1"></span>Amortización de capital</li>
+		<li><span class="viz-key s-2"></span>Gastos financieros (intereses)</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Cada cuota paga primero el interés sobre el saldo y el resto amortiza capital. Como el saldo baja, el interés
+		baja y la amortización crece: la deuda se extingue cada vez más rápido.
+	</figcaption>
+</figure>

@@ -1,0 +1,165 @@
+---
+title: Costo promedio ponderado
+description: La tasa ponderada entre deuda y patrimonio (CCPP o WACC), por qué sus ponderadores cambian cuando se amortiza un crédito específico y cuándo sirve como tasa corporativa frente al CAPM.
+sidebar:
+  label: Costo promedio ponderado
+  order: 4
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import DeudaChart from '../../../../components/cap16/DeudaChart.astro';
+import WaccChart from '../../../../components/cap16/WaccChart.astro';
+import LineaMercado from '../../../../components/cap16/LineaMercado.astro';
+import { ccppAmortizacion as c, lineaMercado as l } from '../../../../data/cap16';
+import { num, pct, money } from '../../../../lib/format';
+
+export const filasTasa = [c.inicio, ...c.anios];
+
+Cuando un proyecto se financia con varias fuentes, para evaluarlo interesa una tasa que las combine: el **costo de capital promedio ponderado** (CCPP, o WACC por sus siglas en inglés). Parte de la ecuación contable básica: los activos se financian con deuda o con patrimonio.
+
+<Formula id="c16-balance" />
+
+Cada fuente se pondera por su peso en los activos. La deuda entra con su [costo efectivo](/evaluacion/costo-de-capital/costo-de-la-deuda/), después de impuesto, y el patrimonio con el [retorno que se le exige](/evaluacion/costo-de-capital/costo-del-patrimonio/).
+
+<Formula id="c16-wacc" />
+
+Si no hay deuda, $$D/A = 0$$ y $$P/A = 1$$: el primer término desaparece y la rentabilidad exigida a los activos es igual a la exigida al patrimonio, porque activos y patrimonio son lo mismo.
+
+## Los ponderadores cambian al amortizar la deuda
+
+Supóngase una empresa que, para un proyecto, pide un **crédito específico** a un plazo conocido, que no forma parte de su estructura de deuda de largo plazo. Podría pensarse que la tasa relevante es el CCPP. Pero cada cuota amortiza capital: la relación deuda/activos baja y la relación patrimonio/activos sube, de modo que la tasa ponderada cambia **período a período**.
+
+<Ejemplo titulo="Crédito específico de $5.000 a ocho años">
+
+Una empresa exige un retorno de 14% a los activos de una inversión de $12.000. Tiene $7.000 de capital propio y pide un crédito por los $5.000 restantes, a ocho años y a una tasa de interés real de 12% anual, con cuotas iguales.
+
+<Tabla
+	primera="Dato"
+	columnas={['Valor']}
+	contable={false}
+	filas={[
+		{ label: 'Inversión (activos)', valores: [money(c.inversion)] },
+		{ label: 'Patrimonio inicial', valores: [money(c.patrimonio0)] },
+		{ label: 'Crédito', valores: [money(c.credito)] },
+		{ label: 'Plazo', valores: [`${c.n} años`] },
+		{ label: 'Costo de la deuda', valores: [pct(c.kd, 1)] },
+		{ label: 'Retorno exigido a los activos', valores: [pct(c.kActivos, 1)] },
+	]}
+/>
+
+**Paso 1.** La cuota constante del crédito se calcula como en un préstamo de sistema francés:
+
+<Formula id="cuota-va" compacto />
+
+$$
+C = \frac{5.000}{\displaystyle\sum_{t=1}^{8}\frac{1}{(1{,}12)^{t}}} = \frac{5.000}{4{,}9676} = 1.006{,}51 \approx 1.007
+$$
+
+**Paso 2.** Cada cuota paga primero el interés sobre el saldo y el resto amortiza capital. En el año 1, el interés es $$5.000 \times 12\% = 600$$ y la amortización, $$1.007 - 600 = 407$$; el saldo queda en 4.593.
+
+<Tabla
+	primera="Año"
+	columnas={['Cuota', 'Intereses', 'Amortización', 'Saldo de la deuda al cierre']}
+	filas={c.anios.slice(0, c.n).map((a) => ({ label: String(a.t), valores: [a.cuota, a.interes, a.amortizacion, a.deuda] }))}
+/>
+
+<DeudaChart />
+
+**Paso 3.** Con el saldo de cada año se calculan los ponderadores y la tasa. En el año 1:
+
+$$
+\frac{D}{A} = \frac{4.593}{12.000} = 38{,}28\%
+\qquad
+k_0 = 12\% \times 0{,}3828 + 14\% \times 0{,}6172 = 13{,}23\%
+$$
+
+<Tabla
+	primera="Año"
+	columnas={['Deuda', 'Patrimonio', 'Deuda / activos', 'Patrimonio / activos', 'Tasa ponderada']}
+	contable={false}
+	filas={filasTasa.map((f) => ({
+		label: f.t === 0 ? 'Inicio' : String(f.t),
+		valores: [num(f.deuda), num(f.patrimonio), pct(f.da, 2), pct(1 - f.da, 2), pct(f.tasa, 2)],
+		tipo: f.t === c.n ? 'resultado' : undefined,
+	}))}
+	nota="Deuda y patrimonio al cierre de cada año; los activos se mantienen en $12.000."
+/>
+
+<WaccChart />
+
+<Resultado etiqueta="Tasa ponderada" valor={`De ${pct(c.anios[0].tasa, 1)} en el año 1 a ${pct(c.kActivos, 1)} desde el año ${c.n}`} nota="Una vez pagada la deuda, activos y patrimonio son lo mismo y la tasa ponderada coincide con la exigida a los activos." />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Cuota', libro: c.libro.cuota, calculado: c.cuota },
+		...c.libro.interes.map((v, k) => ({ que: `Intereses del año ${k + 1}`, libro: v, calculado: c.anios[k].interes })),
+		...c.libro.amortizacion.map((v, k) => ({ que: `Amortización del año ${k + 1}`, libro: v, calculado: c.anios[k].amortizacion })),
+		...c.libro.deuda.map((v, k) => ({ que: `Deuda al cierre del año ${k + 1}`, libro: v, calculado: c.anios[k].deuda })),
+		...c.libro.da.map((v, k) => ({ que: `Deuda/activos del año ${k + 1}`, libro: v, calculado: c.anios[k].da, decimales: 2, formato: 'pct' })),
+		...c.libro.tasa.map((v, k) => ({ que: `Tasa ponderada del año ${k + 1}`, libro: v, calculado: c.anios[k].tasa, decimales: 1, formato: 'pct' })),
+	]}
+/>
+
+<Nota titulo="Un ejemplo simplificado">
+Para mostrar solo el efecto de los ponderadores, el ejemplo no considera impuestos y usa para el patrimonio la misma tasa de 14% que para los activos. Con deuda, el patrimonio debería exigir más (ver [costo del patrimonio](/evaluacion/costo-de-capital/costo-del-patrimonio/)); lo que el ejemplo quiere mostrar es que la tasa ponderada cambia cada año y termina en la de los activos.
+</Nota>
+
+<Errata titulo="Errores en la tabla y en el gráfico del libro">
+- En la tabla del libro, la columna de patrimonio muestra el saldo al **inicio** de cada año (7.000 en el año 1), mientras que la deuda está al **cierre** (4.593). Por eso deuda y patrimonio no suman 12.000 en la misma fila. Las relaciones deuda/activos y patrimonio/activos sí corresponden al cierre, que es lo que muestra esta guía.
+- En el gráfico de la evolución de la deuda, los rótulos de los gastos financieros y de la amortización de capital están intercambiados: la serie que empieza en 600 y se achica son los intereses, y la que crece hasta 899 es la amortización.
+</Errata>
+
+</Ejemplo>
+
+Por esto, cuando hay una deuda específica que se extingue, los analistas coinciden en que la tasa relevante es la **exigida a los activos** y no el CCPP: a largo plazo, la deuda desaparece. Otra opción, que evita las distorsiones de una tasa que cambia, es el **VAN ajustado**: el flujo del proyecto puro se descuenta a la tasa de los activos y el flujo de la deuda, por separado, a la tasa de la deuda. Así se aísla el efecto operacional del financiero y se ve cuánto valor agrega o quita la deuda. Se desarrolla en el [escenario D](/evaluacion/costo-de-capital/escenarios/#d-inversionista-particular-con-crédito-bancario) y en [VAN y TIR ajustados](/evaluacion/criterios/van-y-tir-ajustados/).
+
+<Puente titulo="Puente con la cursada: WACC con estructura objetivo">
+En la cursada el WACC se arma con una **estructura de capital objetivo**, con ponderadores fijos. Para el libro eso es correcto si la empresa mantiene esa estructura de forma óptima y permanente (el [escenario B](/evaluacion/costo-de-capital/escenarios/#b-empresa-con-estructura-de-endeudamiento-óptima)). Si la deuda es un crédito puntual que se amortiza, los ponderadores cambian cada año, como en el ejemplo, y la tasa de largo plazo es la de los activos.
+</Puente>
+
+## Tasa corporativa: CCPP frente a CAPM
+
+<Definicion termino="Tasa corporativa">
+El costo de capital de una empresa, usado para evaluar todos sus proyectos. Evita calcular una tasa para cada uno, pero solo es válida para proyectos con el **mismo riesgo** que la empresa, y supone una estructura de endeudamiento óptima de largo plazo.
+</Definicion>
+
+Muchas empresas usan como tasa de descuento el retorno que los inversionistas exigen a sus acciones, o una tasa corporativa única, sea cual sea el riesgo del proyecto. Si el proyecto es más o menos riesgoso que el negocio base, la decisión puede ser equivocada: **la tasa correcta depende del riesgo del proyecto, no del de la empresa**.
+
+<Ejemplo titulo="Dos proyectos frente a una tasa corporativa de 15%">
+
+Una empresa con un beta igual a 1 exige 15% a cualquier inversión. Evalúa dos proyectos alternativos: A, que rinde 16% y es más riesgoso que la empresa (beta mayor que 1), y B, que rinde 14% y es menos riesgoso (beta menor que 1). Según la línea del mercado de valores, a A le corresponde una rentabilidad exigida de 17% y a B, de 12%.
+
+<Tabla
+	primera="Proyecto"
+	columnas={['Rinde', 'Con 15%', 'Exigida por su β', 'Con la línea']}
+	contable={false}
+	filas={[
+		{ label: 'A (β > 1)', valores: [pct(l.A.esperada, 0), 'Aceptar', pct(l.A.exigida, 0), 'Rechazar'] },
+		{ label: 'B (β < 1)', valores: [pct(l.B.esperada, 0), 'Rechazar', pct(l.B.exigida, 0), 'Aceptar'] },
+	]}
+/>
+
+<LineaMercado />
+
+<Resultado etiqueta="Decisión correcta" valor="Aceptar B y rechazar A" nota="Con una tasa única se habría aceptado el proyecto riesgoso que no paga su riesgo y rechazado el seguro que sí lo paga." />
+
+</Ejemplo>
+
+La línea del mercado de valores es la ecuación del [CAPM](/evaluacion/costo-de-capital/capm/) dibujada contra el beta: para cada nivel de riesgo indica la rentabilidad exigida. Un proyecto por encima de la recta rinde más de lo que exige su riesgo; uno por debajo, menos.
+
+<Atencion titulo="Cuándo sirve una tasa corporativa basada en el CCPP">
+Se cumplen las tres condiciones:
+
+1. **Estructura óptima:** la deuda agrega valor a la empresa en lugar de quitárselo, como ocurre en una situación de angustia financiera.
+2. **Estructura permanente:** la deuda es de largo plazo. Si es transitoria, los ponderadores cambian cada vez que se amortiza capital hasta que la deuda se extingue y la tasa relevante pasa a ser la de los activos.
+3. **Riesgo similar:** el proyecto tiene el riesgo del negocio base de la empresa. Si no, pueden rechazarse proyectos buenos y aprobarse proyectos malos.
+</Atencion>
