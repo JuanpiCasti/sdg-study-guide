@@ -1,0 +1,221 @@
+---
+title: Inversión en capital de trabajo
+description: Qué es el capital de trabajo, por qué es una inversión de largo plazo y cómo se calcula con los métodos contable, del periodo de desfase y del déficit acumulado máximo.
+sidebar:
+  label: Capital de trabajo
+  order: 3
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import DeficitAcumulado from '../../../../components/cap12/DeficitAcumulado.astro';
+import { capitalTrabajoSimple as cs, desfaseQueso as dq, deficitLibro as dl, desfaseIlustrativo as di } from '../../../../data/cap12';
+import { num, pct } from '../../../../lib/format';
+
+Además de edificios, equipos y mobiliario, un proyecto necesita recursos para **operar** mientras el dinero de las ventas todavía no llega. Esa es la inversión en capital de trabajo.
+
+<Definicion termino="Inversión en capital de trabajo">
+El conjunto de recursos necesarios, en forma de activos corrientes, para la operación normal del proyecto durante un ciclo productivo, para una capacidad y un tamaño determinados.
+</Definicion>
+
+<Definicion termino="Ciclo productivo">
+El proceso que empieza con el primer pago de los insumos de la operación y termina cuando esos insumos, ya transformados en productos, se venden y se cobran, y el dinero queda disponible para pagar insumos nuevos.
+</Definicion>
+
+Dos casos del libro muestran cómo se lee el ciclo en distintos negocios:
+
+- **Un hotel.** El ciclo productivo es la permanencia promedio de los huéspedes; la capacidad, la ocupación promedio; y el capital de trabajo, los recursos para financiar la operación durante la estadía y hasta que se cobran el alojamiento y los consumos.
+- **Una planta de quesos.** Tiene que financiar la materia prima y los costos de operación durante {dq.produccion} días de elaboración, {dq.comercializacion} días promedio de comercialización y {dq.cobro} días de cobro: un ciclo de **{dq.total} días**.
+
+## Por qué es una inversión permanente
+
+La teoría financiera trata al capital de trabajo como activo de corto plazo. Pero en un proyecto la parte necesaria para operar se **inmoviliza mientras dure la operación**.
+
+<Ejemplo titulo="Comprar y vender $100, la mitad a crédito">
+
+Una empresa planea operar con un nivel de $100, sin ganancia: compra y vende $100 de mercadería. Vende la mitad al contado y la mitad con crédito a 30 días.
+
+Al empezar desembolsa $100. Recupera $50 en el momento y los otros $50 quedan en cuentas por cobrar. Con lo cobrado compra mercadería nueva, pero para mantener el nivel de $100 tiene que poner otros $50.
+
+<Tabla
+	primera="Activo corriente que se mantiene siempre"
+	columnas={['Monto']}
+	filas={[
+		{ label: 'Existencias o caja para operar', valores: [cs.existencias] },
+		{ label: `Cuentas por cobrar (${pct(1 - cs.contado, 0)} vendido a 30 días)`, valores: [cs.cuentasPorCobrar] },
+		{ label: 'Inversión permanente en capital de trabajo', valores: [cs.total], tipo: 'total' },
+	]}
+/>
+
+<Resultado etiqueta="Capital de trabajo" valor={`$${num(cs.total)}`} nota="Solo se recupera cuando el proyecto deja de operar." />
+
+<Verificacion chequeos={[{ que: 'Inversión permanente', libro: cs.libro.total, calculado: cs.total }]} />
+
+</Ejemplo>
+
+Por eso, para la evaluación, el capital de trabajo inicial es parte de las **inversiones de largo plazo**: es el monto permanente de activos corrientes que asegura la operación durante toda la vida útil del proyecto.
+
+### Un monto en movimiento
+
+Aunque es una inversión de largo plazo, depende de saldos que cambian todo el tiempo: caja, existencias, cuentas por cobrar, deuda con proveedores y otros pasivos de corto plazo. Durante la vida del proyecto puede crecer o achicarse:
+
+| Aumenta la necesidad de capital de trabajo | La reduce |
+| --- | --- |
+| Más producción | Más crédito de los proveedores |
+| Materias primas más caras | Menos tiempo de producción |
+| Plazos de cobro a clientes más largos | Menos tiempo de comercialización |
+| Más tiempo de comercialización | |
+
+Si el proyecto prevé **aumentos** en el nivel de operación, hacen falta **adiciones** al capital de trabajo. En proyectos con estacionalidad puede haber aumentos y disminuciones en distintos períodos; las disminuciones se tratan como **recuperación** de la inversión.
+
+### No todo proyecto lo necesita
+
+Depende del tipo de negocio y de su poder en el mercado. Los grandes supermercados, por ejemplo, compran con crédito de los proveedores y venden al contado. El proceso se invierte: tienen un **capital de trabajo negativo**, que funciona como un crédito y se devuelve al cierre del proyecto.
+
+## Los tres métodos de cálculo
+
+Los principales son el **contable**, el del **periodo de desfase** y el del **déficit acumulado máximo**. En general dan resultados distintos.
+
+<div style="overflow-x: auto">
+
+| Método | Qué calcula | Limitación principal | Nivel de estudio |
+| --- | --- | --- | --- |
+| Contable | Activos circulantes menos pasivos circulantes | Es difícil estimar niveles óptimos para una empresa que no existe | Perfil (excepcionalmente prefactibilidad) |
+| Periodo de desfase | Costo diario por días entre el primer pago y el cobro | Ignora los ingresos del período y no capta la estacionalidad | Prefactibilidad; factibilidad sin estacionalidad |
+| Déficit acumulado máximo | Mayor déficit del saldo acumulado mes a mes | Exige proyectar ingresos y egresos mes a mes | Factibilidad, en especial con estacionalidad |
+
+</div>
+
+## Método contable
+
+<Definicion termino="Método contable">
+Cuantifica la inversión necesaria en cada rubro del activo corriente, considerando que una parte puede financiarse con pasivos de corto plazo de carácter permanente, como el crédito de proveedores o los préstamos bancarios de corto plazo.
+</Definicion>
+
+Los rubros del activo son el **saldo óptimo de efectivo**, el **nivel apropiado de cuentas por cobrar** y el **volumen de existencias**; del otro lado están las **deudas promedio de corto plazo** esperadas. La diferencia es el capital de trabajo para un nivel de ventas dado:
+
+<Formula id="c12-ct-contable" />
+
+**Efectivo.** El saldo óptimo es el de **menor costo total**, que suma tres costos:
+
+- **Costo de saldos insuficientes:** si falta caja, la empresa no puede pagar a tiempo. Ese costo crece a medida que el saldo baja y equivale al de la fuente de financiamiento: el recargo por la deuda impaga o el interés del banco que presta para pagarla. Con saldo suficiente, este costo es cero.
+- **Costo de saldos excesivos:** la utilidad que se pierde por mantener recursos ociosos por encima de lo necesario. Crece con el saldo ocioso.
+- **Costo de administración del efectivo:** gestión de los recursos líquidos (personal) y gastos generales de oficina. Es fijo.
+
+**Cuentas por cobrar.** Dar más crédito aumenta los beneficios y también los costos. A partir de cierto punto se termina dando crédito a clientes menos buenos, y crecen la morosidad y el riesgo de incumplimiento.
+
+**Crédito de proveedores y préstamos de corto plazo.** Se administran en el corto plazo pero, como fuentes de financiamiento, se consideran de largo plazo porque son renovables y permanentes. Las condiciones del crédito de proveedores dependen de:
+
+- La **naturaleza del producto**: los artículos de alta rotación suelen venderse con créditos cortos.
+- La **situación del vendedor**: un proveedor con una posición financiera débil exige pago al contado o a muy corto plazo.
+- La **situación del comprador**: puede negociar mejores condiciones si pesa mucho entre los clientes del proveedor.
+- Los **descuentos por pronto pago**: pueden hacer poco atractivo usar el crédito, igual que un interés cobrado por el plazo.
+
+El préstamo bancario y otras fuentes de corto plazo se evalúan comparando el flujo de la deuda con los beneficios que se obtendrían gracias al crédito.
+
+**Cuándo usarlo.** Calcular estos niveles óptimos para una empresa que todavía no existe es difícil. Por eso conviene usar este método cuando se puede tomar información **del resto de la industria**, siempre que sea representativa: se aplica al proyecto el capital de trabajo observado en empresas similares. Si el proyecto es parte de una **empresa en marcha**, puede suponerse que se mantiene la relación actual entre el capital de trabajo y otra variable (el valor de los activos, la cantidad producida), después de **limpiar el balance** de existencias obsoletas y cuentas incobrables. Aun así, se recomienda solo en el estudio de **perfil** y, excepcionalmente, en el de **prefactibilidad**.
+
+## Método del periodo de desfase
+
+<Definicion termino="Método del periodo de desfase">
+Determina los costos de operación que hay que financiar desde que se hace el primer pago por la materia prima hasta que se cobra la venta de los productos, que a su vez financiará el período de desfase siguiente.
+</Definicion>
+
+<Formula id="c12-ict-desfase" />
+
+Se toma el costo de operación anual (o mensual) y se divide por los días del período (365 o 30): así se obtiene un costo diario, que se multiplica por la duración del ciclo en días. El período puede ser corto (yogur, hotel, fletes) o largo (industria metalúrgica). En el hotel podrían ser cinco días, desde que un turista empieza a generar gastos hasta que paga su estadía; en la planta de quesos, los {dq.total} días calculados más arriba.
+
+Tiene ventajas claras:
+
+- **Es simple:** el costo total del período y el período de recuperación ya se calcularon para armar el flujo de caja.
+- **Responde al concepto:** el capital de trabajo es justamente lo que financia la operación durante ese período.
+
+Y dos limitaciones:
+
+- **No considera los ingresos** que podrían cobrarse durante el período de recuperación, así que tiende a **sobrestimar** la inversión y castigar la evaluación. Pero como trabaja con un **promedio diario**, tampoco asegura cubrir las necesidades de todos los períodos; ignorar los ingresos, en parte, compensa ese defecto.
+- **Falla con la estacionalidad.** Si un producto vende el 80% en una época (paraguas en invierno), los costos promedio dejan el capital de trabajo **corto** en los picos de demanda.
+
+Por eso se aplica generalmente en el estudio de **prefactibilidad**. En **factibilidad** puede usarse si el proyecto no tiene estacionalidad.
+
+## Método del déficit acumulado máximo
+
+<Definicion termino="Método del déficit acumulado máximo">
+Proyecta para cada mes los ingresos y egresos y toma como inversión en capital de trabajo el mayor déficit que alcanza el saldo acumulado.
+</Definicion>
+
+Busca ser menos conservador que el método del desfase: en lugar de financiar todos los costos del ciclo, considera **juntos** los ingresos y los egresos de cada mes y financia solo el déficit que efectivamente se acumula.
+
+<Formula id="c12-deficit-maximo" />
+
+<Ejemplo titulo="Ingresos desde el cuarto mes y compras concentradas por trimestre">
+
+Los ingresos empiezan a cobrarse en el cuarto mes y los egresos ocurren desde el principio, con compras que se concentran por trimestre (60 por mes en un trimestre, 150 por mes en el siguiente).
+
+<Tabla
+	primera="Mes"
+	columnas={['Ingresos', 'Egresos', 'Saldo del mes', 'Saldo acumulado']}
+	filas={dl.saldos.map((s, k) => ({
+		label: String(k + 1),
+		valores: [dl.ingresos[k] || '—', -dl.egresos[k], s, dl.acumulado[k]],
+		tipo: k + 1 === dl.mesMax ? 'resultado' : undefined,
+	}))}
+/>
+
+El saldo acumulado baja durante los primeros seis meses: en los meses 4 a 6 los egresos son altos (150) y los ingresos todavía están creciendo. A partir del mes 7 el saldo del mes es positivo y el déficit se va achicando.
+
+<Resultado etiqueta="Inversión en capital de trabajo (déficit acumulado máximo)" valor={`$${num(dl.maximo)}`} nota={`Se alcanza en el mes ${dl.mesMax}.`} />
+
+<Verificacion
+	chequeos={[
+		...dl.libro.saldos.map((v, k) => ({ que: `Saldo del mes ${k + 1}`, libro: v, calculado: dl.saldos[k] })),
+		...dl.libro.acumulado.map((v, k) => ({ que: `Saldo acumulado del mes ${k + 1}`, libro: v, calculado: dl.acumulado[k] })),
+		{ que: 'Déficit acumulado máximo', libro: dl.libro.maximo, calculado: dl.maximo },
+	]}
+>
+	<p>El saldo acumulado que imprime el libro (−390 en el mes 5) sí corresponde al saldo correcto del mes, 50 − 150 = −100.</p>
+</Verificacion>
+
+</Ejemplo>
+
+<Atencion titulo="Que el déficit baje no reduce la inversión">
+Cuando en el mes 7 el déficit acumulado empieza a bajar, la inversión en capital de trabajo **no disminuye**. Y cuando el saldo pasa a positivo, eso **no significa** que la inversión ya no haga falta. La mejora solo muestra que el proyecto puede financiar su capital de trabajo con recursos que él mismo genera; pero esos recursos tienen que estar siempre disponibles, porque el desfase entre ingresos y egresos de la operación se repite.
+</Atencion>
+
+### El déficit en el gráfico
+
+El gráfico arranca con los datos del ejemplo. Los controles corren los cobros o los pagos algunos meses para ver cómo cambia la inversión necesaria.
+
+<DeficitAcumulado />
+
+Atrasar los cobros agranda el déficit máximo, y atrasar los pagos lo achica. Los plazos de cobro y de pago son variables que el proyecto puede negociar, y cada mes de diferencia cambia la inversión que hay que financiar.
+
+<Puente titulo="La tabla mensual de capital de trabajo">
+La cursada usa este mismo método con el nombre de **déficit máximo acumulado**, y arma la tabla mensual a partir de las condiciones comerciales: las ventas se cobran según sus plazos (por ejemplo, 30% a 30 días y 70% a 60 días), los costos se pagan según el crédito de proveedores, Ingresos Brutos se paga al mes siguiente y los sueldos y cargas se mensualizan. En el flujo de fondos anual, el capital de trabajo (KT) de cada año se invierte **un período antes** de necesitarlo (el del año 1, en el momento 0), cada aumento posterior entra como variación de KT y el total se **recupera al final** del horizonte. De ahí la regla de **cobrar lo antes posible y pagar lo más tarde posible**.
+</Puente>
+
+### Comparación con el método del desfase
+
+<Ejemplo titulo="Los mismos datos con el método del periodo de desfase (ilustrativo, no está en el libro)">
+
+Si el primer ingreso llega en el cuarto mes, el desfase es de unos 90 días. El costo de operación anual es la suma de los egresos de los doce meses, {num(di.costoAnual)}:
+
+$$
+ICT = \frac{1.260}{365} \cdot 90 \approx 311
+$$
+
+<Resultado etiqueta="Capital de trabajo por el periodo de desfase" valor={`$${num(di.ict)}`} nota={`El déficit acumulado máximo es ${num(di.deficit)}.`} />
+
+Aquí el método del desfase da **menos**, a pesar de ignorar los ingresos. La razón es la que advierte el libro: trabaja con un costo diario promedio ({num(di.diario, 2)} por día), pero en este proyecto los egresos se concentran en los meses 4 a 6, justo cuando los ingresos todavía son bajos. Con estacionalidad o compras concentradas, el promedio deja corto el capital de trabajo.
+
+</Ejemplo>
+
+<Nota titulo="El IVA también se financia">
+Aunque no siempre hace falta armar los flujos con IVA (se ve en [Construcción de flujos de caja](/estudio-financiero/flujos-de-caja/)), el IVA de las compras se paga al comprar y se recupera recién con la venta. Mientras tanto, es un monto más que el capital de trabajo tiene que financiar.
+</Nota>

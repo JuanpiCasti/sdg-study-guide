@@ -1,0 +1,132 @@
+---
+/**
+ * Valor libro, valor comercial y valor de desecho de los dos activos del
+ * ejemplo del método comercial, sobre una misma escala. Muestra que el
+ * impuesto corre el valor de desecho desde el valor comercial hacia el valor libro.
+ */
+import { linear, niceTicks } from '../../lib/chart';
+import { num, pct } from '../../lib/format';
+import { dosActivos } from '../../data/cap13';
+
+const W = 560;
+const H = 232;
+const m = { left: 84, right: 24 };
+const x = linear([300, 700], [m.left, W - m.right]);
+const ticks = niceTicks(300, 700, 4);
+const yAxis = 212;
+const r = (v: number) => Math.round(v * 10) / 10;
+
+const filas = [
+	{ nombre: 'Activo 1', y: 72, a: dosActivos.a1 },
+	{ nombre: 'Activo 2', y: 152, a: dosActivos.a2 },
+].map((f) => ({
+	...f,
+	xVL: r(x(f.a.valorContable)),
+	xVC: r(x(f.a.valorComercial)),
+	xVD: r(x(f.a.vd)),
+}));
+
+const aria =
+	'Valor libro, valor comercial y valor de desecho de cada activo. ' +
+	filas
+		.map(
+			(f) =>
+				`${f.nombre}: valor libro ${num(f.a.valorContable)}, valor comercial ${num(f.a.valorComercial)}, valor de desecho ${num(f.a.vd)}.`
+		)
+		.join(' ');
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key dc-key-libro"></span>Valor libro</li>
+		<li><span class="viz-key s-2"></span>Valor comercial</li>
+		<li><span class="viz-key s-1"></span>Valor de desecho (después de impuestos)</li>
+	</ul>
+	<svg class="viz-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} preserveAspectRatio="xMidYMid meet">
+		{
+			ticks.map((t) => (
+				<g>
+					<line class="viz-grid" x1={r(x(t))} x2={r(x(t))} y1="24" y2={yAxis} />
+					<text class="viz-tick" x={r(x(t))} y={yAxis + 18} text-anchor="middle">
+						{num(t)}
+					</text>
+				</g>
+			))
+		}
+		<line class="viz-axis" x1={m.left} x2={W - m.right} y1={yAxis} y2={yAxis} />
+		<text class="viz-axis-label" x="8" y={yAxis + 18}>Monto ($)</text>
+		{
+			filas.map((f) => (
+				<g>
+					<text class="dc-fila" x="8" y={f.y} dominant-baseline="middle">
+						{f.nombre}
+					</text>
+					<line class="dc-tramo" x1={Math.min(f.xVL, f.xVC)} x2={Math.max(f.xVL, f.xVC)} y1={f.y} y2={f.y} />
+					<line class="dc-libro" x1={f.xVL} x2={f.xVL} y1={f.y - 9} y2={f.y + 9}>
+						<title>{`${f.nombre}: valor libro ${num(f.a.valorContable)}`}</title>
+					</line>
+					<circle class="viz-dot s-2" cx={f.xVC} cy={f.y} r="5.5">
+						<title>{`${f.nombre}: valor comercial ${num(f.a.valorComercial)}`}</title>
+					</circle>
+					<path class="dc-vd" d={`M${f.xVD},${f.y - 7}L${f.xVD + 7},${f.y}L${f.xVD},${f.y + 7}L${f.xVD - 7},${f.y}Z`}>
+						<title>{`${f.nombre}: valor de desecho ${num(f.a.vd)}`}</title>
+					</path>
+					<text class="dc-rot" x={f.xVD} y={f.y - 26} text-anchor="middle">Valor de desecho</text>
+					<text class="dc-val" x={f.xVD} y={f.y - 12} text-anchor="middle">
+						{num(f.a.vd)}
+					</text>
+					<text class="dc-rot" x={f.xVC} y={f.y + 22} text-anchor="middle">Valor comercial</text>
+					<text class="dc-val" x={f.xVC} y={f.y + 36} text-anchor="middle">
+						{num(f.a.valorComercial)}
+					</text>
+					<text class="dc-rot" x={f.xVL} y={f.y + 22} text-anchor="middle">Valor libro</text>
+					<text class="dc-val" x={f.xVL} y={f.y + 36} text-anchor="middle">
+						{num(f.a.valorContable)}
+					</text>
+				</g>
+			))
+		}
+	</svg>
+	<figcaption class="viz-caption">
+		El impuesto mueve el valor de desecho desde el valor comercial hacia el valor libro, en una fracción igual a la tasa
+		({pct(dosActivos.t, 0)}) de la distancia entre ambos. Si el activo se vende por encima del valor libro, el impuesto lo
+		reduce (activo 1); si se vende por debajo, el ahorro de impuesto lo aumenta (activo 2).
+	</figcaption>
+</figure>
+
+<style>
+	.dc-key-libro {
+		color: var(--text-2);
+	}
+	.dc-fila {
+		fill: var(--sl-color-white);
+		font-size: 13px;
+		font-weight: 650;
+	}
+	.dc-tramo {
+		stroke: var(--text-3);
+		stroke-width: 4;
+		stroke-linecap: round;
+		opacity: 0.6;
+	}
+	.dc-libro {
+		stroke: var(--text-2);
+		stroke-width: 3;
+		stroke-linecap: round;
+	}
+	.dc-vd {
+		fill: var(--c-s1);
+		stroke: var(--sl-color-black);
+		stroke-width: 1.5;
+	}
+	.dc-rot {
+		fill: var(--text-2);
+		font-size: 11.5px;
+	}
+	.dc-val {
+		fill: var(--sl-color-white);
+		font-size: 12.5px;
+		font-weight: 650;
+		font-variant-numeric: tabular-nums;
+	}
+</style>

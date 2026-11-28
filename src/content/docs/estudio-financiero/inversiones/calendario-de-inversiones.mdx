@@ -1,0 +1,222 @@
+---
+title: El calendario de inversiones
+description: Por qué conviene fechar las inversiones previas a la puesta en marcha, la diferencia entre el momento cero y el cero prima, y cómo se incorpora el costo de los recursos inmovilizados.
+sidebar:
+  label: Calendario de inversiones
+  order: 2
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import FlujoDiagrama from '../../../../components/charts/FlujoDiagrama.astro';
+import CeroPrima from '../../../../components/cap12/CeroPrima.astro';
+import { calendarioAnual as ca, calendarioMensual as cm } from '../../../../data/cap12';
+import { num, pct } from '../../../../lib/format';
+
+Además de ordenar todas las inversiones iniciales en activos fijos e intangibles, hay que armar un **calendario de inversiones** previas a la operación: cuánto se invierte en cada período anterior a la puesta en marcha.
+
+No todo se desembolsa el mismo día, y los recursos invertidos durante la construcción y el montaje **tienen un costo de capital**: financiero, si vienen de un préstamo, o de oportunidad, si son propios y obligan a renunciar a otra inversión. El calendario puede armarse en meses, quincenas u otros períodos, aunque el flujo de caja del proyecto sea anual.
+
+## Momento cero y momento cero prima
+
+Para armar el calendario hay que definir qué se entiende por **momento cero**. Por definición, cero es hoy. Pero si se llama cero al instante en que el proyecto queda listo para operar, ese momento puede estar muy lejos de hoy cuando la etapa de inversión es larga: autopistas, proyectos mineros o plantaciones que tardan más de cinco años en dar la primera cosecha.
+
+<Definicion termino="Momento cero y cero prima">
+El momento **0** es hoy. El momento **0′** (cero prima) es aquel en que el proyecto queda listo para operar.
+</Definicion>
+
+<CeroPrima />
+
+Si el VAN se quiere expresar en moneda de **hoy**, el calendario de inversiones tiene que traerse a valor presente: las inversiones futuras se descuentan a la tasa de costo de capital, igual que los flujos operativos.
+
+<Errata titulo="La fórmula del VAN en este tema">
+Al presentar este ejemplo, el libro imprime la fórmula del VAN con erratas tipográficas: el índice de la sumatoria aparece mal escrito, falta el exponente *t* del denominador y hay un signo igual donde corresponde restar la inversión inicial. La fórmula correcta es la habitual:
+</Errata>
+
+<Formula id="van" />
+
+<Ejemplo titulo="Tres años de inversión y cuatro de operación, al 13%">
+
+Un proyecto invierte $35.000 hoy, $65.000 al final del año 1 y $85.000 al final del año 2, cuando queda listo para operar: el momento 0′ es el final del año 2. Opera los años 3 a 6. Los ingresos crecen 10% por año, el costo directo es el 40% de los ingresos, los gastos de administración son de $18.000, la depreciación de $18.500 por año y el impuesto, del 20%. El costo de capital es del 13%.
+
+<Tabla
+	primera="Concepto"
+	columnas={['Año 0', 'Año 1', 'Año 2', 'Año 3', 'Año 4', 'Año 5', 'Año 6']}
+	filas={[
+		{ label: 'Ingresos de explotación', valores: [null, null, null, ...ca.ingresos] },
+		{ label: 'Costo directo', valores: [null, null, null, ...ca.costoDirecto] },
+		{ label: 'Gastos de administración', valores: [null, null, null, ...ca.ingresos.map(() => ca.gav)] },
+		{ label: 'Depreciación', valores: [null, null, null, ...ca.ingresos.map(() => ca.dep)] },
+		{ label: 'Resultado antes de impuestos', valores: [null, null, null, ...ca.rai], tipo: 'subtotal' },
+		{ label: `Impuestos (${pct(ca.t, 0)})`, valores: [null, null, null, ...ca.imp] },
+		{ label: 'Resultado después de impuestos', valores: [null, null, null, ...ca.rdi], tipo: 'subtotal' },
+		{ label: 'Depreciación (se suma)', valores: [null, null, null, ...ca.ingresos.map(() => -ca.dep)] },
+		{ label: 'Inversiones', valores: [...ca.inversiones, null, null, null, null] },
+		{ label: 'Flujo neto', valores: ca.flujo, tipo: 'total' },
+	]}
+/>
+
+<FlujoDiagrama
+	flujos={ca.flujo}
+	titulo="Flujo neto del proyecto con inversiones en los años 0, 1 y 2"
+	alto={250}
+	caption="El proyecto queda listo para operar al final del año 2 (momento 0′). Los años 1 y 2 todavía son de inversión."
+/>
+
+**VAN expresado hoy.** Cada flujo se descuenta por los años que lo separan de hoy. El primer flujo operativo, de $94.900, está en el año 3: se divide por $$1{,}13^3$$, no por $$1{,}13$$.
+
+$$
+VAN_0 = -35.000 - \frac{65.000}{1{,}13} - \frac{85.000}{1{,}13^2} + \frac{94.900}{1{,}13^3} + \frac{105.460}{1{,}13^4} + \frac{117.076}{1{,}13^5} + \frac{129.854}{1{,}13^6}
+$$
+
+<Resultado etiqueta="VAN en el momento 0 (hoy)" valor={`$${num(ca.van0)}`} />
+
+**VAN expresado en 0′.** La alternativa es llevar las inversiones hasta el momento en que el proyecto está listo para operar, capitalizándolas, y descontar los flujos operativos solo hasta ese momento:
+
+$$
+VAN_{0'} = -35.000 \cdot 1{,}13^2 - 65.000 \cdot 1{,}13 - 85.000 + \frac{94.900}{1{,}13} + \frac{105.460}{1{,}13^2} + \frac{117.076}{1{,}13^3} + \frac{129.854}{1{,}13^4}
+$$
+
+<Resultado etiqueta="VAN en el momento 0′" valor={`$${num(ca.vanCeroPrima)}`} />
+
+Los dos valores son **el mismo resultado expresado en dos momentos distintos**. Para comprobarlo, se descuenta el VAN de 0′ los dos años que lo separan de hoy:
+
+<Formula id="c12-van-hoy" />
+
+$$
+VAN_0 = \frac{124.213}{(1{,}13)^2} = 97.277
+$$
+
+<Resultado etiqueta="VAN de 0′ traído a hoy" valor={`$${num(ca.vanHoyDesdeCeroPrima)}`} nota="Coincide con el VAN calculado directamente en el momento 0." />
+
+<Verificacion
+	chequeos={[
+		...ca.libro.rai.map((v, k) => ({ que: `Resultado antes de impuestos del año ${k + 3}`, libro: v, calculado: ca.rai[k] })),
+		...ca.libro.imp.map((v, k) => ({ que: `Impuestos del año ${k + 3}`, libro: v, calculado: ca.imp[k] })),
+		...ca.libro.rdi.map((v, k) => ({ que: `Resultado después de impuestos del año ${k + 3}`, libro: v, calculado: ca.rdi[k] })),
+		...ca.libro.flujo.map((v, k) => ({ que: `Flujo neto del año ${k}`, libro: v, calculado: ca.flujo[k] })),
+		{ que: 'VAN en el momento 0', libro: ca.libro.van0, calculado: ca.van0 },
+		{ que: 'VAN en el momento 0′', libro: ca.libro.vanCeroPrima, calculado: ca.vanCeroPrima },
+	]}
+/>
+
+</Ejemplo>
+
+<Atencion titulo="Cualquiera de los dos momentos lleva a la misma decisión">
+Expresar el VAN en 0 o en 0′ no cambia la decisión de aceptar o rechazar: solo cambia el momento en que se mide la riqueza. Lo que no puede hacerse es mezclar los dos criterios. Si se quiere el VAN de **hoy** y 0′ está lejos, hay que descontar también el calendario de inversiones.
+</Atencion>
+
+## Capitalizar las inversiones
+
+Expresar todas las inversiones previas en el momento 0′, llevándolas a valor futuro hasta la puesta en marcha, se llama **capitalización de las inversiones**. Al capitalizar el calendario a la tasa de costo de capital del inversionista se incorpora el **costo de oportunidad** de los recursos inmovilizados. Lo mismo se logra agregando al calendario un ítem de gastos financieros que represente el costo de esos recursos antes de que empiecen a generar resultados.
+
+<Formula id="c12-capitalizacion" />
+
+### Cuándo conviene un calendario mensual
+
+En general, las inversiones previas a operar se hacen en menos de un año y calendarizarlas no cambia mucho el resultado. Pero cuando la inversión es grande y el costo de capital es alto, abrir el calendario por mes reduce la distorsión: no es lo mismo invertir todo de inmediato que en pagos escalonados, y cada pago tiene un costo de espera hasta que el proyecto empieza a operar.
+
+<Ejemplo titulo="Inversión desembolsada en diez pagos mensuales">
+
+Un proyecto requiere una inversión que se desembolsa en diez pagos mensuales, desde hoy hasta que el proyecto queda listo para operar, nueve meses después. Por el riesgo, la empresa exige un 13% anual. El enunciado da una inversión de $1.350 millones; los beneficios netos de los años 1 a 5 son los de la tabla (todo en millones).
+
+**Paso 1. Sin calendario.** Si toda la inversión se pone en el año 0, sin considerar cuándo se paga cada parte:
+
+<Tabla
+	primera="Concepto"
+	columnas={['Año 0', 'Año 1', 'Año 2', 'Año 3', 'Año 4', 'Año 5']}
+	separarCero
+	filas={[{ label: 'Flujo neto', valores: cm.sinCalendario.flujo, tipo: 'total' }]}
+/>
+
+<Resultado etiqueta="VAN al 13% y TIR" valor={`$${num(cm.sinCalendario.van)} · ${pct(cm.sinCalendario.tir, 1)}`} />
+
+**Paso 2. Activar cada pago en 0′.** Cada desembolso se lleva hasta el momento en que el proyecto queda listo para operar con la tasa mensual que usa el libro, 1,1%. Por ejemplo, el primer pago, hecho nueve meses antes de 0′:
+
+$$
+200 \cdot (1 + 0{,}011)^9 = 200 \cdot 1{,}1035 = 220{,}7
+$$
+
+<Tabla
+	primera="Mes"
+	columnas={['Desembolso', 'Meses hasta 0′', 'Factor (1,011)ᵐ', 'Valor en 0′']}
+	filas={[
+		...cm.desembolsos.map((d, k) => ({
+			label: cm.etiquetas[k],
+			valores: [-d, String(cm.meses[k]), num(cm.factores[k], 4), -cm.activados[k]],
+		})),
+		{ label: 'Total', valores: [-cm.totalNominal, null, null, -cm.totalActivado], tipo: 'total' },
+	]}
+/>
+
+La inversión valorizada en 0′ reemplaza a la del año 0. El VAN sigue expresado hoy, porque toda la inversión ocurre dentro del año 0: en este caso hoy y 0′ caen en el mismo año.
+
+<Tabla
+	primera="Concepto"
+	columnas={['Año 0', 'Año 1', 'Año 2', 'Año 3', 'Año 4', 'Año 5']}
+	separarCero
+	filas={[{ label: 'Flujo neto', valores: cm.conCalendario.flujo, tipo: 'total' }]}
+/>
+
+<Resultado
+	etiqueta="VAN al 13% y TIR con el calendario"
+	valor={`$${num(cm.conCalendario.van)} · ${pct(cm.conCalendario.tir, 1)}`}
+	nota="Al reconocer el costo de los recursos en espera, la rentabilidad baja."
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'VAN sin calendario', libro: cm.libro.vanSin, calculado: cm.sinCalendario.van },
+		{ que: 'TIR sin calendario', libro: cm.libro.tirSin, calculado: cm.sinCalendario.tir, decimales: 1, formato: 'pct' },
+		...cm.libro.activados.map((v, k) => ({ que: `Valor en 0′ del mes ${cm.etiquetas[k]}`, libro: v, calculado: cm.activados[k] })),
+		{ que: 'Inversión valorizada en 0′', libro: cm.libro.total, calculado: cm.totalActivado },
+		{ que: 'VAN con calendario', libro: cm.libro.vanCon, calculado: cm.conCalendario.van },
+		{ que: 'TIR con calendario', libro: cm.libro.tirCon, calculado: cm.conCalendario.tir, decimales: 1, formato: 'pct' },
+	]}
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'VAN del cuadro resumen con calendario', libro: cm.libro.vanCuadro, calculado: cm.conCalendario.van },
+		{ que: 'Costo de oportunidad de los recursos en espera', libro: cm.libro.costoOportunidad, calculado: cm.costoOportunidad },
+	]}
+>
+	<p>
+		Al resumir el ejemplo, el libro presenta la inversión como ${num(cm.inversionEnunciado)} más ${num(cm.libro.costoOportunidad)} de costo de oportunidad, con un VAN de ${num(cm.libro.vanCuadro)} que no corresponde a ese flujo. Además, los desembolsos mensuales que usa la activación suman ${num(cm.totalNominal)}, no ${num(cm.inversionEnunciado)} (en la línea de tiempo el mes −1 figura con ${num(cm.libro.mesMenosUnoLinea)}, pero el cálculo usa ${num(cm.desembolsos[8])}). Con esos montos, el costo de oportunidad propiamente dicho es ${num(cm.totalActivado)} − ${num(cm.totalNominal)} ≈ ${num(cm.costoOportunidad)}; los otros ${num(cm.totalNominal - cm.inversionEnunciado)} son desembolsos que no estaban en los ${num(cm.inversionEnunciado)}.
+	</p>
+</Verificacion>
+
+**Paso 3. Separar los dos efectos.** Por esa inconsistencia, comparar 57,3% con 44,8% mezcla dos cosas: el costo de espera y los $300 de desembolsos adicionales. Para aislar el costo de espera hay que comparar contra los mismos desembolsos sumados sin activar:
+
+<Tabla
+	primera="Inversión en el año 0"
+	columnas={['Monto', 'VAN al 13%', 'TIR']}
+	filas={[
+		{ label: 'Inversión del enunciado, sin calendario', valores: [cm.sinCalendario.inversion, cm.sinCalendario.van, pct(cm.sinCalendario.tir, 1)] },
+		{ label: 'Desembolsos del calendario, sin costo de espera', valores: [cm.sinActivar.inversion, cm.sinActivar.van, pct(cm.sinActivar.tir, 1)] },
+		{ label: 'Desembolsos activados en 0′', valores: [cm.conCalendario.inversion, cm.conCalendario.van, pct(cm.conCalendario.tir, 1)], tipo: 'resultado' },
+	]}
+	contable={false}
+/>
+
+El costo de tener los recursos inmovilizados hasta la puesta en marcha baja la TIR de {pct(cm.sinActivar.tir, 1)} a {pct(cm.conCalendario.tir, 1)}: es un efecto real, aunque bastante menor que el que sugiere el libro.
+
+</Ejemplo>
+
+<Nota titulo="La tasa mensual">
+El libro expresa el 13% anual como 1,1% mensual, que es 13% / 12 redondeado. La tasa mensual equivalente en sentido estricto es $$(1{,}13)^{1/12} - 1 \approx$$ {pct(cm.tasaMensualEquivalente, 2)}; con ella la inversión valorizada en 0′ sería de {num(cm.totalActivadoEquivalente, 0)} en lugar de {num(cm.totalActivado, 0)}. La diferencia es chica, pero conviene tener presente la relación entre [tasas nominales y efectivas](/evaluacion/criterios/matematica-financiera/).
+</Nota>
+
+### Cuándo vale la pena el calendario
+
+No hace falta calendarizar todas las inversiones de todos los proyectos, solo cuando reduce distorsiones:
+
+- **Sí aporta** si los montos son importantes, si el tiempo entre hoy y 0′ es largo y si el costo de capital del inversionista es alto.
+- **No aporta mucho** si los montos son bajos, si hoy y 0′ están cerca y si el costo de capital es bajo.

@@ -1,0 +1,74 @@
+---
+/** Los beneficios de un proyecto: los que quedan disponibles para pagar compromisos y los que no. */
+const grupos = [
+	{
+		t: 'Recursos disponibles',
+		sub: 'Sirven para enfrentar los compromisos financieros del proyecto',
+		items: [
+			'Ingresos por la venta del producto o servicio',
+			'Venta de activos que se reemplazan',
+			'Venta de subproductos o desechos',
+			'Ahorro de costos',
+			'Ahorros tributarios',
+		],
+	},
+	{
+		t: 'Beneficios no disponibles',
+		sub: 'Son riqueza del inversionista, pero no se usan para pagar deudas',
+		items: ['Recuperación del capital de trabajo', 'Valor de desecho del proyecto'],
+	},
+];
+---
+
+<div class="tb not-content" role="group" aria-label="Tipos de beneficios de un proyecto">
+	{
+		grupos.map((g, k) => (
+			<section class:list={['tb-grupo', { 'tb-no': k === 1 }]}>
+				<p class="tb-t">{g.t}</p>
+				<p class="tb-sub">{g.sub}</p>
+				<ul>
+					{g.items.map((i) => (
+						<li>{i}</li>
+					))}
+				</ul>
+			</section>
+		))
+	}
+</div>
+
+<style>
+	.tb {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+		gap: 1rem;
+		margin: 1.25rem 0;
+	}
+	.tb-grupo {
+		border: 1px solid var(--rule);
+		border-top: 4px solid var(--sl-color-accent);
+		border-radius: var(--radius);
+		padding: 0.8rem 1rem 0.9rem;
+	}
+	.tb-no {
+		border-top-color: var(--text-3);
+	}
+	.tb-t {
+		margin: 0;
+		font-weight: 700;
+		color: var(--sl-color-white);
+	}
+	.tb-sub {
+		margin: 0.15rem 0 0.5rem;
+		font-size: 0.8125rem;
+		color: var(--text-2);
+	}
+	ul {
+		margin: 0;
+		padding-left: 1.1rem;
+		font-size: 0.9375rem;
+	}
+	li {
+		margin: 0.25rem 0 !important;
+		color: var(--sl-color-text);
+	}
+</style>

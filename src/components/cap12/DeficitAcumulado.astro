@@ -1,0 +1,213 @@
+---
+/**
+ * Interactivo del capítulo 12: método del déficit acumulado máximo.
+ * Columnas de ingresos (arriba) y egresos (abajo) de cada mes, la línea del
+ * saldo acumulado y el déficit máximo marcado. Dos controles corren los cobros
+ * y los pagos algunos meses para ver cómo cambia la inversión en capital de trabajo.
+ */
+import { deficitDatos, deficitDominio, deficitSVG } from '../../lib/cap12';
+import { acc, num } from '../../lib/format';
+import { SERIE_DEFICIT } from '../../data/cap12';
+
+interface Props {
+	caption?: string;
+}
+const { caption } = Astro.props;
+
+const MAX_ATRASO = 3;
+const base = SERIE_DEFICIT;
+const dominio = deficitDominio(base, MAX_ATRASO);
+const d = deficitDatos(base, 0, 0);
+const svg = deficitSVG(d, dominio);
+const meses = (k: number) => (k === 1 ? '1 mes' : `${k} meses`);
+---
+
+<deficit-acumulado
+	class="viz not-content"
+	data-base={JSON.stringify(base)}
+	data-dominio={JSON.stringify(dominio)}
+	data-referencia={d.maximo}
+>
+	<div class="viz-controls">
+		<label>
+			Atraso en los cobros
+			<input type="range" data-cobro min="0" max={MAX_ATRASO} step="1" value="0" aria-valuetext={meses(0)} />
+			<output data-cobro-out class="num">{meses(0)}</output>
+		</label>
+		<label>
+			Atraso en los pagos
+			<input type="range" data-pago min="0" max={MAX_ATRASO} step="1" value="0" aria-valuetext={meses(0)} />
+			<output data-pago-out class="num">{meses(0)}</output>
+		</label>
+	</div>
+	<ul class="viz-legend">
+		<li><span class="viz-key s-in"></span>Ingresos del mes</li>
+		<li><span class="viz-key s-out"></span>Egresos del mes</li>
+		<li><span class="viz-key s-1"></span>Saldo acumulado</li>
+		<li><span class="viz-key s-muted"></span>Déficit acumulado máximo</li>
+	</ul>
+	<div class="viz-plot dac-plot" data-plot set:html={svg} />
+	<dl class="viz-readout" aria-live="polite">
+		<div><dt>Inversión en capital de trabajo (déficit máximo)</dt><dd data-max>{num(d.maximo)}</dd></div>
+		<div><dt>Mes del déficit máximo</dt><dd data-mes>{d.mesMax || '—'}</dd></div>
+		<div><dt>Diferencia con el ejemplo del libro</dt><dd data-dif>0</dd></div>
+		<div><dt>Saldo acumulado al mes 12</dt><dd data-final>{num(d.final)}</dd></div>
+	</dl>
+	<details class="viz-detalle">
+		<summary>Ver la tabla mes a mes</summary>
+		<div class="mini-wrap">
+			<table class="mini num">
+				<thead><tr><th>Mes</th><th>Ingresos</th><th>Egresos</th><th>Saldo</th><th>Saldo acumulado</th></tr></thead>
+				<tbody data-filas>
+					{
+						d.saldos.map((s, k) => (
+							<tr class:list={{ max: k + 1 === d.mesMax }}>
+								<td>{k + 1}</td>
+								<td>{num(d.ingresos[k])}</td>
+								<td>{acc(-d.egresos[k])}</td>
+								<td>{acc(s)}</td>
+								<td>{acc(d.acumulado[k])}</td>
+							</tr>
+						))
+					}
+				</tbody>
+			</table>
+		</div>
+	</details>
+	<p class="viz-caption">
+		{
+			caption ??
+				'Con los dos controles en cero se ve el ejemplo del libro. Atrasar los cobros posterga cada ingreso; atrasar los pagos posterga cada egreso (como si todo se comprara a crédito). Lo que se corre más allá del mes 12 cae en el año siguiente y no aparece en el gráfico.'
+		}
+	</p>
+</deficit-acumulado>
+
+<script>
+	import { deficitDatos, deficitSVG, deficitAria, type SerieDeficit } from '../../lib/cap12';
+	import { acc, num } from '../../lib/format';
+
+	const meses = (k: number) => (k === 1 ? '1 mes' : `${k} meses`);
+	const signo = (v: number) => (v > 0 ? `+${num(v)}` : num(v));
+
+	class DeficitAcumulado extends HTMLElement {
+		base!: SerieDeficit;
+		dominio!: [number, number];
+		referencia = 0;
+		cobro = 0;
+		pago = 0;
+		width = 600;
+
+		connectedCallback() {
+			this.base = JSON.parse(this.dataset.base!);
+			this.dominio = JSON.parse(this.dataset.dominio!);
+			this.referencia = Number(this.dataset.referencia);
+			const plot = this.querySelector<HTMLElement>('[data-plot]')!;
+			const cobro = this.querySelector<HTMLInputElement>('[data-cobro]')!;
+			const pago = this.querySelector<HTMLInputElement>('[data-pago]')!;
+			// El navegador puede restaurar la posición de los controles al volver a la página
+			this.cobro = Number(cobro.value);
+			this.pago = Number(pago.value);
+			cobro.addEventListener('input', () => {
+				this.cobro = Number(cobro.value);
+				this.render();
+			});
+			pago.addEventListener('input', () => {
+				this.pago = Number(pago.value);
+				this.render();
+			});
+			new ResizeObserver(() => {
+				const w = Math.round(Math.min(720, Math.max(320, plot.clientWidth)));
+				if (Math.abs(w - this.width) > 8) {
+					this.width = w;
+					this.render();
+				}
+			}).observe(plot);
+			if (this.cobro || this.pago) this.render();
+		}
+
+		render() {
+			const d = deficitDatos(this.base, this.cobro, this.pago);
+			this.querySelector<HTMLElement>('[data-plot]')!.innerHTML = deficitSVG(d, this.dominio, this.width);
+			const set = (sel: string, txt: string) => (this.querySelector(sel)!.textContent = txt);
+			set('[data-cobro-out]', meses(this.cobro));
+			set('[data-pago-out]', meses(this.pago));
+			this.querySelector('[data-cobro]')!.setAttribute('aria-valuetext', meses(this.cobro));
+			this.querySelector('[data-pago]')!.setAttribute('aria-valuetext', meses(this.pago));
+			set('[data-max]', num(d.maximo));
+			set('[data-mes]', d.mesMax ? String(d.mesMax) : '—');
+			set('[data-dif]', signo(d.maximo - this.referencia));
+			set('[data-final]', num(d.final));
+			this.querySelector('[data-filas]')!.innerHTML = d.saldos
+				.map(
+					(s, k) =>
+						`<tr${k + 1 === d.mesMax ? ' class="max"' : ''}><td>${k + 1}</td><td>${num(d.ingresos[k])}</td><td>${acc(-d.egresos[k])}</td><td>${acc(s)}</td><td>${acc(d.acumulado[k])}</td></tr>`
+				)
+				.join('');
+			this.querySelector('svg')?.setAttribute('aria-label', deficitAria(d));
+		}
+	}
+	customElements.define('deficit-acumulado', DeficitAcumulado);
+</script>
+
+<style>
+	deficit-acumulado {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+	.dac-plot {
+		cursor: default;
+		touch-action: auto;
+	}
+	.dac-plot :global(.dac-col) {
+		opacity: 0.85;
+	}
+	.dac-plot :global(.dac-max) {
+		stroke-dasharray: 5 4;
+	}
+	.dac-plot :global(.dac-dot) {
+		stroke-width: 1.5;
+	}
+	/* Halo con el color de fondo para que el rótulo se lea aunque cruce una columna */
+	.dac-plot :global(.dac-label) {
+		paint-order: stroke fill;
+		stroke: var(--sl-color-black);
+		stroke-width: 4px;
+		stroke-linejoin: round;
+	}
+	.viz-detalle {
+		margin-top: 0.75rem;
+		font-size: 0.875rem;
+	}
+	.viz-detalle summary {
+		cursor: pointer;
+		color: var(--sl-color-text-accent);
+		font-weight: 600;
+	}
+	.mini-wrap {
+		overflow-x: auto;
+	}
+	.mini {
+		border-collapse: collapse;
+		margin-top: 0.5rem;
+		width: 100%;
+		font-variant-numeric: tabular-nums;
+	}
+	/* Las filas se redibujan en el navegador: los selectores de celdas van globales */
+	.mini :global(th),
+	.mini :global(td) {
+		padding: 0.3rem 0.6rem;
+		text-align: right;
+		border-bottom: 1px solid var(--sl-color-hairline-light);
+		white-space: nowrap;
+	}
+	.mini thead :global(th) {
+		color: var(--text-2);
+		font-weight: 600;
+	}
+	.mini :global(tr.max td) {
+		font-weight: 700;
+		background: var(--highlight-bg);
+	}
+</style>
