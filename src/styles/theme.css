@@ -217,10 +217,12 @@ h1#_top {
 }
 
 /* Tablas markdown (Docusaurus: filas alternadas) */
+/* Como en Docusaurus: la tabla es un bloque con scroll propio, así no rompe el ancho en celular */
 .sl-markdown-content table:not(:where(.not-content *)) {
 	border-collapse: collapse;
-	display: table;
-	width: 100%;
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
 	font-size: 0.9375rem;
 }
 .sl-markdown-content table:not(:where(.not-content *)) :is(th, td) {

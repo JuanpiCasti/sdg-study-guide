@@ -9,11 +9,13 @@ import { ajustado } from '../../data/cap15';
 import { num, pct } from '../../lib/format';
 import { url } from '../../lib/url';
 
-const { data } = Astro.locals.starlightRoute.entry;
+const { data, id } = Astro.locals.starlightRoute.entry;
 const { title = data.title, tagline } = data.hero || {};
+// El diagrama solo va en la portada; otras páginas con hero (la 404) llevan título y botones.
+const esPortada = id === 'index' || id === '';
 ---
 
-<div class="hero-sdg">
+<div class:list={['hero-sdg', { simple: !esPortada }]}>
 	<div class="copy">
 		<h1 id={PAGE_TITLE_ID} data-page-title set:html={title} />
 		{tagline && <p class="tagline" set:html={tagline} />}
@@ -22,7 +24,7 @@ const { title = data.title, tagline } = data.hero || {};
 			<a class="btn" href={url('/herramientas/formulario/')}>Hoja de fórmulas</a>
 		</div>
 	</div>
-	<div class="figura">
+	{esPortada && <div class="figura">
 		<FlujoDiagrama
 			flujos={ajustado.activos}
 			titulo="Flujo de caja de un proyecto del libro"
@@ -33,7 +35,7 @@ const { title = data.title, tagline } = data.hero || {};
 			Un proyecto del libro: se invierten 40.000 y los beneficios crecen hasta el año 5. Descontado al 13%, deja un{' '}
 			<strong>VAN de {num(ajustado.vanActivos)}</strong> y una <strong>TIR de {pct(ajustado.tirActivos, 1)}</strong>.
 		</p>
-	</div>
+	</div>}
 </div>
 
 <style>
@@ -46,6 +48,9 @@ const { title = data.title, tagline } = data.hero || {};
 		border-bottom: 1px solid var(--sl-color-hairline);
 	}
 	@media (min-width: 60rem) {
+		.hero-sdg.simple {
+			grid-template-columns: 1fr;
+		}
 		.hero-sdg {
 			grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
 			gap: 3rem;
