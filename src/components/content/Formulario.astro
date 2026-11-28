@@ -1,33 +1,33 @@
 ---
-/** Hoja de fórmulas: todas las fórmulas de src/data/formulas.ts, agrupadas por tema. */
+/**
+ * Hoja de fórmulas. Con `grupo` muestra las fórmulas de ese grupo
+ * (los títulos van en el MDX para que aparezcan en el índice de la página);
+ * con `boton` muestra el botón de imprimir.
+ */
 import Formula from './Formula.astro';
 import { formulas } from '../../data/formulas';
 
-const grupos = [...new Set(formulas.map((f) => f.grupo))];
-const slug = (s: string) =>
-	s
-		.toLowerCase()
-		.normalize('NFD')
-		.replace(/[̀-ͯ]/g, '')
-		.replace(/[^a-z0-9]+/g, '-')
-		.replace(/(^-|-$)/g, '');
+interface Props {
+	grupo?: string;
+	boton?: boolean;
+}
+const { grupo, boton } = Astro.props;
+const lista = grupo ? formulas.filter((f) => f.grupo === grupo) : [];
+if (grupo && lista.length === 0) {
+	throw new Error(`Hoja de fórmulas: el grupo «${grupo}» no tiene fórmulas`);
+}
 ---
 
 <div class="formulario">
-	<button type="button" class="imprimir" data-imprimir>Imprimir o guardar en PDF</button>
+	{boton && <button type="button" class="imprimir" data-imprimir>Imprimir o guardar en PDF</button>}
 	{
-		grupos.map((g) => (
-			<section class="grupo">
-				<h2 id={slug(g)}>{g}</h2>
-				<div class="grilla">
-					{formulas
-						.filter((f) => f.grupo === g)
-						.map((f) => (
-							<Formula id={f.id} enlace compacto />
-						))}
-				</div>
-			</section>
-		))
+		lista.length > 0 && (
+			<div class="grilla">
+				{lista.map((f) => (
+					<Formula id={f.id} enlace compacto />
+				))}
+			</div>
+		)
 	}
 </div>
 
