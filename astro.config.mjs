@@ -172,8 +172,10 @@ export default defineConfig({
 				{
 					label: 'Riesgo',
 					items: [
-						// CAP17
-						// CAP18
+						capitulo('Análisis de riesgo', 'riesgo/analisis-de-riesgo', ['medicion', 'metodos']),
+						capitulo('Análisis de sensibilidad', 'riesgo/analisis-de-sensibilidad', [
+							'bidimensional-y-multidimensional',
+						]),
 					],
 				},
 				{
