@@ -1,0 +1,105 @@
+---
+/** Entorno legal interno (contratos con agentes directos) y externo (regulación común a la industria). */
+const ramas = [
+	{
+		t: 'Entorno legal interno',
+		sub: 'Las relaciones con los agentes directos del proyecto',
+		hojas: [
+			'Contratos laborales',
+			'Contratos de abastecimiento',
+			'Contratos de abastecimiento de tecnología',
+			'Contratos con entidades bancarias',
+			'Contratos con clientes',
+			'Contratos de servicios',
+		],
+	},
+	{
+		t: 'Entorno legal externo',
+		sub: 'El marco regulatorio común a todos los operadores de la industria',
+		hojas: [
+			'Regulación tributaria',
+			'Regulación laboral',
+			'Regulación ambiental',
+			'Regulación sanitaria',
+			'Regulación financiera',
+			'Regulación de la organización de mercados y la libre competencia',
+		],
+	},
+];
+---
+
+<div class="entornos not-content" role="group" aria-label="Entornos legales del proyecto">
+	<p class="raiz">Proyecto</p>
+	<div class="ramas">
+		{
+			ramas.map((r) => (
+				<section class="rama">
+					<p class="rama-t">{r.t}</p>
+					<p class="rama-sub">{r.sub}</p>
+					<ul>
+						{r.hojas.map((h) => (
+							<li>{h}</li>
+						))}
+					</ul>
+				</section>
+			))
+		}
+	</div>
+</div>
+
+<style>
+	.entornos {
+		margin: 1.25rem 0;
+	}
+	.raiz {
+		width: fit-content;
+		margin: 0 auto 0.75rem;
+		padding: 0.35rem 1.2rem;
+		border-radius: 1.2rem;
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+		font-weight: 700;
+	}
+	.ramas {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+		gap: 1rem;
+	}
+	.rama {
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 0.85rem 1rem 0.95rem;
+	}
+	.rama-t {
+		margin: 0;
+		font-weight: 700;
+		color: var(--sl-color-white);
+	}
+	.rama-sub {
+		margin: 0.15rem 0 0.6rem;
+		font-size: 0.8125rem;
+		color: var(--text-2);
+	}
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0 0 0 0.9rem;
+		border-left: 2px solid var(--sl-color-accent);
+	}
+	li {
+		position: relative;
+		margin: 0.4rem 0 !important;
+		padding-left: 0.9rem;
+		font-size: 0.9rem;
+		color: var(--sl-color-text);
+	}
+	li::before {
+		content: '';
+		position: absolute;
+		left: -0.9rem;
+		top: 0.75rem;
+		width: 0.7rem;
+		height: 2px;
+		background: var(--sl-color-accent);
+	}
+</style>

@@ -1,0 +1,125 @@
+---
+/**
+ * Etapas del estudio de mercado: el análisis cronológico (histórico, actual,
+ * proyectado) se aplica a cada nivel del análisis transversal (de lo micro a lo macro).
+ */
+const niveles = ['Contexto mundial', 'Contexto local', 'Stakeholders externos', 'Submercados'];
+const etapas = ['Análisis histórico', 'Análisis de la situación actual', 'Análisis proyectado'];
+---
+
+<figure class="etm not-content" aria-label="Etapas del estudio de mercado: análisis histórico, actual y proyectado de los submercados, los stakeholders externos, el contexto local y el contexto mundial">
+	<div class="cuerpo">
+		<div class="eje" aria-hidden="true"><span>De lo micro a lo macro</span></div>
+		<div class="pila">
+			{niveles.map((n) => <div class="nivel">{n}</div>)}
+			<div class="etapas">
+				{
+					etapas.map((e, k) => (
+						<>
+							{k > 0 && <span class="flecha" aria-hidden="true" />}
+							<div class="etapa">{e}</div>
+						</>
+					))
+				}
+			</div>
+		</div>
+	</div>
+	<figcaption class="viz-caption">
+		Cada nivel se estudia en su pasado, su presente y su futuro. La situación proyectada debe distinguir el futuro sin el proyecto del futuro
+		con el proyecto.
+	</figcaption>
+</figure>
+
+<style>
+	.etm {
+		margin: 1.25rem 0;
+	}
+	.cuerpo {
+		display: flex;
+		gap: 0.5rem;
+	}
+	.eje {
+		flex: 0 0 1.6rem;
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin-bottom: 3.2rem;
+	}
+	.eje::before {
+		content: '';
+		position: absolute;
+		top: 0.4rem;
+		bottom: 0;
+		left: 50%;
+		width: 2px;
+		background: var(--text-3);
+	}
+	.eje::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: calc(50% - 5px);
+		border-bottom: 8px solid var(--text-3);
+		border-left: 6px solid transparent;
+		border-right: 6px solid transparent;
+	}
+	.eje span {
+		position: relative;
+		writing-mode: vertical-rl;
+		transform: rotate(180deg);
+		background: var(--sl-color-black);
+		padding: 0.4rem 0;
+		font-size: 0.75rem;
+		color: var(--text-2);
+		white-space: nowrap;
+	}
+	.pila {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+	.nivel {
+		text-align: center;
+		padding: 0.5rem;
+		border: 1px solid var(--rule);
+		border-radius: 2rem;
+		background: var(--surface-2);
+		color: var(--sl-color-white);
+		font-weight: 600;
+		font-size: 0.9rem;
+	}
+	.etapas {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin-top: 0.5rem;
+	}
+	.etapa {
+		flex: 1 1 0;
+		text-align: center;
+		padding: 0.55rem 0.4rem;
+		border-radius: var(--radius);
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+		font-weight: 700;
+		font-size: 0.875rem;
+		line-height: 1.3;
+	}
+	.flecha {
+		flex: 0 0 1.2rem;
+		height: 2px;
+		background: var(--text-3);
+		position: relative;
+	}
+	.flecha::after {
+		content: '';
+		position: absolute;
+		right: -1px;
+		top: -4px;
+		border-left: 7px solid var(--text-3);
+		border-top: 5px solid transparent;
+		border-bottom: 5px solid transparent;
+	}
+</style>

@@ -1,0 +1,96 @@
+---
+/** Los submercados de un estudio de factibilidad: del proveedor al consumidor. */
+---
+
+<figure class="subm not-content" aria-label="Submercados: el proveedor abastece al proyecto y a sus competidores, que llegan al consumidor a través del distribuidor">
+	<div class="cadena">
+		<div class="nodo">Proveedor</div>
+		<span class="flecha" aria-hidden="true"></span>
+		<div class="par">
+			<div class="nodo destacado">Proyecto</div>
+			<div class="nodo">Competidor</div>
+		</div>
+		<span class="flecha" aria-hidden="true"></span>
+		<div class="nodo">Distribuidor</div>
+		<span class="flecha" aria-hidden="true"></span>
+		<div class="nodo">Consumidor</div>
+	</div>
+	<figcaption class="viz-caption">
+		El proyecto compite con otros por los mismos proveedores, distribuidores y consumidores. El mercado externo no es un agente aparte: sus
+		variables entran en cada uno de los cuatro submercados.
+	</figcaption>
+</figure>
+
+<style>
+	.subm {
+		margin: 1.25rem 0;
+	}
+	.cadena {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+	.par {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		flex: 1 1 0;
+	}
+	.nodo {
+		flex: 1 1 0;
+		text-align: center;
+		padding: 0.65rem 0.4rem;
+		border: 1px solid var(--rule);
+		border-radius: 2rem;
+		background: var(--surface-2);
+		color: var(--sl-color-white);
+		font-weight: 600;
+		font-size: 0.9rem;
+	}
+	.destacado {
+		background: var(--sl-color-accent);
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-black);
+		font-weight: 700;
+	}
+	.flecha {
+		flex: 0 0 1.4rem;
+		height: 2px;
+		background: var(--text-3);
+		position: relative;
+	}
+	.flecha::after {
+		content: '';
+		position: absolute;
+		right: -1px;
+		top: -4px;
+		border-left: 7px solid var(--text-3);
+		border-top: 5px solid transparent;
+		border-bottom: 5px solid transparent;
+	}
+	@media (max-width: 40rem) {
+		.cadena {
+			flex-direction: column;
+			align-items: stretch;
+		}
+		.par {
+			flex-direction: row;
+		}
+		.flecha {
+			flex: 0 0 1.2rem;
+			width: 2px;
+			height: 1.2rem;
+			align-self: center;
+		}
+		.flecha::after {
+			right: auto;
+			left: -4px;
+			top: auto;
+			bottom: -1px;
+			border-top: 7px solid var(--text-3);
+			border-left: 5px solid transparent;
+			border-right: 5px solid transparent;
+			border-bottom: 0;
+		}
+	}
+</style>

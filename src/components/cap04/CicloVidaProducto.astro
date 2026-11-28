@@ -1,0 +1,121 @@
+---
+/**
+ * Ciclo de vida del producto: la curva de ventas en sus cuatro etapas y la
+ * subestrategia comercial que toma el protagonismo en cada una.
+ * La curva es ilustrativa (forma típica), no un dato del libro.
+ */
+const W = 600;
+const H = 250;
+const m = { l: 34, r: 14, t: 34, b: 30 };
+const pw = W - m.l - m.r;
+const ph = H - m.t - m.b;
+const f = (t: number) => Math.pow(t, 3) * Math.exp(-6 * t * t);
+const fmax = f(0.5);
+const X = (t: number) => m.l + t * pw;
+const Y = (v: number) => m.t + ph - (v / fmax) * ph * 0.92;
+const r = (v: number) => Math.round(v * 10) / 10;
+const N = 120;
+const path = Array.from({ length: N + 1 }, (_, k) => {
+	const t = k / N;
+	return `${k === 0 ? 'M' : 'L'}${r(X(t))},${r(Y(f(t)))}`;
+}).join(' ');
+
+const cortes = [0, 0.2, 0.38, 0.65, 1];
+const etapas = [
+	{ t: 'Introducción', p: 'Producto', d: 'Si el concepto nuevo no cumple lo prometido, de nada sirve un buen precio.' },
+	{ t: 'Crecimiento', p: 'Promoción y publicidad', d: 'Se busca más penetración y llegar a más segmentos.' },
+	{ t: 'Madurez', p: 'Precio', d: 'El producto se masifica, entran competidores y el precio se vuelve sensible.' },
+	{ t: 'Declinación', p: 'Producto', d: 'Si se decide seguir, hay que reinventarlo; si no, se lo deja morir.' },
+];
+---
+
+<figure class="viz cvp not-content">
+	<svg class="viz-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Curva del ciclo de vida del producto: introducción con ventas que crecen lentamente, crecimiento rápido, madurez estable y declinación">
+		{
+			cortes.slice(1, -1).map((c) => (
+				<line class="cvp-sep" x1={r(X(c))} y1={m.t - 18} x2={r(X(c))} y2={m.t + ph} />
+			))
+		}
+		{
+			etapas.map((e, k) => (
+				<text class="cvp-fase" x={r(X((cortes[k] + cortes[k + 1]) / 2))} y={m.t - 10} text-anchor="middle">
+					{e.t}
+				</text>
+			))
+		}
+		<line class="viz-axis" x1={m.l} y1={m.t + ph} x2={m.l + pw} y2={m.t + ph} />
+		<line class="viz-axis" x1={m.l} y1={m.t - 6} x2={m.l} y2={m.t + ph} />
+		<path class="viz-line s-1 cvp-curva" d={path} />
+		<text class="viz-axis-label" x={m.l + pw} y={H - 8} text-anchor="end">Tiempo</text>
+		<text class="viz-axis-label" transform={`translate(${m.l - 12} ${m.t + ph / 2}) rotate(-90)`} text-anchor="middle">Volumen de ventas</text>
+	</svg>
+	<ol class="cvp-p" aria-label="Subestrategia protagonista en cada etapa">
+		{
+			etapas.map((e) => (
+				<li>
+					<span class="fase">{e.t}</span>
+					<strong>{e.p}</strong>
+					<span class="d">{e.d}</span>
+				</li>
+			))
+		}
+	</ol>
+	<figcaption class="viz-caption">
+		La forma y la duración de la curva cambian con cada producto. Lo que no cambia es que las ventas no arrancan en su nivel de régimen: hay una
+		velocidad de penetración.
+	</figcaption>
+</figure>
+
+<style>
+	.cvp-sep {
+		stroke: var(--rule);
+		stroke-width: 1;
+		stroke-dasharray: 4 4;
+	}
+	.cvp-fase {
+		fill: var(--sl-color-white);
+		font-size: 16px;
+		font-weight: 600;
+	}
+	.cvp-curva {
+		stroke-width: 3;
+	}
+	.cvp-p {
+		list-style: none;
+		padding: 0;
+		margin: 0.5rem 0 0;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.5rem;
+	}
+	.cvp-p li {
+		margin: 0;
+		padding: 0.5rem 0.65rem 0.6rem;
+		border-top: 3px solid var(--c-s1);
+		background: var(--surface-2);
+		border-radius: 0 0 var(--radius) var(--radius);
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+	}
+	.fase {
+		font-size: 0.75rem;
+		color: var(--text-2);
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+	}
+	.cvp-p strong {
+		color: var(--sl-color-white);
+		font-size: 0.9375rem;
+	}
+	.cvp-p .d {
+		font-size: 0.8125rem;
+		color: var(--sl-color-text);
+		line-height: 1.45;
+	}
+	@media (max-width: 40rem) {
+		.cvp-p {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+</style>
