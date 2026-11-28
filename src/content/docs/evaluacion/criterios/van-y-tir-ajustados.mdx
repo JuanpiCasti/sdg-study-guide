@@ -1,0 +1,83 @@
+---
+title: VAN y TIR ajustados
+description: Cómo separar la decisión de inversión de la de financiamiento, con el flujo del proyecto puro y el flujo de la deuda, cada uno a su tasa.
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import { ajustado as a } from '../../../../data/cap15';
+import { pct, num } from '../../../../lib/format';
+
+Cuando el proyecto tiene **financiamiento bancario**, hay dos maneras de incorporarlo a la evaluación.
+
+- **Método tradicional**: se arma un solo flujo que incluye la operación **y** los efectos de la deuda (el préstamo, los gastos financieros y las amortizaciones de capital). El resultado es el **VAN del inversionista**.
+- **VAN ajustado**: inversión y financiamiento se deciden juntos pero se calculan por separado. Se arma el flujo del **proyecto puro** y se descuenta a la tasa exigida al proyecto; aparte, se arma el flujo de la **deuda** y se descuenta a la tasa de la deuda. Como los dos resultados están en valor presente, se pueden sumar.
+
+<Formula id="van-ajustado" />
+
+El VAN de la deuda resume, en un solo número, el efecto económico de la estructura de financiamiento. Cuando es positivo, se debe principalmente al **ahorro tributario** de los intereses: los gastos financieros reducen el impuesto a pagar.
+
+<Atencion titulo="La independencia es relativa">
+Cuanto mayor es la deuda, más probable y más costosa es la quiebra. Pasado el nivel óptimo de deuda, el propio flujo operativo se ve afectado. Para que la deuda no afecte la operación tiene que ser **libre de riesgo**: la operación debe poder pagarla incluso en escenarios adversos.
+</Atencion>
+
+<Definicion termino="TIR ajustada">
+La rentabilidad de los activos ajustada por el efecto económico del financiamiento. Se obtiene sumando al flujo del proyecto puro el valor presente del ahorro tributario de la deuda.
+</Definicion>
+
+Si la deuda es libre de riesgo, genera valor, y la TIR ajustada resulta **mayor** que la TIR de los activos.
+
+<Ejemplo titulo="Proyecto financiado parcialmente con deuda">
+
+El flujo del proyecto puro se descuenta al 13% (tasa exigida a los activos). El flujo de la deuda, ya neto del ahorro tributario de los intereses, se descuenta al 5,5% (tasa de la deuda).
+
+<Tabla
+	primera="Concepto"
+	columnas={['Año 0', 'Año 1', 'Año 2', 'Año 3', 'Año 4', 'Año 5']}
+	separarCero
+	filas={[
+		{ label: 'Flujo neto de los activos', valores: a.activos },
+		{ label: 'Flujo neto de la deuda', valores: a.deuda },
+		{ label: 'Flujo ajustado (activos + VAN de la deuda en el año 0)', valores: a.ajustadoFlujo, tipo: 'subtotal' },
+	]}
+/>
+
+<Tabla
+	primera="Indicador"
+	columnas={['Valor']}
+	contable={false}
+	filas={[
+		{ label: `VAN de los activos al ${pct(a.kProyecto, 0)}`, valores: [num(a.vanActivos)] },
+		{ label: 'TIR de los activos', valores: [pct(a.tirActivos, 1)] },
+		{ label: `VAN de la deuda al ${pct(a.kDeuda, 1)}`, valores: [num(a.vanDeuda)] },
+		{ label: 'VAN ajustado', valores: [num(a.vanAjustado)], tipo: 'subtotal' },
+		{ label: 'TIR ajustada', valores: [pct(a.tirAjustada, 1)], tipo: 'resultado' },
+	]}
+/>
+
+<Resultado etiqueta="TIR ajustada" valor={pct(a.tirAjustada, 1)} nota={`Restar el valor presente del ahorro tributario (${num(a.vanDeuda)}) a la inversión inicial sube la rentabilidad de los activos de ${pct(a.tirActivos, 1)} a ${pct(a.tirAjustada, 1)}.`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'VAN de los activos', libro: a.libro.vanActivos, calculado: a.vanActivos },
+		{ que: 'TIR de los activos', libro: a.libro.tirActivos, calculado: a.tirActivos, decimales: 1, formato: 'pct' },
+		{ que: 'VAN de la deuda', libro: a.libro.vanDeuda, calculado: a.vanDeuda },
+		{ que: 'TIR ajustada', libro: a.libro.tirAjustada, calculado: a.tirAjustada, decimales: 1, formato: 'pct' },
+	]}
+/>
+
+</Ejemplo>
+
+<Atencion titulo="TIR ajustada no es TIR del inversionista">
+La **TIR ajustada** mide la rentabilidad de los activos corregida por el valor presente del beneficio tributario. La **TIR del inversionista** mide la rentabilidad de los recursos que el inversionista efectivamente aporta.
+</Atencion>
+
+<Puente titulo="Puente con la cursada: qué tasa va con qué flujo">
+El flujo de fondos de los ejercicios (con préstamo, intereses y amortización) es el **flujo del inversionista**. Como ya incorpora la deuda, el libro lo descuenta a la **tasa exigida al patrimonio**. El flujo del **proyecto puro**, sin financiamiento, se descuenta a la **tasa exigida a los activos** (o costo de capital). Descontar el flujo del inversionista a una tasa promedio ponderada que ya incluye el costo de la deuda cuenta dos veces el financiamiento. El detalle está en el capítulo de costo de capital.
+</Puente>

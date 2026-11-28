@@ -1,0 +1,200 @@
+---
+/**
+ * Interactivo 1: perfil del VAN. Se elige un flujo y una tasa (con el control
+ * o recorriendo el gráfico) y se ve el VAN, la(s) TIR y el descuento período a período.
+ */
+import { lineChartSVG } from '../../lib/chart';
+import { PRESETS_PERFIL, perfilSpec, perfilDatos } from '../../lib/interactive';
+import { acc, num, pct } from '../../lib/format';
+
+interface Props {
+	inicial?: string;
+	presets?: string[];
+	caption?: string;
+}
+const { inicial = 'A', presets, caption } = Astro.props;
+const lista = presets ? PRESETS_PERFIL.filter((p) => presets.includes(p.id)) : PRESETS_PERFIL;
+const p = lista.find((x) => x.id === inicial) ?? lista[0];
+const svg = lineChartSVG(perfilSpec(p, p.tasa));
+const d = perfilDatos(p, p.tasa);
+const tirTexto = d.roots.length ? d.roots.map((r) => pct(r, r >= 1 ? 0 : 2)).join(' y ') : 'no tiene';
+---
+
+<perfil-van class="viz not-content" data-presets={JSON.stringify(lista)} data-inicial={p.id}>
+	<div class="viz-controls">
+		{
+			lista.length > 1 && (
+				<label>
+					Flujo
+					<select data-preset>
+						{lista.map((x) => (
+							<option value={x.id} selected={x.id === p.id}>
+								{x.label}
+							</option>
+						))}
+					</select>
+				</label>
+			)
+		}
+		<label>
+			Tasa de descuento
+			<input
+				type="range"
+				data-tasa
+				min={p.dominio[0]}
+				max={p.dominio[1]}
+				step={p.paso}
+				value={p.tasa}
+				aria-valuetext={pct(p.tasa, 2)}
+			/>
+			<output data-tasa-out class="num">{pct(p.tasa, 2)}</output>
+		</label>
+	</div>
+	<div class="viz-plot" data-plot set:html={svg} />
+	<dl class="viz-readout">
+		<div><dt>VAN a la tasa elegida</dt><dd data-van>{num(d.van)}</dd></div>
+		<div><dt>TIR</dt><dd data-tir>{tirTexto}</dd></div>
+		<div><dt>Decisión por VAN</dt><dd data-dec>{d.van >= 0 ? 'Aceptar' : 'Rechazar'}</dd></div>
+	</dl>
+	<details class="viz-detalle">
+		<summary>Ver el descuento período a período</summary>
+		<table class="mini num">
+			<thead><tr><th>Período</th><th>Flujo</th><th>Factor 1/(1+i)<sup>t</sup></th><th>Valor actual</th></tr></thead>
+			<tbody data-filas>
+				{
+					d.filas.map((f) => (
+						<tr>
+							<td>{f.t}</td>
+							<td>{acc(f.f)}</td>
+							<td>{num(f.factor, 4)}</td>
+							<td>{acc(f.va, 2)}</td>
+						</tr>
+					))
+				}
+			</tbody>
+			<tfoot><tr><th colspan="3">VAN</th><td data-total>{acc(d.van, 2)}</td></tr></tfoot>
+		</table>
+	</details>
+	<p class="viz-caption">
+		{caption ?? 'La tasa se cambia con el control o pasando el cursor sobre el gráfico.'}
+	</p>
+</perfil-van>
+
+<script>
+	import { lineChartSVG, lineChartGeometry } from '../../lib/chart';
+	import { perfilSpec, perfilDatos, type PresetFlujo } from '../../lib/interactive';
+	import { acc, num, pct } from '../../lib/format';
+
+	class PerfilVan extends HTMLElement {
+		presets: PresetFlujo[] = [];
+		p!: PresetFlujo;
+		tasa = 0;
+		width = 560;
+
+		connectedCallback() {
+			this.presets = JSON.parse(this.dataset.presets!);
+			this.p = this.presets.find((x) => x.id === this.dataset.inicial) ?? this.presets[0];
+			this.tasa = this.p.tasa;
+			const plot = this.querySelector<HTMLElement>('[data-plot]')!;
+			const range = this.querySelector<HTMLInputElement>('[data-tasa]')!;
+			const select = this.querySelector<HTMLSelectElement>('[data-preset]');
+
+			range.addEventListener('input', () => {
+				this.tasa = Number(range.value);
+				this.render();
+			});
+			select?.addEventListener('change', () => {
+				this.p = this.presets.find((x) => x.id === select.value)!;
+				this.tasa = this.p.tasa;
+				range.min = String(this.p.dominio[0]);
+				range.max = String(this.p.dominio[1]);
+				range.step = String(this.p.paso);
+				range.value = String(this.tasa);
+				this.render();
+			});
+			const scrub = (ev: PointerEvent) => {
+				const rect = plot.getBoundingClientRect();
+				const spec = perfilSpec(this.p, this.tasa, this.width);
+				const { x, m, width } = lineChartGeometry(spec);
+				const sx = ((ev.clientX - rect.left) / rect.width) * width;
+				if (sx < m.left || sx > width - m.right) return;
+				const raw = x.invert(sx);
+				const step = this.p.paso;
+				this.tasa = Math.min(this.p.dominio[1], Math.max(this.p.dominio[0], Math.round(raw / step) * step));
+				range.value = String(this.tasa);
+				this.render();
+			};
+			plot.addEventListener('pointermove', scrub);
+			plot.addEventListener('pointerdown', scrub);
+			new ResizeObserver(() => {
+				const w = Math.round(Math.min(720, Math.max(320, plot.clientWidth)));
+				if (Math.abs(w - this.width) > 8) {
+					this.width = w;
+					this.render();
+				}
+			}).observe(plot);
+		}
+
+		render() {
+			const plot = this.querySelector<HTMLElement>('[data-plot]')!;
+			plot.innerHTML = lineChartSVG(perfilSpec(this.p, this.tasa, this.width));
+			const d = perfilDatos(this.p, this.tasa);
+			const out = this.querySelector('[data-tasa-out]')!;
+			out.textContent = pct(this.tasa, 2);
+			this.querySelector<HTMLInputElement>('[data-tasa]')!.setAttribute('aria-valuetext', pct(this.tasa, 2));
+			this.querySelector('[data-van]')!.textContent = num(d.van);
+			this.querySelector('[data-tir]')!.textContent = d.roots.length
+				? d.roots.map((r) => pct(r, r >= 1 ? 0 : 2)).join(' y ')
+				: 'no tiene';
+			this.querySelector('[data-dec]')!.textContent = d.van >= 0 ? 'Aceptar' : 'Rechazar';
+			this.querySelector('[data-filas]')!.innerHTML = d.filas
+				.map(
+					(f) =>
+						`<tr><td>${f.t}</td><td>${acc(f.f)}</td><td>${num(f.factor, 4)}</td><td>${acc(f.va, 2)}</td></tr>`
+				)
+				.join('');
+			this.querySelector('[data-total]')!.textContent = acc(d.van, 2);
+		}
+	}
+	customElements.define('perfil-van', PerfilVan);
+</script>
+
+<style>
+	perfil-van {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+	.viz-controls select {
+		max-width: min(100%, 24rem);
+		text-overflow: ellipsis;
+	}
+	.viz-detalle {
+		margin-top: 0.75rem;
+		font-size: 0.875rem;
+	}
+	.viz-detalle summary {
+		cursor: pointer;
+		color: var(--sl-color-text-accent);
+		font-weight: 600;
+	}
+	.mini {
+		border-collapse: collapse;
+		margin-top: 0.5rem;
+		width: 100%;
+	}
+	.mini :is(th, td) {
+		padding: 0.3rem 0.6rem;
+		text-align: right;
+		border-bottom: 1px solid var(--sl-color-hairline-light);
+	}
+	.mini thead th {
+		color: var(--text-2);
+		font-weight: 600;
+	}
+	.mini tfoot :is(th, td) {
+		font-weight: 700;
+		border-bottom: 0;
+	}
+</style>

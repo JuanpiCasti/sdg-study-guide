@@ -1,0 +1,109 @@
+---
+/** Clasificación de los proyectos según la finalidad del estudio y según el objeto de la inversión. */
+const ramas = [
+	{
+		t: 'Según la finalidad del estudio',
+		sub: 'Qué se quiere medir: define cómo se arma el flujo de caja',
+		hojas: ['Rentabilidad del proyecto', 'Rentabilidad del inversionista', 'Capacidad de pago del proyecto'],
+	},
+	{
+		t: 'Según el objeto de la inversión',
+		sub: 'Qué se quiere hacer con los recursos',
+		hojas: ['Creación de un nuevo negocio', 'Modernización de una empresa en marcha'],
+		modernizacion: ['Externalización (outsourcing)', 'Internalización', 'Reemplazo', 'Ampliación', 'Cierre del negocio'],
+	},
+];
+---
+
+<div class="arbol not-content" role="group" aria-label="Clasificación de los proyectos">
+	{
+		ramas.map((r) => (
+			<section class="rama">
+				<p class="rama-t">{r.t}</p>
+				<p class="rama-sub">{r.sub}</p>
+				<ul>
+					{r.hojas.map((h) => (
+						<li>
+							<span class="hoja">{h}</span>
+							{h.startsWith('Modernización') && r.modernizacion && (
+								<ul class="sub">
+									{r.modernizacion.map((m) => (
+										<li>
+											<span class="hoja tenue">{m}</span>
+										</li>
+									))}
+								</ul>
+							)}
+						</li>
+					))}
+				</ul>
+			</section>
+		))
+	}
+</div>
+
+<style>
+	.arbol {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+		gap: 1rem;
+		margin: 1.25rem 0;
+	}
+	.rama {
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 0.9rem 1rem 1rem;
+	}
+	.rama-t {
+		margin: 0;
+		font-weight: 700;
+		color: var(--sl-color-white);
+	}
+	.rama-sub {
+		margin: 0.15rem 0 0.6rem;
+		font-size: 0.8125rem;
+		color: var(--text-2);
+	}
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0 0 0 0.9rem;
+		border-left: 2px solid var(--sl-color-accent);
+	}
+	li {
+		position: relative;
+		margin: 0.4rem 0 !important;
+		padding-left: 0.9rem;
+	}
+	li::before {
+		content: '';
+		position: absolute;
+		left: -0.9rem;
+		top: 0.8rem;
+		width: 1.4rem;
+		height: 2px;
+		background: var(--sl-color-accent);
+	}
+	ul.sub {
+		margin-top: 0.4rem;
+		border-left-color: var(--rule);
+	}
+	ul.sub li::before {
+		background: var(--rule);
+	}
+	.hoja {
+		display: inline-block;
+		padding: 0.2rem 0.6rem;
+		border-radius: 0.3rem;
+		background: var(--surface-2);
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: var(--sl-color-white);
+	}
+	.hoja.tenue {
+		background: none;
+		padding: 0;
+		font-weight: 400;
+		color: var(--sl-color-text);
+	}
+</style>

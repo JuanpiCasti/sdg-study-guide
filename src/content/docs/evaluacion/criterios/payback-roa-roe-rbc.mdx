@@ -1,0 +1,161 @@
+---
+title: Payback, ROA, ROE y RBC
+description: Criterios complementarios. El periodo de recuperación simple y descontado, las tasas de retorno sobre activos y patrimonio, y la razón beneficio-costo.
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import PaybackChart from '../../../../components/charts/PaybackChart.astro';
+import { paybackSimple, paybackFlujos as pb, roaRoe as r } from '../../../../data/cap15';
+import { pct, num, years } from '../../../../lib/format';
+
+Además del VAN y la TIR se usan otros criterios, más simples o con otro horizonte. Ninguno reemplaza al VAN, pero cada uno aporta información distinta.
+
+## Periodo de recuperación (payback)
+
+<Definicion termino="Periodo de recuperación o payback">
+El número de períodos necesarios para recuperar la inversión inicial. Se compara con el número de períodos que la empresa considera aceptable.
+</Definicion>
+
+Si los beneficios netos son iguales todos los períodos, alcanza con dividir:
+
+<Formula id="payback" />
+
+Con una inversión de ${num(paybackSimple.inversion)} y beneficios de ${num(paybackSimple.bn)} por año, la inversión se recupera en **{paybackSimple.pr} años**.
+
+Si los flujos difieren entre períodos, se **acumulan** hasta igualar la inversión.
+
+<Ejemplo titulo="Inversión de $3.000 con flujos crecientes">
+
+<Tabla
+	primera="Año"
+	columnas={['Flujo anual', 'Flujo acumulado']}
+	filas={pb.flujos.map((f, k) => ({
+		label: String(k + 1),
+		valores: [f, pb.acum[k] <= pb.inversion ? pb.acum[k] : null],
+		tipo: k + 1 === pb.pr ? 'resultado' : undefined,
+	}))}
+/>
+
+<Resultado etiqueta="Periodo de recuperación" valor={years(pb.pr, 0)} nota="Al terminar el cuarto año el flujo acumulado llega exactamente a $3.000." />
+
+</Ejemplo>
+
+### Las limitaciones del payback
+
+Es simple de calcular, pero sus desventajas pesan más:
+
+- **Ignora lo que pasa después** del período de recuperación. Prioriza la liquidez por sobre la rentabilidad.
+- **No considera el valor del dinero en el tiempo**: un peso del año 1 vale lo mismo que uno del año _n_.
+
+La segunda limitación se corrige **descontando** los flujos antes de acumularlos.
+
+<Formula id="payback-descontado" />
+
+<Ejemplo titulo="El mismo proyecto, descontando al 10%">
+
+<Tabla
+	primera="Año"
+	columnas={['Flujo anual', 'Flujo actualizado', 'Acumulado actualizado']}
+	decimales={2}
+	filas={pb.flujos.slice(0, 5).map((f, k) => ({
+		label: String(k + 1),
+		valores: [f, pb.actualizados[k], pb.acumAct[k]],
+	}))}
+/>
+
+<PaybackChart />
+
+El acumulado descontado no llega a $3.000 al final del año 4 ({num(pb.acumAct[3], 2)}) y lo supera durante el año 5. Interpolando dentro del año 5:
+
+$$
+PR_d = 4 + \frac{3.000 - 2.317{,}12}{745{,}11} \approx 4{,}92 \text{ años}
+$$
+
+<Resultado etiqueta="Periodo de recuperación descontado" valor={`≈ ${years(pb.prDescontado, 2)}`} nota="El libro lo expresa como «cercano a cinco años». La interpolación supone que el flujo del año llega de manera pareja." />
+
+<Verificacion
+	chequeos={pb.libro.acumAct.map((v, k) => ({ que: `Acumulado actualizado del año ${k + 1}`, libro: v, calculado: pb.acumAct[k], decimales: 2 }))}
+/>
+
+</Ejemplo>
+
+<Puente>
+En la cursada al periodo de recuperación descontado se lo llama simplemente **payback descontado**: es el mismo procedimiento, actualizando cada flujo por $$(1+i)^t$$ antes de acumular.
+</Puente>
+
+## Tasas de retorno: ROA y ROE
+
+La **tasa de retorno** expresa la utilidad esperada de un período como porcentaje de la inversión:
+
+<Formula id="tasa-retorno" />
+
+_BN_ es el resultado operacional del período **después de impuestos y sumadas las depreciaciones**, es decir, la generación operativa neta. Según qué se ponga en el numerador y en el denominador, el criterio se llama de una u otra forma:
+
+<Definicion termino="ROA y ROE">
+**ROA** (_return on assets_): flujo operativo sin deuda dividido por el valor de los activos. **ROE** (_return on equity_): flujo operativo incluyendo los gastos financieros dividido por el patrimonio, es decir, la inversión menos el préstamo.
+</Definicion>
+
+<Formula id="roa" />
+
+<Formula id="roe" />
+
+<Ejemplo titulo="El mismo negocio, sin deuda y con deuda">
+
+Activos por $20.000. En la versión con deuda se financian $11.000 con un préstamo y el patrimonio es de $9.000. Tasa de impuesto: 20%.
+
+<Tabla
+	primera="Concepto"
+	columnas={['Sin deuda', 'Con deuda']}
+	filas={[
+		{ label: 'Ingresos', valores: [r.ingresos, r.ingresos] },
+		{ label: 'Costo de venta', valores: [r.costoVenta, r.costoVenta] },
+		{ label: 'Gastos de administración y ventas', valores: [r.gav, r.gav] },
+		{ label: 'EBITDA', valores: [r.ebitda, r.ebitda], tipo: 'subtotal' },
+		{ label: 'Intereses del crédito', valores: [0, r.con.intereses] },
+		{ label: 'Depreciaciones', valores: [r.dep, r.dep] },
+		{ label: 'Resultado antes de impuestos', valores: [r.sin.rai, r.con.rai], tipo: 'subtotal' },
+		{ label: `Impuestos (${pct(r.t, 0)})`, valores: [r.sin.imp, r.con.imp] },
+		{ label: 'Resultado después de impuestos', valores: [r.sin.rdi, r.con.rdi], tipo: 'subtotal' },
+		{ label: 'Depreciaciones', valores: [-r.dep, -r.dep] },
+		{ label: 'Flujo neto', valores: [r.sin.flujo, r.con.flujo], tipo: 'total' },
+		{ label: 'Base: activos / patrimonio', valores: [r.activos, r.patrimonio], tipo: 'tenue' },
+	]}
+/>
+
+<Resultado etiqueta="ROA" valor={pct(r.roa, 1)} nota={`${num(r.sin.flujo)} / ${num(r.activos)}`} />
+<Resultado etiqueta="ROE" valor={pct(r.roe, 1)} nota={`${num(r.con.flujo)} / ${num(r.patrimonio)}`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'ROA', libro: r.libro.roa, calculado: r.roa, decimales: 1, formato: 'pct' },
+		{ que: 'ROE', libro: r.libro.roe, calculado: r.roe, decimales: 1, formato: 'pct' },
+	]}
+/>
+
+</Ejemplo>
+
+Las depreciaciones se restan para calcular el impuesto y se vuelven a sumar porque no son una salida de caja. La base del cálculo tiene que ser la que **originó** ese flujo: si se descontara la inversión en capital (_capex_) o la amortización de la deuda, cambiarían el valor de los activos o del patrimonio, y con ellos la base de ambos indicadores.
+
+<Atencion titulo="ROA y ROE miden un momento, la TIR el largo plazo">
+Igual que la TIR, ROA y ROE apuntan a la rentabilidad de la inversión. La diferencia es que miden **un período determinado**, mientras que la TIR considera todo el horizonte y la variabilidad de los flujos futuros.
+</Atencion>
+
+## Razón beneficio-costo (RBC)
+
+Calculada con flujos sin descontar, la RBC tiene los mismos problemas que el payback respecto del valor del dinero en el tiempo. Por eso se usa con flujos **descontados**:
+
+<Formula id="rbc" />
+
+El libro presenta también una variante que deja la inversión fuera del denominador (egresos desde _t_ = 1). La versión de arriba, que trata la inversión como un egreso más, es la más lógica: beneficios contra costos. Las dos dan la misma información:
+
+- **RBC = 1** si el VAN es cero (numerador y denominador son iguales).
+- **RBC > 1** si el VAN es positivo.
+
+Frente al VAN tiene desventajas: entrega un **índice** en lugar de un monto, exige **dos actualizaciones** en vez de una y una **división** en lugar de una resta.

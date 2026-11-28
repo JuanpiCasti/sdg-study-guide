@@ -1,0 +1,116 @@
+---
+/**
+ * Portada: el diagrama de flujo de caja de un proyecto real del libro se arma
+ * al cargar. Reemplaza al Hero de Starlight (solo se usa en la página de inicio).
+ */
+const PAGE_TITLE_ID = '_top'; // mismo id que usa Starlight para el título
+import FlujoDiagrama from '../charts/FlujoDiagrama.astro';
+import { ajustado } from '../../data/cap15';
+import { num, pct } from '../../lib/format';
+import { url } from '../../lib/url';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline } = data.hero || {};
+---
+
+<div class="hero-sdg">
+	<div class="copy">
+		<h1 id={PAGE_TITLE_ID} data-page-title set:html={title} />
+		{tagline && <p class="tagline" set:html={tagline} />}
+		<div class="actions">
+			<a class="btn primary" href={url('/fundamentos/estudio-de-proyectos/')}>Empezar por el capítulo 1</a>
+			<a class="btn" href={url('/herramientas/formulario/')}>Hoja de fórmulas</a>
+		</div>
+	</div>
+	<div class="figura">
+		<FlujoDiagrama
+			flujos={ajustado.activos}
+			titulo="Flujo de caja de un proyecto del libro"
+			alto={250}
+			animado
+		/>
+		<p class="figura-nota">
+			Un proyecto del libro: se invierten 40.000 y los beneficios crecen hasta el año 5. Descontado al 13%, deja un{' '}
+			<strong>VAN de {num(ajustado.vanActivos)}</strong> y una <strong>TIR de {pct(ajustado.tirActivos, 1)}</strong>.
+		</p>
+	</div>
+</div>
+
+<style>
+	.hero-sdg {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 1.5rem;
+		align-items: center;
+		padding: 1.5rem 0 2rem;
+		border-bottom: 1px solid var(--sl-color-hairline);
+	}
+	@media (min-width: 60rem) {
+		.hero-sdg {
+			grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+			gap: 3rem;
+			padding: 3rem 0 3rem;
+		}
+	}
+	h1 {
+		font-size: clamp(2.25rem, 5vw, 3.25rem);
+		line-height: 1.1;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		color: var(--sl-color-white);
+		margin: 0;
+	}
+	.tagline {
+		font-size: 1.125rem;
+		line-height: 1.55;
+		color: var(--text-2);
+		margin: 1rem 0 0;
+		max-width: 34rem;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 1.5rem;
+	}
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.6rem 1.15rem;
+		border-radius: var(--radius);
+		border: 1px solid var(--rule);
+		font-weight: 650;
+		font-size: 1rem;
+		color: var(--sl-color-white);
+		text-decoration: none;
+		transition: border-color 0.15s, background-color 0.15s;
+	}
+	.btn:hover {
+		border-color: var(--sl-color-accent);
+	}
+	.btn.primary {
+		background: var(--sl-color-accent);
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-black);
+	}
+	.btn.primary:hover {
+		background: var(--sl-color-accent-high);
+		border-color: var(--sl-color-accent-high);
+	}
+	:root[data-theme='light'] .btn.primary {
+		color: #fff;
+	}
+	.figura :global(.viz) {
+		margin: 0;
+	}
+	.figura-nota {
+		margin: 0.5rem 0 0;
+		font-size: 0.875rem;
+		color: var(--text-2);
+		line-height: 1.5;
+	}
+	.figura-nota strong {
+		color: var(--sl-color-white);
+		font-weight: 650;
+	}
+</style>

@@ -1,0 +1,102 @@
+---
+title: Anualidad equivalente
+description: Cómo convertir flujos desiguales en una cuota constante equivalente. CAE, BAE, TAE, momento óptimo de reemplazo y comparación de proyectos de distinta vida útil (VAE).
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import CaeChart from '../../../../components/charts/CaeChart.astro';
+import { cae as c, vae as v } from '../../../../data/cap15';
+import { pct, num } from '../../../../lib/format';
+
+<Definicion termino="Anualidad equivalente">
+Una expresión uniforme de ingresos o gastos que ocurren de manera desigual durante un período. Convierte ese comportamiento en una cuota constante **respetando el valor del dinero en el tiempo**, y por eso difiere de la media aritmética.
+</Definicion>
+
+<Formula id="cae" />
+
+<Ejemplo titulo="Costos crecientes durante seis años, al 10%">
+
+Se comparan tres maneras de proyectar el mismo costo: los valores efectivos de cada año, su promedio aritmético y su anualidad equivalente.
+
+<Tabla
+	primera="Proyección"
+	columnas={[...c.flujos.map((_, k) => `Año ${k + 1}`), 'Valor actual']}
+	filas={[
+		{ label: 'Efectiva', valores: [...c.flujos, Math.round(c.va)] },
+		{ label: `Promedio aritmético (${num(c.media)})`, valores: [...c.flujos.map(() => c.media), Math.round(c.vaMedia)] },
+		{ label: `Anualidad equivalente (${num(c.cuota)})`, valores: [...c.flujos.map(() => Math.round(c.cuota)), Math.round(c.va)], tipo: 'resultado' },
+	]}
+/>
+
+El promedio de los seis costos es ${num(c.media)}, pero proyectarlo da un valor actual de ${num(c.vaMedia)}, distinto del real (${num(c.va)}). En cambio, la cuota que en seis períodos al 10% equivale a {num(c.va)} es:
+
+$$
+CAE = \frac{1.235}{\displaystyle\sum_{t=1}^{6} 1{,}10^{-t}} = \frac{1.235}{4{,}3553} \approx 284
+$$
+
+<Resultado etiqueta="Costo anual equivalente" valor={`$${num(c.cuota)}`} nota="Proyectada seis años, esta cuota vuelve a dar un valor actual de 1.235. El promedio no lo logra porque ignora cuándo ocurre cada costo." />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Valor actual del flujo efectivo', libro: c.libro.va, calculado: c.va },
+		{ que: 'Costo anual equivalente', libro: c.libro.cae, calculado: c.cuota },
+		{ que: 'Valor actual del promedio', libro: c.libro.vaMedia, calculado: c.vaMedia },
+		{ que: 'Valor de la cuota en el recuadro que resume el cálculo', libro: c.libro.valorCuotaRecuadro, calculado: c.cuota },
+	]}
+>
+La tabla del libro muestra bien el CAE (284); el error está solo en el recuadro que resume los datos del cálculo, donde la cuota figura como $310, que es el promedio aritmético.
+</Verificacion>
+
+</Ejemplo>
+
+La idea se aplica tanto a costos como a beneficios o tasas: por eso se habla de **costo anual equivalente** (CAE), **beneficio anual equivalente** (BAE) y **tasa anual equivalente** (TAE).
+
+## Momento óptimo de reemplazo
+
+Una aplicación práctica: decidir **cuándo reemplazar un activo**. Si el costo de operación efectivo de un año supera la anualidad equivalente, conviene reemplazarlo en lugar de mantenerlo.
+
+<CaeChart />
+
+El costo de operar sube con los años, sobre todo por el mantenimiento. Como los costos altos llegan al final y valen menos en valor actual, el CAE queda bajo. Al principio el costo efectivo es menor que el CAE y conviene mantener el activo; desde el **año {c.cruce}** lo supera y conviene reemplazarlo.
+
+## Proyectos con distinta vida útil: el VAE
+
+Para comparar proyectos de distinta duración se propone calcular el **valor anual equivalente**: primero el VAN de cada uno, y después su equivalente como flujo constante.
+
+<Formula id="vae" />
+
+<Ejemplo titulo="Un proyecto de nueve años contra uno de seis">
+
+<Tabla
+	primera="Proyecto"
+	columnas={['Vida útil', 'VAN', 'VAE', 'Tasa']}
+	filas={[
+		{ label: 'A', valores: [`${v.A.vida} años`, v.A.van, Math.round(v.A.vae), pct(v.i, 0)] },
+		{ label: 'B', valores: [`${v.B.vida} años`, v.B.van, Math.round(v.B.vae), pct(v.i, 0)] },
+	]}
+/>
+
+El VAN prefiere a **A** ({num(v.A.van)} contra {num(v.B.van)}), pero el VAE prefiere a **B** ({num(v.B.vae)} contra {num(v.A.vae)} por año).
+
+<Verificacion
+	chequeos={[
+		{ que: 'VAE del proyecto A', libro: v.libro.vaeA, calculado: v.A.vae },
+		{ que: 'VAE del proyecto B', libro: v.libro.vaeB, calculado: v.B.vae },
+	]}
+/>
+
+</Ejemplo>
+
+Quienes defienden este método sostienen que el VAN no sirve para comparar vidas útiles distintas porque no considera el aumento **anual** de riqueza. Una alternativa equivalente es **repetir** los proyectos hasta que terminen juntos: en el ejemplo, un horizonte de 18 años con A repetido dos veces y B tres.
+
+<Atencion titulo="El supuesto que hay que probar">
+Ambas propuestas suponen que los proyectos pueden **repetirse en las mismas condiciones**, sin cambios por la competencia ni por ningún otro factor. Para elegir entre dos máquinas puede ser razonable. Para un proyecto comercial, probablemente no: al terminar B, la empresa quizá no encuentre otro proyecto tan rentable y tenga que invertir a su costo de capital. Si es eficiente, ese nuevo proyecto tiene VAN cero, y entonces vuelve a convenir el de **mayor VAN**.
+</Atencion>
+
+El VAE (o la repetición) solo es válido cuando el supuesto de repetición puede probarse. Otra forma de corregir la diferencia de vidas es asignar al equipo de mayor duración un **valor de desecho** mayor al final de la vida del más corto.

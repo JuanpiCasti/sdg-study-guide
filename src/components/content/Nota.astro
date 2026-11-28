@@ -1,0 +1,8 @@
+---
+import Callout from './Callout.astro';
+interface Props {
+	titulo?: string;
+}
+---
+
+<Callout tipo="nota" titulo={Astro.props.titulo}><slot /></Callout>

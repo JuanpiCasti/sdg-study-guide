@@ -1,0 +1,86 @@
+---
+/** De dónde sale una idea de proyecto: la visión estratégica leída contra siete contextos. */
+const contextos = [
+	'Industrial',
+	'Tecnológico',
+	'Económico',
+	'Político',
+	'Regulatorio',
+	'Social y cultural',
+	'Ambiental',
+];
+const W = 560;
+const H = 330;
+const cx = W / 2;
+const cy = 175;
+const R = 118;
+const nodes = contextos.map((c, k) => {
+	const a = -Math.PI / 2 + (k * 2 * Math.PI) / contextos.length;
+	return { c, x: cx + R * Math.cos(a), y: cy + R * Math.sin(a), a };
+});
+const r = (v: number) => Math.round(v * 10) / 10;
+---
+
+<figure class="viz not-content">
+	<svg class="viz-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Una idea de proyecto surge de la visión estratégica frente a los contextos ${contextos.join(', ')}`}>
+		<text class="ctx-top" x={cx} y="22" text-anchor="middle">Visión estratégica</text>
+		<line class="ctx-spoke strong" x1={cx} y1="32" x2={cx} y2={cy - 40} />
+		{nodes.map((n) => <line class="ctx-spoke" x1={cx} y1={cy} x2={r(n.x)} y2={r(n.y)} />)}
+		<circle class="ctx-core" cx={cx} cy={cy} r="40" />
+		<text class="ctx-core-label" x={cx} y={cy + 1} text-anchor="middle" dominant-baseline="middle">Proyecto</text>
+		{
+			nodes.map((n) => {
+				const right = Math.cos(n.a) > 0.2;
+				const left = Math.cos(n.a) < -0.2;
+				const tx = n.x + (right ? 12 : left ? -12 : 0);
+				const ty = n.y + (Math.abs(Math.cos(n.a)) <= 0.2 ? (Math.sin(n.a) < 0 ? -12 : 20) : 4);
+				return (
+					<g>
+						<circle class="ctx-node" cx={r(n.x)} cy={r(n.y)} r="6" />
+						<text class="ctx-label" x={r(tx)} y={r(ty)} text-anchor={right ? 'start' : left ? 'end' : 'middle'}>
+							Contexto {n.c.toLowerCase()}
+						</text>
+					</g>
+				);
+			})
+		}
+	</svg>
+	<figcaption class="viz-caption">
+		La idea nace de cruzar lo que la empresa quiere ser con lo que pasa a su alrededor. Cualquiera de estos contextos puede crear una oportunidad o
+		volver inviable un proyecto rentable.
+	</figcaption>
+</figure>
+
+<style>
+	.ctx-spoke {
+		stroke: var(--rule);
+		stroke-width: 1.5;
+	}
+	.ctx-spoke.strong {
+		stroke: var(--sl-color-accent);
+		stroke-width: 2;
+	}
+	.ctx-core {
+		fill: var(--sl-color-accent);
+	}
+	.ctx-core-label {
+		fill: var(--sl-color-black);
+		font-weight: 700;
+		font-size: 14px;
+	}
+	.ctx-node {
+		fill: var(--sl-color-black);
+		stroke: var(--sl-color-accent);
+		stroke-width: 2.5;
+	}
+	.ctx-label {
+		fill: var(--sl-color-white);
+		font-size: 13px;
+		font-weight: 500;
+	}
+	.ctx-top {
+		fill: var(--sl-color-accent);
+		font-size: 14px;
+		font-weight: 700;
+	}
+</style>

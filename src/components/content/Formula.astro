@@ -1,0 +1,135 @@
+---
+/**
+ * Recuadro de fórmula: nombre, expresión (KaTeX renderizado en el build)
+ * y la definición de cada variable. Toma la fórmula de src/data/formulas.ts.
+ */
+import katex from 'katex';
+import { formulaById, type Variable } from '../../data/formulas';
+import { url } from '../../lib/url';
+
+interface Props {
+	id?: string;
+	nombre?: string;
+	tex?: string;
+	variables?: Variable[];
+	regla?: string;
+	/** Muestra el enlace al tema (en la hoja de fórmulas) */
+	enlace?: boolean;
+	compacto?: boolean;
+}
+
+const p = Astro.props;
+const base = p.id ? formulaById(p.id) : undefined;
+const nombre = p.nombre ?? base?.nombre ?? '';
+const tex = p.tex ?? base?.tex ?? '';
+const variables = p.variables ?? base?.variables ?? [];
+const regla = p.regla ?? base?.regla;
+const tema = base?.tema;
+
+const render = (s: string, display = false) =>
+	katex.renderToString(s, { displayMode: display, throwOnError: true, strict: false });
+---
+
+<figure class:list={['formula not-content', { compacto: p.compacto }]} id={p.id ? `f-${p.id}` : undefined}>
+	<figcaption class="formula-name">{nombre}</figcaption>
+	<div class="formula-tex" set:html={render(tex, true)} />
+	{
+		variables.length > 0 && (
+			<dl class="formula-vars">
+				{variables.map((v) => (
+					<div>
+						<dt set:html={render(v.s)} />
+						<dd>{v.d}</dd>
+					</div>
+				))}
+			</dl>
+		)
+	}
+	{regla && <p class="formula-rule">{regla}</p>}
+	{p.enlace && tema && <a class="formula-link" href={url(tema)}>Ver el tema</a>}
+</figure>
+
+<style>
+	.formula {
+		margin: 1.25rem 0;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		background: var(--surface-2);
+		padding: 0.75rem 1rem 0.875rem;
+		break-inside: avoid;
+	}
+	.formula-name {
+		font-weight: 650;
+		font-size: 0.875rem;
+		color: var(--text-2);
+		margin: 0;
+	}
+	.formula-tex {
+		color: var(--sl-color-white);
+		overflow-x: auto;
+		overflow-y: hidden;
+		margin: 0.25rem 0;
+	}
+	.formula-tex :global(.katex-display) {
+		margin: 0.6rem 0;
+	}
+	.formula-tex :global(.katex) {
+		font-size: 1.2em;
+	}
+	.formula-vars {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0.2rem;
+		margin: 0;
+		padding-top: 0.6rem;
+		border-top: 1px solid var(--rule);
+		font-size: 0.875rem;
+	}
+	.formula-vars div {
+		display: grid;
+		grid-template-columns: minmax(4.5rem, max-content) 1fr;
+		gap: 0.75rem;
+		align-items: baseline;
+	}
+	.formula-vars dt {
+		text-align: right;
+		color: var(--sl-color-white);
+	}
+	.formula-vars dd {
+		margin: 0;
+		color: var(--sl-color-text);
+	}
+	.formula-rule {
+		margin: 0.6rem 0 0;
+		font-size: 0.8125rem;
+		color: var(--text-2);
+	}
+	.formula-link {
+		display: inline-block;
+		margin-top: 0.4rem;
+		font-size: 0.8125rem;
+		font-weight: 600;
+		color: var(--sl-color-text-accent);
+		text-decoration: none;
+	}
+	.formula-link:hover {
+		text-decoration: underline;
+	}
+	.compacto {
+		margin: 0;
+		padding: 0.6rem 0.8rem 0.7rem;
+	}
+	.compacto .formula-tex :global(.katex) {
+		font-size: 1.08em;
+	}
+	@media print {
+		.formula {
+			background: none;
+			padding: 0.4rem 0.5rem;
+			border-color: #bbb;
+		}
+		.formula-link {
+			display: none;
+		}
+	}
+</style>

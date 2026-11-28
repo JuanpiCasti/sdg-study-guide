@@ -1,0 +1,95 @@
+---
+title: VAN vs. TIR
+description: Por qué el VAN y la TIR pueden ordenar distinto dos proyectos excluyentes, qué es la intersección de Fisher y por qué prevalece el VAN.
+---
+
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import FisherVan from '../../../../components/charts/FisherVan.astro';
+import { proyectosAB as p } from '../../../../data/cap15';
+import { pct, num } from '../../../../lib/format';
+
+Cuando la decisión es solo **aceptar o rechazar** un proyecto, el VAN y la TIR dan siempre la misma respuesta (se ve en el [perfil del VAN](/evaluacion/criterios/van-y-tir/#el-perfil-del-van)). El problema aparece al **jerarquizar** proyectos: cuando son alternativas **mutuamente excluyentes** o cuando el capital no alcanza para hacer todos los que son rentables.
+
+## Un ejemplo de contradicción
+
+<Ejemplo titulo="Dos proyectos con la misma inversión y distinta distribución de los beneficios">
+
+Ambos proyectos persiguen el mismo fin, así que solo puede hacerse uno. Requieren la misma inversión, pero **A** cobra sobre todo al final y **B** al principio.
+
+<Tabla
+	titulo="Flujos netos"
+	primera="Proyecto"
+	columnas={['Año 0', 'Año 1', 'Año 2', 'Año 3', 'TIR']}
+	separarCero
+	filas={[
+		{ label: 'A', valores: [...p.A, pct(p.tirA, 2)] },
+		{ label: 'B', valores: [...p.B, pct(p.tirB, 2)] },
+	]}
+/>
+
+Por TIR, **B** es claramente mejor. Pero el VAN depende de la tasa de descuento:
+
+<Tabla
+	titulo="VAN a distintas tasas de descuento"
+	primera="Proyecto"
+	columnas={p.tasas.map((t) => pct(t, 2))}
+	resaltarCol={2}
+	filas={[
+		{ label: 'A', valores: p.vanA },
+		{ label: 'B', valores: p.vanB },
+		{ label: 'Elige el VAN', valores: p.vanA.map((a, k) => (Math.abs(a - p.vanB[k]) < 1 ? 'Indiferente' : a > p.vanB[k] ? 'A' : 'B')), tipo: 'subtotal' },
+	]}
+	nota={`La columna resaltada es la tasa a la que ambos VAN se igualan (${pct(p.fisher, 2)}).`}
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'TIR del proyecto A', libro: p.libro.tirA, calculado: p.tirA, decimales: 2, formato: 'pct' },
+		{ que: 'TIR del proyecto B', libro: p.libro.tirB, calculado: p.tirB, decimales: 2, formato: 'pct' },
+		{ que: 'Tasa de indiferencia', libro: p.libro.fisher, calculado: p.fisher, decimales: 2, formato: 'pct' },
+		...p.libro.vanA.map((v, k) => ({ que: `VAN de A al ${pct(p.tasas[k], 2)}`, libro: v, calculado: p.vanA[k] })),
+		...p.libro.vanB.map((v, k) => ({ que: `VAN de B al ${pct(p.tasas[k], 2)}`, libro: v, calculado: p.vanB[k] })),
+	]}
+>
+En la tabla del libro el VAN de A al 10% aparece como 1.947. El gráfico que acompaña al ejemplo en el propio libro muestra el valor correcto, 1.794: es una transposición de cifras.
+</Verificacion>
+
+<Resultado etiqueta="Tasa de indiferencia (Fisher)" valor={pct(p.fisher, 2)} nota="Por encima de esta tasa, VAN y TIR coinciden en elegir B. Por debajo, el VAN prefiere A y contradice a la TIR." />
+
+</Ejemplo>
+
+## La intersección de Fisher
+
+Graficando los dos perfiles del VAN se ve el porqué. A tasa cero, el VAN de cada proyecto es la suma de sus flujos: ${num(p.sumaA)} para A y ${num(p.sumaB)} para B. Como A cobra más tarde, su VAN cae más rápido cuando sube la tasa. Las curvas se cruzan en la **tasa de Fisher**.
+
+<FisherVan />
+
+<Formula id="fisher" />
+
+## Por qué difieren y por qué gana el VAN
+
+La diferencia viene de lo que cada criterio **supone sobre la reinversión** de los excedentes que genera el proyecto:
+
+- El **VAN** supone que se reinvierten a la **tasa de descuento**. Es lo coherente con una empresa eficiente: invierte hasta que el último proyecto rinde exactamente su tasa de descuento (VAN marginal cero), así que los excedentes nuevos solo pueden colocarse a esa tasa. Si hubiera oportunidades mejores, ya las habría tomado.
+- La **TIR** supone que se reinvierten a la **propia TIR**, algo poco realista cuando la TIR es alta. Algunos autores discuten que la TIR haga ese supuesto, pero la conclusión práctica no cambia.
+
+Además, el VAN es una **medida concreta** de cuánto aumenta el valor de la empresa. Por eso, ante una contradicción, **prevalece el VAN**.
+
+<Atencion>
+La TIR de un proyecto puede ser mayor y su VAN menor. Con proyectos excluyentes o capital limitado, ordenar por TIR puede llevar a elegir el que genera menos riqueza.
+</Atencion>
+
+## Proyectos con vidas útiles distintas
+
+Al comparar proyectos de distinta duración surge la duda de si hay que llevarlos a un mismo horizonte.
+
+- Si la empresa es **eficiente**, los excedentes del proyecto más corto se reinvierten a la tasa de descuento entre su final y el del más largo. Esa reinversión tiene VAN marginal cero, así que **no hace falta igualar** las duraciones.
+- Si la empresa **no** está maximizando su potencial (por incapacidad de gestión, restricciones de financiamiento u otras razones), esos excedentes podrían rendir más que la tasa de descuento y **sí** habría que igualar.
+
+Para igualar se suele suponer que los proyectos se **repiten** hasta terminar juntos, o que el más largo se **liquida** al final del más corto, sumando un valor de liquidación al último flujo. El criterio del valor anual equivalente aborda el mismo problema: se ve en [Anualidad equivalente](/evaluacion/criterios/anualidad-equivalente/).

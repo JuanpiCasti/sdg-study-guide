@@ -1,0 +1,21 @@
+# build output
+dist/
+# generated types
+.astro/
+# dependencies
+node_modules/
+# logs
+*.log
+# env
+.env
+.env.production
+# macOS
+.DS_Store
+
+# Material fuente (con derechos de autor / de la cursada): no se publica
+*.pdf
+*.PDF
+*.xlsx
+resumen-video-consulta-parcial.md
+# Configuración local de herramientas
+.claude/

@@ -1,0 +1,112 @@
+---
+/** Glosario alfabético con índice de letras. */
+import { glosario } from '../../data/glosario';
+import { url } from '../../lib/url';
+
+const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+const ordenados = [...glosario].sort((a, b) => norm(a.termino).localeCompare(norm(b.termino), 'es'));
+const letras = [...new Set(ordenados.map((t) => norm(t.termino)[0].toUpperCase()))];
+---
+
+<nav class="letras not-content" aria-label="Letras">
+	{letras.map((l) => <a href={`#letra-${l}`}>{l}</a>)}
+</nav>
+
+{
+	letras.map((l) => (
+		<section class="letra not-content">
+			<h2 id={`letra-${l}`}>{l}</h2>
+			<dl>
+				{ordenados
+					.filter((t) => norm(t.termino)[0].toUpperCase() === l)
+					.map((t) => (
+						<div class="entrada">
+							<dt>
+								<span class="termino">{t.termino}</span>
+								{t.cursada && (
+									<span class="cursada" title="Cómo se lo nombra en la cursada">
+										En la cursada: {t.cursada}
+									</span>
+								)}
+							</dt>
+							<dd>
+								{t.def} <a href={url(t.href)}>Ver el tema</a>
+							</dd>
+						</div>
+					))}
+			</dl>
+		</section>
+	))
+}
+
+<style>
+	.letras {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+		margin: 1rem 0 0.5rem;
+	}
+	.letras a {
+		display: inline-grid;
+		place-items: center;
+		min-width: 2rem;
+		height: 2rem;
+		border-radius: var(--radius);
+		border: 1px solid var(--rule);
+		font-weight: 650;
+		color: var(--sl-color-white);
+		text-decoration: none;
+	}
+	.letras a:hover {
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-accent);
+	}
+	.letra h2 {
+		font-size: 1.5rem;
+		font-weight: 700;
+		margin: 2rem 0 0.5rem;
+		padding-bottom: 0.25rem;
+		border-bottom: 1px solid var(--sl-color-hairline);
+		color: var(--sl-color-white);
+	}
+	dl {
+		margin: 0;
+	}
+	.entrada {
+		padding: 0.6rem 0;
+		border-bottom: 1px solid var(--sl-color-hairline-light);
+	}
+	dt {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.6rem;
+	}
+	.termino {
+		font-weight: 700;
+		color: var(--sl-color-white);
+	}
+	.cursada {
+		font-size: 0.8125rem;
+		font-weight: 500;
+		color: var(--text-2);
+		background: var(--tone-info-bg);
+		border-left: 3px solid var(--tone-info-bd);
+		border-radius: 0.25rem;
+		padding: 0 0.45rem;
+	}
+	dd {
+		margin: 0.2rem 0 0;
+		font-size: 0.9375rem;
+		color: var(--sl-color-text);
+	}
+	dd a {
+		color: var(--sl-color-text-accent);
+		font-weight: 600;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	dd a:hover {
+		text-decoration: underline;
+	}
+</style>

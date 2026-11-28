@@ -1,0 +1,49 @@
+---
+/** Resultado clave de un ejemplo, destacado. Acepta TeX en `tex` o texto en `valor`. */
+import katex from 'katex';
+
+interface Props {
+	etiqueta: string;
+	valor?: string;
+	tex?: string;
+	nota?: string;
+}
+const { etiqueta, valor, tex, nota } = Astro.props;
+const html = tex ? katex.renderToString(tex, { throwOnError: true, strict: false }) : undefined;
+---
+
+<div class="resultado not-content">
+	<span class="resultado-label">{etiqueta}</span>
+	{html ? <span class="resultado-valor" set:html={html} /> : <span class="resultado-valor">{valor}</span>}
+	{nota && <span class="resultado-nota">{nota}</span>}
+</div>
+
+<style>
+	.resultado {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.75rem;
+		margin: 1rem 0 0.25rem;
+		padding: 0.6rem 0.9rem;
+		background: var(--highlight-bg);
+		border-radius: var(--radius);
+		border-left: 4px solid var(--sl-color-accent);
+	}
+	.resultado-label {
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--text-2);
+	}
+	.resultado-valor {
+		font-size: 1.25rem;
+		font-weight: 700;
+		color: var(--sl-color-white);
+		font-variant-numeric: tabular-nums;
+	}
+	.resultado-nota {
+		flex-basis: 100%;
+		font-size: 0.875rem;
+		color: var(--sl-color-text);
+	}
+</style>

@@ -1,0 +1,102 @@
+---
+/**
+ * Recuadro estilo “admonition” de Docusaurus.
+ * tipo: definicion | atencion | errata | puente | nota
+ */
+interface Props {
+	tipo: 'definicion' | 'atencion' | 'errata' | 'puente' | 'nota';
+	titulo?: string;
+}
+const { tipo, titulo } = Astro.props;
+
+const defaults: Record<Props['tipo'], string> = {
+	definicion: 'Definición',
+	atencion: 'Atención',
+	errata: 'Fe de erratas',
+	puente: 'Puente con la cursada',
+	nota: 'Nota',
+};
+
+const icons: Record<Props['tipo'], string> = {
+	// libro abierto
+	definicion:
+		'<path d="M3 5.5C5 4.5 8 4.5 10 6v13c-2-1.5-5-1.5-7-.5v-13Zm18 0c-2-1-5-1-7 .5v13c2-1.5 5-1.5 7-.5v-13Z"/>',
+	// triángulo de alerta
+	atencion: '<path d="M12 4 2.5 20h19L12 4Zm0 6v4.5m0 3v.01"/>',
+	// lápiz de corrección
+	errata: '<path d="m4 20 1-4L16 5l3 3L8 19l-4 1Zm10-13 3 3"/>',
+	// puente
+	puente: '<path d="M2 16h20M4 16v-3a8 6 0 0 1 16 0v3M8 16v-4m8 4v-4m-4 4v-5"/>',
+	// info
+	nota: '<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-11v6m0-9v.01"/>',
+};
+---
+
+<aside class={`callout callout--${tipo}`} aria-label={titulo ?? defaults[tipo]}>
+	<p class="callout-title">
+		<svg
+			viewBox="0 0 24 24"
+			width="18"
+			height="18"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true"
+			set:html={icons[tipo]}
+		/>
+		<span>{titulo ?? defaults[tipo]}</span>
+	</p>
+	<div class="callout-body"><slot /></div>
+</aside>
+
+<style>
+	.callout {
+		--bg: var(--tone-note-bg);
+		--bd: var(--tone-note-bd);
+		background: var(--bg);
+		border-left: 5px solid var(--bd);
+		border-radius: var(--radius);
+		padding: 0.875rem 1rem 0.875rem 1rem;
+		margin: 1.25rem 0;
+	}
+	.callout--definicion {
+		--bg: var(--tone-def-bg);
+		--bd: var(--tone-def-bd);
+	}
+	.callout--atencion {
+		--bg: var(--tone-warn-bg);
+		--bd: var(--tone-warn-bd);
+	}
+	.callout--errata {
+		--bg: var(--tone-err-bg);
+		--bd: var(--tone-err-bd);
+	}
+	.callout--puente {
+		--bg: var(--tone-info-bg);
+		--bd: var(--tone-info-bd);
+	}
+	.callout-title {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		margin: 0 0 0.35rem;
+		font-weight: 700;
+		font-size: 0.9375rem;
+		color: var(--sl-color-white);
+	}
+	.callout-title svg {
+		color: var(--bd);
+		flex-shrink: 0;
+	}
+	.callout-body {
+		font-size: 0.96875rem;
+	}
+	.callout-body > :global(:first-child) {
+		margin-top: 0;
+	}
+	.callout-body > :global(:last-child) {
+		margin-bottom: 0;
+	}
+</style>

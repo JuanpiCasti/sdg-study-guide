@@ -1,0 +1,130 @@
+---
+title: VAN y TIR
+description: Los dos criterios de flujo de caja descontado. Qué mide cada uno, cómo se calculan, cómo se interpretan y por qué la TIR puede tener más de un valor.
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import FlujoDiagrama from '../../../../components/charts/FlujoDiagrama.astro';
+import PerfilVan from '../../../../components/charts/PerfilVan.astro';
+import { lorieSavage, vanHorne } from '../../../../data/cap15';
+import { pct } from '../../../../lib/format';
+
+El objetivo de descontar los flujos futuros es saber si la inversión rinde más que el mejor uso alternativo del mismo dinero. Los dos métodos principales que usan flujos descontados son el **valor actual neto** (VAN) y la **tasa interna de retorno** (TIR). La razón beneficio-costo, también descontada, es menos importante (se ve en [Payback, ROA, ROE y RBC](/evaluacion/criterios/payback-roa-roe-rbc/)).
+
+## Valor actual neto
+
+<Definicion termino="Criterio del valor actual neto">
+El proyecto debe aceptarse si su VAN es igual o mayor que cero. El VAN es la diferencia entre todos los ingresos y egresos del proyecto expresados en moneda actual.
+</Definicion>
+
+El VAN es una **medida de riqueza**: cuánto valor agrega (o destruye) el proyecto para el inversionista si se acepta. Por eso no se trabaja con variables nominales: si precios y costos suben en la misma proporción, hay más pesos pero la misma capacidad de compra, y la riqueza no cambia.
+
+La tasa de descuento representa la rentabilidad que el inversionista **exige** como compensación por el riesgo: a mayor riesgo, mayor exigencia. El VAN informa el cambio de riqueza **por encima** de esa exigencia.
+
+<Formula id="van-ye" />
+
+Como ingresos y egresos de un mismo período se descuentan con el mismo factor, se puede actualizar una sola vez el beneficio neto de cada período:
+
+<Formula id="van" />
+
+### Cómo leer el resultado
+
+- **VAN = 0**: el proyecto rinde exactamente lo exigido. Cubre los costos de operación, recupera la inversión y paga la tasa pedida. Hay compensación perfecta.
+- **VAN = +100**: además de todo eso, deja $100 de riqueza adicional, en moneda de hoy.
+- **VAN = −100**: faltan $100 para rendir lo exigido. **No** significa necesariamente que el proyecto pierda plata, sino que no alcanza la rentabilidad pedida.
+
+<Atencion titulo="VAN negativo no es pérdida contable">
+Un proyecto con VAN negativo puede tener utilidades todos los años: simplemente rinde menos que la tasa exigida. Y al revés, un VAN positivo no garantiza que no haya años con pérdidas.
+</Atencion>
+
+### El efecto de la tasa
+
+El VAN depende de la tasa usada. Cuanto **mayor** es la tasa, más pesan los flujos de los primeros años y menos los lejanos; cuanto **menor**, más importan los flujos distantes. Si la tasa fuera cero, el VAN sería la suma simple de los flujos.
+
+<Puente>
+En la cursada el VAN se calcula en Excel igual que en el libro: `=VNA(tasa; F1:Fn) + F0`. `VNA` descuenta desde el período 1 y la inversión del momento cero (negativa) se suma aparte, porque ya está en moneda de hoy. A la tasa de descuento, en la cursada, se la llama también **tasa de corte**.
+</Puente>
+
+## Tasa interna de retorno
+
+<Definicion termino="Criterio de la tasa interna de retorno">
+Evalúa el proyecto con una única tasa de rendimiento por período: aquella con la que los beneficios actualizados igualan exactamente a los desembolsos en moneda actual.
+</Definicion>
+
+<Formula id="tir" />
+
+Es lo mismo que buscar la tasa que hace **VAN = 0**. Esa tasa se compara con el costo de capital: si la TIR es **igual o mayor**, el proyecto se acepta; si es menor, se rechaza. Aceptar con TIR igual a la tasa tiene el mismo sentido que aceptar con VAN igual a cero.
+
+En Excel se usa `=TIR(F0:Fn)`, esta vez **incluyendo** la inversión del momento cero en el rango.
+
+## El perfil del VAN
+
+Si se calcula el VAN a distintas tasas y se grafica, se obtiene el **perfil del VAN**. Para un proyecto convencional (primero egresos, después ingresos), la curva arranca en la suma simple de los flujos cuando la tasa es cero y baja a medida que la tasa sube. Donde corta el eje, el VAN es cero: esa tasa es la TIR.
+
+<PerfilVan inicial="A" />
+
+Por eso, cuando la decisión es solo **aceptar o rechazar** un proyecto, el VAN y la TIR siempre coinciden: cualquier tasa a la izquierda de la TIR da VAN positivo, y la TIR es mayor que esa tasa. Cuando hay que **elegir entre proyectos**, pueden contradecirse: eso se ve en [VAN vs. TIR](/evaluacion/criterios/van-vs-tir/).
+
+## Tasas internas de retorno múltiples
+
+Con ciertos flujos, la ecuación de la TIR tiene **más de una solución**. El primer caso conocido, de Lorie y Savage, es una inversión que solo adelanta un cobro.
+
+<Ejemplo titulo="Invertir $1.600 para cobrar un año antes">
+
+Una empresa va a cobrar $10.000 dentro de dos años. Si invierte hoy $1.600, los cobra al final del primer año. El flujo del proyecto es la **diferencia** entre ambas situaciones:
+
+<FlujoDiagrama
+	flujos={lorieSavage.flujo}
+	titulo="Flujo incremental de adelantar el cobro"
+	alto={210}
+	caption="Dos cambios de signo: egreso, ingreso, egreso. En el año 2 aparece un egreso porque, con el proyecto, ese cobro ya no ocurre."
+/>
+
+Planteando la TIR y multiplicando por $$(1+r)^2$$, con $$x = 1 + r$$:
+
+$$
+-1.600 + \frac{10.000}{1+r} - \frac{10.000}{(1+r)^2} = 0
+\quad\Longrightarrow\quad
+1.600\,x^2 - 10.000\,x + 10.000 = 0
+$$
+
+Es una ecuación de segundo grado $$ax^2 + bx + c = 0$$, que se resuelve con
+
+$$
+x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a} = \frac{10.000 \pm \sqrt{10.000^2 - 4 \cdot 1.600 \cdot 10.000}}{2 \cdot 1.600} = \frac{10.000 \pm 6.000}{3.200}
+$$
+
+Entonces $$x = 1{,}25$$ o $$x = 5$$.
+
+<Resultado etiqueta="Dos TIR" valor={`${pct(lorieSavage.raices[0], 0)} y ${pct(lorieSavage.raices[1], 0)}`} />
+
+</Ejemplo>
+
+En teoría puede haber **tantas TIR como cambios de signo** tenga el flujo. Eso deja a la TIR sin respuesta: si el inversionista exige 12% y el proyecto tiene dos TIR, de 10% y de 14%, la primera sugiere rechazar y la segunda aceptar. En esos casos hay que decidir con el **VAN**.
+
+El número de cambios de signo es un **máximo**, no una regla. Un flujo con dos cambios de signo puede tener una sola TIR si el último flujo es chico:
+
+<Ejemplo titulo="Dos cambios de signo, una sola TIR">
+
+<FlujoDiagrama flujos={vanHorne.flujo} titulo="Flujo con un egreso final pequeño" alto={190} />
+
+<Resultado etiqueta="TIR" valor={pct(vanHorne.positiva, 2)} nota={`La otra raíz de la ecuación es ${pct(vanHorne.raices[0], 2)}: una tasa menor que −100% no tiene sentido económico, así que en la práctica hay una sola TIR.`} />
+
+<Verificacion chequeos={[{ que: 'TIR', libro: vanHorne.libro.tir, calculado: vanHorne.positiva, decimales: 1, formato: 'pct' }]} />
+
+</Ejemplo>
+
+<Nota titulo="Para verlo en el gráfico">
+En el perfil del VAN de más arriba están disponibles los flujos **Tasas múltiples** y **Dos cambios de signo, una TIR**: en el primero la curva corta el eje dos veces y en el segundo, una sola dentro del rango de tasas con sentido económico.
+</Nota>
+
+<Atencion titulo="Cuándo desconfiar de la TIR">
+Con tasas múltiples, la TIR no permite recomendar un curso de acción. El VAN pasa a ser la medida adecuada del valor de la inversión.
+</Atencion>

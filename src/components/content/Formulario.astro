@@ -1,0 +1,79 @@
+---
+/** Hoja de fórmulas: todas las fórmulas de src/data/formulas.ts, agrupadas por tema. */
+import Formula from './Formula.astro';
+import { formulas } from '../../data/formulas';
+
+const grupos = [...new Set(formulas.map((f) => f.grupo))];
+const slug = (s: string) =>
+	s
+		.toLowerCase()
+		.normalize('NFD')
+		.replace(/[̀-ͯ]/g, '')
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/(^-|-$)/g, '');
+---
+
+<div class="formulario">
+	<button type="button" class="imprimir" data-imprimir>Imprimir o guardar en PDF</button>
+	{
+		grupos.map((g) => (
+			<section class="grupo">
+				<h2 id={slug(g)}>{g}</h2>
+				<div class="grilla">
+					{formulas
+						.filter((f) => f.grupo === g)
+						.map((f) => (
+							<Formula id={f.id} enlace compacto />
+						))}
+				</div>
+			</section>
+		))
+	}
+</div>
+
+<script>
+	document.querySelectorAll<HTMLButtonElement>('[data-imprimir]').forEach((b) =>
+		b.addEventListener('click', () => window.print())
+	);
+</script>
+
+<style>
+	.imprimir {
+		font: inherit;
+		font-weight: 600;
+		font-size: 0.9375rem;
+		padding: 0.5rem 1rem;
+		border-radius: var(--radius);
+		border: 1px solid var(--sl-color-accent);
+		background: transparent;
+		color: var(--sl-color-text-accent);
+		cursor: pointer;
+	}
+	.imprimir:hover {
+		background: var(--sl-color-accent-low);
+	}
+	.grilla {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0.75rem;
+		margin-top: 0.75rem;
+	}
+	@media print {
+		.imprimir {
+			display: none;
+		}
+		.grilla {
+			grid-template-columns: 1fr 1fr;
+			gap: 0.35rem;
+		}
+		.formulario :global(.formula-vars) {
+			font-size: 8pt;
+		}
+		.formulario :global(.formula-name) {
+			font-size: 8.5pt;
+		}
+		.formulario :global(.katex) {
+			font-size: 1em !important;
+		}
+	}
+</style>

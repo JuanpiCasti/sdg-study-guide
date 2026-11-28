@@ -1,0 +1,9 @@
+---
+import Callout from './Callout.astro';
+interface Props {
+	termino: string;
+}
+const { termino } = Astro.props;
+---
+
+<Callout tipo="definicion" titulo={termino}><slot /></Callout>

@@ -1,0 +1,172 @@
+---
+title: Matemática financiera
+description: El valor del dinero en el tiempo, valor futuro y valor actual, anualidades y cuotas. La base de todos los criterios de evaluación.
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import FlujoDiagrama from '../../../../components/charts/FlujoDiagrama.astro';
+import ConsumoIntertemporal from '../../../../components/charts/ConsumoIntertemporal.astro';
+import { vfAnualidad, vaAnualidad, cuotaParaAcumular, depositoUnico } from '../../../../data/cap15';
+import { num, sup } from '../../../../lib/format';
+
+Evaluar un proyecto es comparar lo que se invierte hoy con lo que se recupera en el futuro. Como esas sumas ocurren en momentos distintos, no se pueden sumar sin más: primero hay que llevarlas a un mismo momento. De eso se ocupa la matemática financiera.
+
+<Definicion termino="Valor tiempo del dinero">
+La rentabilidad que debe recibir el inversionista por no usar su dinero hoy y postergar su consumo a un futuro conocido. Un peso hoy vale más que un peso mañana, porque hoy puede invertirse.
+</Definicion>
+
+En un proyecto, la **inversión** es un menor consumo presente y los **flujos de caja** futuros son la recuperación, que debe incluir una recompensa. La tasa de interés es la que hace equivalentes dos sumas en dos momentos distintos.
+
+## Consumir hoy o consumir mañana
+
+Supongamos una persona con un ingreso hoy y otro el año próximo. Puede consumir exactamente lo que gana en cada período, pero también puede:
+
+- **ahorrar** parte del ingreso actual a una tasa _i_ y consumir más el año próximo, o
+- **endeudarse** contra el ingreso futuro y consumir más hoy.
+
+Todas esas combinaciones forman una recta. Sus dos extremos son el máximo consumo futuro (ahorrar todo el ingreso actual) y el máximo consumo presente (pedir prestado todo el ingreso futuro):
+
+<ConsumoIntertemporal />
+
+<Formula id="consumo-futuro-max" />
+
+<Formula id="consumo-presente-max" />
+
+Cualquier punto de la recta tiene **el mismo atractivo** para el inversionista, así que el valor del dinero puede medirse en cualquiera de ellos. Lo práctico es medirlo en un extremo:
+
+- en el **futuro** (_Y₁²_): se calcula un **valor capitalizado**;
+- en el **presente** (_Y₀²_): se calcula un **valor actualizado o descontado**.
+
+Las dos bases son equivalentes. Por convención, la evaluación de proyectos trabaja con **valores actuales**.
+
+<Errata>
+En la ecuación del consumo financiado con deuda, el libro escribe $$(C_0^2 - C_0^0)(1 - i) = (C_1^0 - C_1^2)$$. El factor correcto es $$(1 + i)$$: adelantar consumo cuesta lo que se adelanta **más** los intereses. La ecuación siguiente del propio libro, $$C_0^2 = C_0^0 + \tfrac{C_1^0 - C_1^2}{1+i}$$, solo se deduce con $$(1+i)$$.
+</Errata>
+
+## Valor futuro y valor actual de un monto
+
+Si se depositan **$1.000 al 10% anual**, al cabo de un año se tienen $1.000 + 10% · $1.000 = **${num(depositoUnico.vf1)}**. Si no se retira nada, al segundo año los intereses se calculan sobre $1.100 y se llega a **${num(depositoUnico.vf2)}**. Esto es interés compuesto:
+
+<Formula id="vf" />
+
+El camino inverso responde cuánto vale hoy una suma futura. Los $1.210 que se cobrarán en dos años equivalen a $1.000 de hoy al 10%:
+
+<Formula id="va" />
+
+## Anualidades
+
+Una **anualidad** es una serie de pagos (o depósitos) iguales y periódicos. Se representa con _C_.
+
+<Ejemplo titulo="Tres depósitos de $1.000 al final de cada año, al 10%">
+
+<FlujoDiagrama
+	flujos={[0, -1000, -1000, -1000]}
+	titulo="Tres depósitos de 1.000 al final de los años 1, 2 y 3"
+	alto={170}
+	caption="Cada depósito sale al final del año. El del año 1 gana intereses durante dos años, el del año 2 durante uno y el del año 3 no llega a ganar."
+/>
+
+**¿Cuánto se habrá acumulado al final del año 3?** Cada depósito capitaliza durante los años que le quedan:
+
+<Tabla
+	titulo="Cálculo del valor futuro"
+	primera="Período"
+	columnas={['Depósito ($)', 'Factor de capitalización', 'Valor futuro ($)']}
+	filas={[
+		...vfAnualidad.filas.map((f) => ({
+			label: String(f.periodo),
+			valores: [num(f.inversion), `(1 + i)${sup(f.exp)} = ${num(f.factor, 2)}`, num(f.vf)],
+		})),
+		{ label: 'Total', valores: ['', '', num(vfAnualidad.total)], tipo: 'total' },
+	]}
+/>
+
+**¿Cuánto valen hoy esos tres depósitos?** Ahora cada uno se descuenta según cuántos años faltan para que ocurra:
+
+<Tabla
+	titulo="Cálculo del valor presente"
+	primera="Período"
+	columnas={['Depósito ($)', 'Factor de descuento', 'Valor presente ($)']}
+	filas={[
+		...vaAnualidad.filas.map((f) => ({
+			label: String(f.periodo),
+			valores: [num(f.inversion), `1/(1 + i)${sup(f.periodo)} = ${num(f.factor, 4)}`, num(f.va, 2)],
+		})),
+		{ label: 'Total', valores: ['', '', num(vaAnualidad.total, 2)], tipo: 'total' },
+	]}
+/>
+
+<Resultado etiqueta="Valor futuro al año 3" valor={`$${num(vfAnualidad.total)}`} />
+<Resultado etiqueta="Valor actual de las tres cuotas" valor={`$${num(vaAnualidad.total, 2)}`} nota="Las dos cifras son equivalentes: 2.486,85 × 1,10³ = 3.310." />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Valor futuro total', libro: vfAnualidad.libro.total, calculado: vfAnualidad.total },
+		{ que: 'Valor presente total', libro: vaAnualidad.libro.total, calculado: vaAnualidad.total, decimales: 2 },
+		...vaAnualidad.libro.filas.map((v, k) => ({
+			que: `Valor presente del período ${k + 1}`,
+			libro: v,
+			calculado: vaAnualidad.filas[k].va,
+			decimales: 2,
+		})),
+	]}
+/>
+
+</Ejemplo>
+
+Generalizando las dos tablas:
+
+<Formula id="vf-anualidad" />
+
+<Formula id="va-anualidad" />
+
+## Cuotas
+
+Si se conoce el monto final o inicial y se busca la cuota, basta con despejar _C_.
+
+<Formula id="cuota-vf" />
+
+<Ejemplo titulo="¿Cuánto hay que depositar por año para tener $5.000 en tres años al 10%?">
+
+$$
+C = \frac{5.000}{\sum_{t=0}^{2}(1{,}10)^t} = \frac{5.000}{1 + 1{,}10 + 1{,}21} = \frac{5.000}{3{,}31}
+$$
+
+<Resultado etiqueta="Cuota anual" valor={`$${num(cuotaParaAcumular.cuota, 2)}`} />
+
+<Verificacion chequeos={[{ que: 'Cuota anual', libro: cuotaParaAcumular.libro.cuota, calculado: cuotaParaAcumular.cuota, decimales: 2 }]} />
+
+</Ejemplo>
+
+El caso inverso es el **retiro constante** de un depósito actual, o la **cuota de un préstamo**: se despeja _C_ de la fórmula del valor actual de una anualidad.
+
+<Formula id="cuota-va" />
+
+## Las funciones financieras de Excel
+
+El libro resuelve cada caso también con planilla. Estas son las funciones equivalentes (en Excel en español; entre paréntesis, el nombre en inglés):
+
+| Se busca | Función | Datos que pide |
+| --- | --- | --- |
+| Valor futuro de un monto o de cuotas | `VF` (`FV`) | tasa, número de períodos, cuota y/o valor actual |
+| Valor actual de un monto o de cuotas | `VA` (`PV`) | tasa, número de períodos, cuota y/o valor futuro |
+| Cuota constante | `PAGO` (`PMT`) | tasa, número de períodos, valor actual o futuro |
+| Tasa de un flujo uniforme | `TASA` (`RATE`) | número de períodos, cuota, valor actual |
+| Períodos para recuperar una inversión | `NPER` (`NPER`) | tasa, cuota, valor actual |
+| Valor actual de un flujo desigual | `VNA` (`NPV`) | tasa y el rango de flujos **desde el período 1** |
+
+<Atencion>
+Las funciones devuelven el resultado con el signo contrario al dato: si el valor actual se ingresa positivo, la cuota sale negativa. Y `VNA` supone que el primer valor del rango ocurre en el período 1, por eso la inversión del momento cero se suma aparte.
+</Atencion>
+
+<Puente titulo="Puente con la cursada: TNA y TEA">
+En los ejercicios las tasas suelen venir como **tasa nominal anual (TNA)** con capitalización en subperíodos. Antes de usar cualquier fórmula de esta página, la tasa tiene que estar expresada en el mismo período que los flujos. Con _m_ capitalizaciones por año, la tasa efectiva anual es $$TEA = \left(1 + \frac{TNA}{m}\right)^m - 1$$. La TNA coincide con la efectiva solo si capitaliza una vez al año.
+</Puente>

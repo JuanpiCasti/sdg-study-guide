@@ -1,0 +1,23 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+---
+
+<Default><slot /></Default>
+<p class="fuente">
+	Síntesis de estudio, no oficial, basada en Sapag Chain, N., Sapag Chain, R. y Sapag P., J. M. (2014).
+	<cite>Preparación y evaluación de proyectos</cite> (6.ª ed.). McGraw-Hill. Material de apoyo para Sistemas de Gestión, UTN FRBA.
+</p>
+
+<style>
+	.fuente {
+		margin-top: 2rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--sl-color-hairline);
+		font-size: 0.8125rem;
+		line-height: 1.5;
+		color: var(--text-2);
+	}
+	.fuente cite {
+		font-style: italic;
+	}
+</style>

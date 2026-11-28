@@ -1,0 +1,60 @@
+---
+/**
+ * Compara los valores impresos en el libro con los recalculados en el build.
+ * Si alguno difiere más allá del redondeo, muestra una fe de erratas;
+ * si todo cierra, no muestra nada.
+ */
+import Callout from './Callout.astro';
+import { num, pct } from '../../lib/format';
+
+export interface Chequeo {
+	que: string;
+	libro: number;
+	calculado: number;
+	decimales?: number;
+	formato?: 'num' | 'pct';
+}
+
+interface Props {
+	chequeos: Chequeo[];
+}
+
+const { chequeos } = Astro.props;
+
+const fallas = chequeos.filter((c) => {
+	const d = c.decimales ?? 0;
+	const scale = c.formato === 'pct' ? 100 : 1;
+	const a = c.libro * scale;
+	const b = c.calculado * scale;
+	// Diferencias de redondeo (≤ 0,3% o media unidad del último decimal) no son erratas.
+	const tol = Math.max(0.6 * Math.pow(10, -d), Math.abs(b) * 0.003);
+	return Math.abs(a - b) > tol;
+});
+
+const fmt = (c: Chequeo, v: number) =>
+	c.formato === 'pct' ? pct(v, c.decimales ?? 2) : num(v, c.decimales ?? 0);
+
+if (fallas.length) {
+	console.warn(
+		`[verificación] ${fallas.length} diferencia(s) con el libro en ${Astro.url.pathname}: ` +
+			fallas.map((f) => `${f.que} (libro ${f.libro}, calculado ${f.calculado})`).join('; ')
+	);
+}
+---
+
+{
+	fallas.length > 0 && (
+		<Callout tipo="errata">
+			<p>Al recalcular el ejemplo, estos valores no coinciden con los del libro:</p>
+			<ul>
+				{fallas.map((f) => (
+					<li>
+						{f.que}: el libro muestra <strong>{fmt(f, f.libro)}</strong>; el valor correcto es{' '}
+						<strong>{fmt(f, f.calculado)}</strong>.
+					</li>
+				))}
+			</ul>
+			<slot />
+		</Callout>
+	)
+}

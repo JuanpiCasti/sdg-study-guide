@@ -1,0 +1,36 @@
+---
+/** Costo efectivo anual frente al CAE y al promedio aritmético. */
+import { columnChartSVG } from '../../lib/chart';
+import { num } from '../../lib/format';
+import { cae as c } from '../../data/cap15';
+
+const svg = columnChartSVG({
+	title: 'Costo efectivo de cada año frente al costo anual equivalente',
+	height: 290,
+	categories: c.flujos.map((_, k) => `Año ${k + 1}`),
+	values: c.flujos,
+	classes: c.flujos.map((f) => (f > c.cuota ? 's-2' : 's-muted')),
+	yDomain: [0, 700],
+	yTicks: [0, 100, 200, 300, 400, 500, 600, 700],
+	yFormat: (v) => num(v),
+	valueFormat: (v) => num(v),
+	yLabel: 'Costo ($)',
+	hlines: [
+		{ y: c.media, cls: 's-muted', label: `Promedio aritmético ${num(c.media)}`, labelSide: 'start' },
+		{ y: c.cuota, cls: 's-1', label: `CAE ${num(c.cuota)}`, labelSide: 'start', below: true },
+	],
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-muted"></span>Costo efectivo menor que el CAE: conviene mantener</li>
+		<li><span class="viz-key s-2"></span>Costo efectivo mayor que el CAE: conviene reemplazar</li>
+		<li><span class="viz-key s-1"></span>CAE al 10%</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		El CAE ({num(c.cuota)}) queda por debajo del promedio ({num(c.media)}) porque los costos más altos llegan al final y pesan menos en valor actual.
+		Desde el año {c.cruce}, operar el activo cuesta más que su anualidad equivalente.
+	</figcaption>
+</figure>

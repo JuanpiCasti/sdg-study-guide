@@ -1,0 +1,122 @@
+---
+/**
+ * Interactivo 2: VAN de dos proyectos excluyentes según la tasa, con la
+ * intersección de Fisher y la zona donde el VAN y la TIR ordenan distinto.
+ */
+import { lineChartSVG } from '../../lib/chart';
+import { fisherSpec, fisherDatos } from '../../lib/interactive';
+import { num, pct } from '../../lib/format';
+
+const tasa0 = 0.1;
+const svg = lineChartSVG(fisherSpec(tasa0));
+const d = fisherDatos(tasa0);
+---
+
+<fisher-van class="viz not-content" data-tasa0={tasa0}>
+	<div class="viz-controls">
+		<label>
+			Tasa de descuento
+			<input type="range" data-tasa min="0" max="0.25" step="0.0025" value={tasa0} aria-valuetext={pct(tasa0, 2)} />
+			<output data-tasa-out class="num">{pct(tasa0, 2)}</output>
+		</label>
+	</div>
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>Proyecto A (cobra tarde)</li>
+		<li><span class="viz-key s-2"></span>Proyecto B (cobra temprano)</li>
+	</ul>
+	<div class="viz-plot" data-plot set:html={svg} />
+	<dl class="viz-readout">
+		<div><dt>VAN de A</dt><dd data-va>{num(d.va)}</dd></div>
+		<div><dt>VAN de B</dt><dd data-vb>{num(d.vb)}</dd></div>
+		<div><dt>El VAN elige</dt><dd data-van-elige>{d.vanElige}</dd></div>
+		<div>
+			<dt>La TIR elige</dt>
+			<dd>{d.tirElige} <span class="sub">({pct(d.tirB, 2)} contra {pct(d.tirA, 2)})</span></dd>
+		</div>
+	</dl>
+	<p class="viz-veredicto" data-veredicto data-ok={d.coinciden ? 'si' : 'no'}>
+		{d.coinciden ? 'A esta tasa los dos criterios coinciden.' : 'A esta tasa los criterios se contradicen: hay que seguir al VAN.'}
+	</p>
+</fisher-van>
+
+<script>
+	import { lineChartSVG, lineChartGeometry } from '../../lib/chart';
+	import { fisherSpec, fisherDatos } from '../../lib/interactive';
+	import { num, pct } from '../../lib/format';
+
+	class FisherVan extends HTMLElement {
+		tasa = 0.1;
+		width = 560;
+		connectedCallback() {
+			this.tasa = Number(this.dataset.tasa0);
+			const plot = this.querySelector<HTMLElement>('[data-plot]')!;
+			const range = this.querySelector<HTMLInputElement>('[data-tasa]')!;
+			range.addEventListener('input', () => {
+				this.tasa = Number(range.value);
+				this.render();
+			});
+			const scrub = (ev: PointerEvent) => {
+				const rect = plot.getBoundingClientRect();
+				const { x, m, width } = lineChartGeometry(fisherSpec(this.tasa, this.width));
+				const sx = ((ev.clientX - rect.left) / rect.width) * width;
+				if (sx < m.left || sx > width - m.right) return;
+				this.tasa = Math.min(0.25, Math.max(0, Math.round(x.invert(sx) / 0.0025) * 0.0025));
+				range.value = String(this.tasa);
+				this.render();
+			};
+			plot.addEventListener('pointermove', scrub);
+			plot.addEventListener('pointerdown', scrub);
+			new ResizeObserver(() => {
+				const w = Math.round(Math.min(720, Math.max(320, plot.clientWidth)));
+				if (Math.abs(w - this.width) > 8) {
+					this.width = w;
+					this.render();
+				}
+			}).observe(plot);
+		}
+		render() {
+			this.querySelector<HTMLElement>('[data-plot]')!.innerHTML = lineChartSVG(
+				fisherSpec(this.tasa, this.width)
+			);
+			const d = fisherDatos(this.tasa);
+			this.querySelector('[data-tasa-out]')!.textContent = pct(this.tasa, 2);
+			this.querySelector<HTMLInputElement>('[data-tasa]')!.setAttribute('aria-valuetext', pct(this.tasa, 2));
+			this.querySelector('[data-va]')!.textContent = num(d.va);
+			this.querySelector('[data-vb]')!.textContent = num(d.vb);
+			this.querySelector('[data-van-elige]')!.textContent = d.vanElige;
+			const v = this.querySelector<HTMLElement>('[data-veredicto]')!;
+			v.dataset.ok = d.coinciden ? 'si' : 'no';
+			v.textContent = d.coinciden
+				? 'A esta tasa los dos criterios coinciden.'
+				: 'A esta tasa los criterios se contradicen: hay que seguir al VAN.';
+		}
+	}
+	customElements.define('fisher-van', FisherVan);
+</script>
+
+<style>
+	fisher-van {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+	.sub {
+		font-size: 0.8125rem;
+		font-weight: 500;
+		color: var(--text-2);
+	}
+	.viz-veredicto {
+		margin: 0.75rem 0 0;
+		padding: 0.5rem 0.75rem;
+		border-radius: var(--radius);
+		font-weight: 600;
+		font-size: 0.9375rem;
+		border-left: 4px solid var(--tone-def-bd);
+		background: var(--tone-def-bg);
+	}
+	.viz-veredicto[data-ok='no'] {
+		border-left-color: var(--tone-err-bd);
+		background: var(--tone-err-bg);
+	}
+</style>

@@ -1,0 +1,137 @@
+---
+title: Inflación
+description: Cuándo la inflación afecta la rentabilidad, cómo trabajar en moneda constante, el efecto de los activos monetarios y de la deuda a tasa fija, y la diferencia entre TIR nominal y real.
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import { inflacion as f } from '../../../../data/cap15';
+import { pct, num } from '../../../../lib/format';
+import { realRate } from '../../../../lib/finance';
+
+La **inflación** es un alza sostenida del nivel general de precios. Si todos los componentes del flujo, incluida la tasa de descuento, se ajustaran en la misma proporción, la rentabilidad no cambiaría: numerador y denominador se corrigen por el mismo factor.
+
+<Atencion titulo="El problema son los precios relativos">
+La inflación afecta la rentabilidad cuando **no todo se ajusta en la misma proporción**. Ahí cambian los precios relativos, y eso sí cambia el resultado del proyecto.
+</Atencion>
+
+Una inversión es sacrificar consumo hoy para consumir más mañana. Lo relevante, entonces, son los **flujos reales**: los valores nominales no miden cambios en la riqueza, que es lo que busca el VAN. En economías con inflación los flujos se expresan en **moneda constante**, con el poder adquisitivo del momento cero.
+
+Hay que distinguir la inflación de los **cambios reales** en la estructura de costos o ingresos. Los costos de un proyecto pueden variar por motivos que nada tienen que ver con la inflación general, y no siempre es posible trasladarlos al precio. En un proyecto minero, por ejemplo, el precio del metal se fija internacionalmente, sin importar qué pase con los costos internos. Ese cambio de precios relativos debe incorporarse a la evaluación.
+
+## Flujos homogéneos
+
+La inversión, los flujos y la tasa de descuento tienen que estar en la **misma moneda**. Lo más simple es usar los precios vigentes al momento de evaluar y aplicar directamente la fórmula del VAN.
+
+Si los flujos ya incluyen la inflación esperada, tanto en ingresos como en egresos, el VAN se calcula así:
+
+<Formula id="van-inflacion" />
+
+## Activos monetarios en la inversión
+
+La fórmula anterior supone que **toda** la inversión es no monetaria. Muchos proyectos, sin embargo, invierten en capital de trabajo que pierde poder adquisitivo con la inflación.
+
+<Definicion termino="Activos monetarios y no monetarios">
+**No monetarios**: bienes reales que conservan su valor real con inflación (inventarios, equipos, deuda en moneda extranjera). **Monetarios**: los que lo pierden (efectivo, cuentas por cobrar o por pagar en moneda nacional).
+</Definicion>
+
+Cuando parte de la inversión es monetaria, en cada período posterior hay una **pérdida por inflación** que debe descontarse del flujo:
+
+<Formula id="van-monetarios" />
+
+Al restar esa pérdida, el numerador queda expresado en moneda real del momento cero. La TIR se calcula igual: igualando este VAN a cero.
+
+## Deuda a tasa fija con inflación
+
+Si parte de la inversión se financia con un préstamo a **tasa de interés nominal fija**, la inflación genera dos ganancias para el proyecto:
+
+- los **intereses** fijos se abaratan en términos reales;
+- la **devolución del capital**, al ser una cantidad fija pagada en el futuro, también.
+
+Si la tasa del préstamo fuera real (por encima de la variación de precios), este efecto desaparecería. No interesa si el prestamista incluyó sus propias expectativas de inflación en la tasa: lo que interesa es expresar los flujos en términos reales.
+
+<Ejemplo titulo="Préstamo del 20% de la inversión, al 15% anual, con inflación del 10%">
+
+<Tabla
+	titulo="Flujo del proyecto"
+	primera="Período"
+	columnas={['0', '1', '2', '3']}
+	separarCero
+	filas={[{ label: 'Flujo neto', valores: f.proyecto }]}
+/>
+
+El 20% de la inversión (${num(f.prestamo)}) se financia con un préstamo al {pct(f.j, 0)} anual, con intereses pagaderos cada año y devolución total al final del año 3:
+
+<Tabla
+	titulo="Flujo del financiamiento (moneda corriente)"
+	primera="Período"
+	columnas={['Intereses', 'Amortización', 'Préstamo', 'Flujo total']}
+	filas={f.filasFin.map((r) => ({
+		label: String(r.periodo),
+		valores: [r.intereses || null, r.amortizacion || null, r.prestamo || null, r.total],
+	}))}
+/>
+
+Para llevar esos pagos a moneda del momento cero, cada uno se divide por $$(1{,}10)^t$$:
+
+$$
+200 + \frac{-30}{1{,}10} + \frac{-30}{1{,}10^2} + \frac{-230}{1{,}10^3} = 200 - 27{,}27 - 24{,}79 - 172{,}80
+$$
+
+<Tabla
+	titulo="Flujo combinado en moneda constante"
+	primera="Período"
+	columnas={['Flujo del proyecto', 'Financiamiento', 'Flujo neto']}
+	decimales={2}
+	filas={f.proyecto.map((p, t) => ({ label: String(t), valores: [p, f.real[t], f.neto[t]] }))}
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Intereses del año 1 en moneda constante', libro: f.libro.real[1], calculado: f.real[1], decimales: 2 },
+		{ que: 'Flujo neto del año 1', libro: f.libro.neto[1], calculado: f.neto[1], decimales: 2 },
+		{ que: 'Intereses del año 2 en moneda constante', libro: f.libro.real[2], calculado: f.real[2], decimales: 2 },
+		{ que: 'Pago del año 3 en moneda constante', libro: f.libro.real[3], calculado: f.real[3], decimales: 2 },
+	]}
+>
+Es un error de cálculo: 30 / 1,10 = 27,27.
+</Verificacion>
+
+<Resultado etiqueta="Efecto del financiamiento" valor="Ganancia por inflación" nota="El VAN de este flujo es mayor que el del proyecto original: los intereses fijos y la devolución diferida del capital se pagan con pesos que valen menos. En general hay que comparar las ganancias sobre el capital con las pérdidas por los intereses." />
+
+</Ejemplo>
+
+Generalizando el caso de un préstamo que se devuelve al final:
+
+<Formula id="van-prestamo-inflacion" />
+
+<Errata>
+En la ecuación general del libro la devolución del préstamo aparece **dentro** de la sumatoria, con lo que se restaría en todos los períodos, y la inversión propia figura como $$(I_0 + I_1^p)$$. La forma correcta, coherente con el ejemplo, resta la devolución **una sola vez**, en el período _n_, y descuenta como inversión propia $$I_0 - I_0^p$$. Si el préstamo se devuelve en cuotas, cada amortización se deflacta en su propio período _t_.
+</Errata>
+
+Las variables de financiamiento y de activos monetarios pueden combinarse: basta con reemplazar el _BN<sub>t</sub>_ de una fórmula por el numerador de la otra. Las expectativas de inflación de quienes aportan capital propio se incorporan modificando la **tasa de descuento**, tema del capítulo de costo de capital.
+
+## TIR nominal y TIR real
+
+Con inflación, la TIR calculada sobre flujos nominales es una **tasa nominal** (_r_): no está corregida por la inflación y no mide la rentabilidad real. Separando el factor inflación del factor rendimiento, con $$(1+r)^t = (1+R)^t(1+\phi)^t$$:
+
+<Formula id="tir-real-ecuacion" />
+
+<Formula id="tasa-real" />
+
+<Errata>
+En la ecuación de la TIR real el libro escribe el factor de inflación como $$(1+\phi)$$, sin el exponente _t_. Según la relación que el mismo texto plantea, $$(1+r)^t = (1+R)^t(1+\phi)^t$$, el factor correcto es $$(1+\phi)^t$$.
+</Errata>
+
+<Nota titulo="Ejemplo ilustrativo (no está en el libro)">
+Si un proyecto tiene una TIR nominal del 21% y la inflación esperada es del 10%, su rentabilidad real es $$R = \frac{0{,}21 - 0{,}10}{1{,}10} = 0{,}10$$, es decir, **{pct(realRate(0.21, 0.1), 0)}**, y no el 11% que daría la resta directa.
+</Nota>
+
+Como la TIR se compara con una tasa de corte, otra opción es calcular la tasa **nominal** y compararla con una tasa de corte **incrementada por la inflación**. En cualquier caso, el modelo debe incluir todas las variables que impliquen pérdidas o ganancias por inflación.
