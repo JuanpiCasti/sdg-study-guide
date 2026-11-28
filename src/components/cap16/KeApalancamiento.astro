@@ -1,0 +1,125 @@
+---
+/**
+ * Interactivo: cómo crece el retorno exigido al patrimonio cuando aumenta la
+ * proporción de deuda (beta apalancado + CAPM). Parámetros del ejemplo del libro.
+ */
+import { lineChartSVG } from '../../lib/chart';
+import { DA_MAX, keCalculo, keDatos, keSpec, type ParamsKe } from '../../lib/cap16';
+import { num, pct } from '../../lib/format';
+import { RF, RM, kePatrimonio } from '../../data/cap16';
+
+const params: ParamsKe = { rf: RF, rm: RM, betaSD: kePatrimonio.betaSD, t: kePatrimonio.t };
+const inicial = kePatrimonio.deuda / kePatrimonio.activos;
+const svg = lineChartSVG(keSpec(params, inicial));
+const d = keDatos(params, inicial);
+const calc = keCalculo(params, inicial);
+---
+
+<ke-apalancamiento class="viz not-content" data-params={JSON.stringify(params)} data-inicial={inicial}>
+	<div class="viz-controls">
+		<label>
+			Deuda / activos
+			<input
+				type="range"
+				data-da
+				min="0"
+				max={DA_MAX}
+				step="0.01"
+				value={inicial}
+				aria-valuetext={pct(inicial, 0)}
+			/>
+			<output data-da-out class="num">{pct(inicial, 0)}</output>
+		</label>
+	</div>
+	<ul class="viz-legend">
+		<li><span class="viz-key s-2"></span>Retorno exigido al patrimonio (beta con deuda)</li>
+		<li><span class="viz-key s-1"></span>Retorno exigido a los activos (beta sin deuda {num(params.betaSD, 1)})</li>
+	</ul>
+	<div class="viz-plot" data-plot set:html={svg} />
+	<dl class="viz-readout">
+		<div><dt>Deuda / patrimonio</dt><dd data-dp>{num(d.dp, 2)}</dd></div>
+		<div><dt>Beta con deuda</dt><dd data-beta>{num(d.betaCD, 2)}</dd></div>
+		<div><dt>Retorno exigido al patrimonio</dt><dd data-ke>{pct(d.ke, 2)}</dd></div>
+		<div><dt>Sobre la tasa de los activos</dt><dd data-extra>+{num((d.ke - d.kActivos) * 100, 2)} pp</dd></div>
+	</dl>
+	<p class="ke-calc" data-calc>{calc.map((c) => <span>{c}</span>)}</p>
+	<p class="viz-caption">
+		Parámetros del ejemplo: tasa libre de riesgo {pct(params.rf, 2)}, retorno de mercado {pct(params.rm, 2)}, impuesto
+		{' '}{pct(params.t, 0)}. Se puede mover el control o recorrer el gráfico.
+	</p>
+</ke-apalancamiento>
+
+<script>
+	import { lineChartSVG, lineChartGeometry } from '../../lib/chart';
+	import { DA_MAX, keCalculo, keDatos, keSpec, type ParamsKe } from '../../lib/cap16';
+	import { num, pct } from '../../lib/format';
+
+	class KeApalancamiento extends HTMLElement {
+		p!: ParamsKe;
+		da = 0.4;
+		width = 560;
+
+		connectedCallback() {
+			this.p = JSON.parse(this.dataset.params!);
+			this.da = Number(this.dataset.inicial);
+			const plot = this.querySelector<HTMLElement>('[data-plot]')!;
+			const range = this.querySelector<HTMLInputElement>('[data-da]')!;
+			range.addEventListener('input', () => {
+				this.da = Number(range.value);
+				this.render();
+			});
+			const scrub = (ev: PointerEvent) => {
+				const rect = plot.getBoundingClientRect();
+				const { x, m, width } = lineChartGeometry(keSpec(this.p, this.da, this.width));
+				const sx = ((ev.clientX - rect.left) / rect.width) * width;
+				if (sx < m.left || sx > width - m.right) return;
+				this.da = Math.min(DA_MAX, Math.max(0, Math.round(x.invert(sx) * 100) / 100));
+				range.value = String(this.da);
+				this.render();
+			};
+			plot.addEventListener('pointermove', scrub);
+			plot.addEventListener('pointerdown', scrub);
+			new ResizeObserver(() => {
+				const w = Math.round(Math.min(720, Math.max(320, plot.clientWidth)));
+				if (Math.abs(w - this.width) > 8) {
+					this.width = w;
+					this.render();
+				}
+			}).observe(plot);
+		}
+
+		render() {
+			const plot = this.querySelector<HTMLElement>('[data-plot]')!;
+			plot.innerHTML = lineChartSVG(keSpec(this.p, this.da, this.width));
+			const d = keDatos(this.p, this.da);
+			this.querySelector('[data-da-out]')!.textContent = pct(this.da, 0);
+			this.querySelector<HTMLInputElement>('[data-da]')!.setAttribute('aria-valuetext', pct(this.da, 0));
+			this.querySelector('[data-dp]')!.textContent = num(d.dp, 2);
+			this.querySelector('[data-beta]')!.textContent = num(d.betaCD, 2);
+			this.querySelector('[data-ke]')!.textContent = pct(d.ke, 2);
+			this.querySelector('[data-extra]')!.textContent = `+${num((d.ke - d.kActivos) * 100, 2)} pp`;
+			this.querySelector('[data-calc]')!.innerHTML = keCalculo(this.p, this.da)
+				.map((c) => `<span>${c}</span>`)
+				.join('');
+		}
+	}
+	customElements.define('ke-apalancamiento', KeApalancamiento);
+</script>
+
+<style>
+	ke-apalancamiento {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+	.ke-calc {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		margin: 0.75rem 0 0;
+		font-size: 0.875rem;
+		color: var(--sl-color-text);
+		font-variant-numeric: tabular-nums;
+	}
+</style>

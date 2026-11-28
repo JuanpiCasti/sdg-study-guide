@@ -1,0 +1,40 @@
+---
+/** La tasa ponderada converge a la tasa exigida a los activos a medida que se amortiza el crédito. */
+import { lineChartSVG } from '../../lib/chart';
+import { pct } from '../../lib/format';
+import { ccppAmortizacion as c } from '../../data/cap16';
+
+const filas = [c.inicio, ...c.anios];
+const svg = lineChartSVG({
+	title: 'Tasa ponderada de cada año frente a la tasa exigida a los activos',
+	height: 290,
+	margin: { left: 64, right: 24 },
+	xDomain: [0, 10],
+	yDomain: [0.13, 0.142],
+	xTicks: filas.map((f) => f.t),
+	yTicks: [0.13, 0.132, 0.134, 0.136, 0.138, 0.14, 0.142],
+	xFormat: (v) => (v === 0 ? 'Inicio' : String(v)),
+	yFormat: (v) => pct(v, 1),
+	xLabel: 'Año',
+	yLabel: 'Tasa',
+	series: [{ id: 'wacc', label: 'Tasa ponderada', cls: 's-1', points: filas.map((f) => [f.t, f.tasa]) }],
+	hlines: [{ y: c.kActivos, cls: 's-muted' }],
+	vlines: [{ x: c.n, cls: 's-muted', label: 'Deuda pagada' }],
+	dots: [
+		{ x: 0, y: c.inicio.tasa, cls: 's-1', label: pct(c.inicio.tasa, 2), dx: 8, dy: 16 },
+		{ x: 4, y: c.anios[3].tasa, cls: 's-1', label: pct(c.anios[3].tasa, 2), dx: 8, dy: 16 },
+	],
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>Tasa ponderada de cada año</li>
+		<li><span class="viz-key s-muted"></span>Tasa exigida a los activos ({pct(c.kActivos, 0)})</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Con cada cuota baja la deuda y sube la proporción de patrimonio, así que la tasa ponderada cambia todos los
+		años. Cuando el crédito termina de pagarse, coincide con la tasa exigida a los activos.
+	</figcaption>
+</figure>

@@ -1,0 +1,124 @@
+---
+/** Los cuatro escenarios de evaluación y la tasa que corresponde a cada uno. */
+const ramas = [
+	{
+		t: 'Empresa en funcionamiento',
+		hojas: [
+			{ id: 'A', t: 'Con capital propio (o con un crédito específico)', tasa: 'Tasa exigida a los activos (CAPM con beta sin deuda); con crédito, VAN ajustado' },
+			{ id: 'B', t: 'Con estructura de endeudamiento óptima', tasa: 'Costo promedio ponderado (tasa corporativa), si el proyecto tiene el riesgo del negocio' },
+		],
+	},
+	{
+		t: 'Inversionista particular',
+		hojas: [
+			{ id: 'C', t: 'Con capital propio', tasa: 'Tasa exigida a los activos (CAPM con beta sin deuda)' },
+			{ id: 'D', t: 'Con crédito bancario', tasa: 'VAN ajustado: proyecto puro a la tasa de los activos y deuda a la tasa de la deuda' },
+		],
+	},
+];
+---
+
+<div class="esc not-content" role="group" aria-label="Escenarios en la evaluación de un proyecto">
+	<p class="esc-raiz">Evaluación del proyecto</p>
+	<div class="esc-ramas">
+		{
+			ramas.map((r) => (
+				<section class="esc-rama">
+					<p class="esc-rama-t">{r.t}</p>
+					<ul>
+						{r.hojas.map((h) => (
+							<li>
+								<span class="esc-id">{h.id}</span>
+								<span class="esc-hoja">
+									<strong>{h.t}</strong>
+									<span class="esc-tasa">{h.tasa}</span>
+								</span>
+							</li>
+						))}
+					</ul>
+				</section>
+			))
+		}
+	</div>
+</div>
+
+<style>
+	.esc {
+		margin: 1.25rem 0;
+	}
+	.esc-raiz {
+		display: inline-block;
+		margin: 0 0 0.75rem;
+		padding: 0.3rem 0.8rem;
+		border-radius: var(--radius);
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+		font-weight: 700;
+		font-size: 0.9375rem;
+	}
+	.esc-ramas {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+		gap: 1rem;
+	}
+	.esc-rama {
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 0.9rem 1rem 1rem;
+	}
+	.esc-rama-t {
+		margin: 0 0 0.5rem;
+		font-weight: 700;
+		color: var(--sl-color-white);
+	}
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0 0 0 0.9rem;
+		border-left: 2px solid var(--sl-color-accent);
+	}
+	li {
+		position: relative;
+		display: flex;
+		gap: 0.6rem;
+		align-items: flex-start;
+		margin: 0.6rem 0 !important;
+		padding-left: 0.9rem;
+	}
+	li::before {
+		content: '';
+		position: absolute;
+		left: -0.9rem;
+		top: 0.8rem;
+		width: 1.4rem;
+		height: 2px;
+		background: var(--sl-color-accent);
+	}
+	.esc-id {
+		flex: none;
+		display: inline-grid;
+		place-items: center;
+		width: 1.6rem;
+		height: 1.6rem;
+		border-radius: 50%;
+		background: var(--surface-2);
+		border: 1px solid var(--rule);
+		font-weight: 700;
+		font-size: 0.875rem;
+		color: var(--sl-color-white);
+	}
+	.esc-hoja {
+		display: flex;
+		flex-direction: column;
+		gap: 0.1rem;
+		font-size: 0.9rem;
+		color: var(--sl-color-white);
+	}
+	.esc-hoja strong {
+		font-weight: 600;
+	}
+	.esc-tasa {
+		font-size: 0.8125rem;
+		color: var(--text-2);
+	}
+</style>

@@ -1,0 +1,44 @@
+---
+/** VAN de los proyectos A y B según la tasa de descuento: el orden se invierte en 15%. */
+import { lineChartSVG, sample } from '../../lib/chart';
+import { npv } from '../../lib/finance';
+import { num, pct } from '../../lib/format';
+import { proyectosAB as p } from '../../data/cap16';
+
+const dom: [number, number] = [0, 0.4];
+const svg = lineChartSVG({
+	title: 'VAN de los proyectos A y B según la tasa de descuento',
+	height: 320,
+	margin: { left: 76, right: 96 },
+	xDomain: dom,
+	yDomain: [-200000, 500000],
+	xTicks: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4],
+	yTicks: [-200000, -100000, 0, 100000, 200000, 300000, 400000, 500000],
+	xFormat: (v) => pct(v, 0),
+	yFormat: (v) => num(v),
+	xLabel: 'Tasa de descuento',
+	yLabel: 'VAN ($)',
+	bands: [{ x0: 0, x1: p.fisher, label: 'El VAN elige B; la TIR, A' }],
+	series: [
+		{ id: 'A', label: 'Proyecto A', cls: 's-1', points: sample((r) => npv(r, p.A), dom, 160) },
+		{ id: 'B', label: 'Proyecto B', cls: 's-2', points: sample((r) => npv(r, p.B), dom, 160) },
+	],
+	dots: [
+		{ x: p.fisher, y: npv(p.fisher, p.A), cls: 's-ink', label: `Igual VAN en ${pct(p.fisher, 0)}`, dx: 8, dy: -12 },
+		{ x: p.tirB, y: 0, cls: 's-2', label: `TIR B ${pct(p.tirB, 1)}`, anchor: 'end', dx: -8, dy: 18 },
+		{ x: p.tirA, y: 0, cls: 's-1', label: `TIR A ${pct(p.tirA, 1)}`, anchor: 'end', dx: -8, dy: -10 },
+	],
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>Proyecto A (invierte $200.000)</li>
+		<li><span class="viz-key s-2"></span>Proyecto B (invierte $540.000)</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Por debajo de {pct(p.fisher, 0)} el proyecto B tiene más VAN; por encima, A. La TIR prefiere siempre A,
+		pero cuál conviene depende de la tasa que corresponda a su riesgo.
+	</figcaption>
+</figure>

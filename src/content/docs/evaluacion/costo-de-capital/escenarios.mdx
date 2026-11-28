@@ -1,0 +1,189 @@
+---
+title: Escenarios de evaluación
+description: Qué tasa corresponde según quién invierte (una empresa o un inversionista particular) y cómo se financia, con el VAN ajustado y la regla de qué tasa va con qué flujo.
+sidebar:
+  label: Escenarios de evaluación
+  order: 5
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import Escenarios from '../../../../components/cap16/Escenarios.astro';
+import { escenarioD as d } from '../../../../data/cap16';
+import { num, pct, money } from '../../../../lib/format';
+
+export const anios = ['Año 0', 'Año 1', 'Año 2', 'Año 3', 'Año 4', 'Año 5'];
+export const op = (xs) => [null, ...xs];
+
+El origen del proyecto cambia la forma de estimar su costo de capital. No es lo mismo un proyecto dentro de una empresa que ya opera que el de un inversionista particular, ni un proyecto financiado con recursos propios que uno con deuda. Hay cuatro escenarios:
+
+<Escenarios />
+
+## A: empresa en funcionamiento con capital propio
+
+Si la empresa **no tiene deuda** y financia el proyecto íntegramente con recursos propios, el costo de capital se estima con el **retorno de los activos**, por ejemplo con el [CAPM](/evaluacion/costo-de-capital/capm/) y un beta sin deuda (beta de los activos).
+
+El caso cambia si la empresa tiene una deuda **transitoria**, que no es su estructura óptima de largo plazo, o si pide un **crédito específico** para el proyecto a un plazo conocido. Podría pensarse que la tasa relevante es el costo promedio ponderado, pero cada vez que se amortiza capital la relación deuda/activos baja, la de patrimonio/activos sube y la tasa ponderada cambia. Cuando la deuda se termina de pagar, activos y patrimonio son iguales y la tasa ponderada coincide con la exigida a los activos.
+
+Por eso, aun con un crédito específico, los analistas coinciden en que la tasa relevante es la **exigida a los activos**. El ejemplo numérico está en [costo promedio ponderado](/evaluacion/costo-de-capital/costo-promedio-ponderado/#los-ponderadores-cambian-al-amortizar-la-deuda). Para no depender de una tasa que cambia cada año, se puede usar el VAN ajustado, como en el escenario D.
+
+## B: empresa con estructura de endeudamiento óptima
+
+Si la empresa mantiene en forma permanente un nivel de deuda de largo plazo elegido para maximizar su valor, las relaciones deuda/activos y patrimonio/activos son **estables**. En ese caso, la tasa corporativa calculada como **costo promedio ponderado** puede ser representativa.
+
+La teoría financiera indica que una empresa con deuda vale más que una sin deuda, por el valor presente del **ahorro tributario** de los intereses. Pero hay un límite: si no, siempre convendría financiarse 100% con deuda.
+
+<Definicion termino="Estructura de endeudamiento óptima">
+El nivel de deuda que maximiza el valor de la empresa. Es una deuda **libre de riesgo**: totalmente controlable, con una probabilidad de quiebra muy cercana a cero. En ese nivel, endeudarse es barato, permite operar con normalidad y crecer, y traslada parte del riesgo a quien presta.
+</Definicion>
+
+Por encima del óptimo, la empresa **pierde valor** porque crecen los costos asociados a la posibilidad de quiebra:
+
+- la deuda se encarece y el acceso a nuevos créditos se restringe;
+- los clientes cambian de marca por falta de garantías;
+- los trabajadores valiosos se van por temor a perder su empleo;
+- los competidores aprovechan para comprar barato a una empresa en problemas;
+- los proveedores dejan de abastecer;
+- la empresa termina financiándose con documentos de corto plazo, más caros y con plazos de pago más exigentes.
+
+Aun con la estructura óptima, hay que mirar el **riesgo del proyecto**. La tasa corporativa es una buena aproximación si el proyecto se parece al negocio actual: comprar un competidor, lanzar un producto similar, un cambio tecnológico o una ampliación. Si el proyecto no tiene relación con la industria de la empresa, su riesgo es distinto y la tasa corporativa puede llevar a aprobar un proyecto muy riesgoso y rechazar uno de bajo riesgo (ver [tasa corporativa](/evaluacion/costo-de-capital/costo-promedio-ponderado/#tasa-corporativa-ccpp-frente-a-capm)).
+
+## C: inversionista particular con capital propio
+
+Es el escenario más simple. Sin deuda, el retorno exigido a los activos es el mismo que el exigido al patrimonio, y se estima la tasa del **proyecto puro**. La mayoría de los analistas usa el CAPM con el **beta desapalancado** (beta de los activos) de la industria.
+
+## D: inversionista particular con crédito bancario
+
+Más que discutir cuál sería la tasa ponderada (que con un crédito específico tiende a la de los activos, como en el escenario A), conviene construir **por separado** el flujo de la operación y el del financiamiento, descontar cada uno a su tasa y sumar los dos resultados: el **VAN ajustado**.
+
+<Formula id="van-ajustado" />
+
+<Ejemplo titulo="Proyecto de $120.000 financiado 40% con un crédito al 10%">
+
+**Paso 1. El proyecto puro.** Se arma el flujo sin ningún efecto del financiamiento y se descuenta a la tasa exigida a los activos, {pct(d.k0, 0)}. El impuesto es {pct(d.t, 0)}.
+
+<Tabla
+	primera="Flujo del proyecto"
+	columnas={anios}
+	separarCero
+	filas={[
+		{ label: 'Ventas', valores: op(d.ventas) },
+		{ label: 'Costo de venta', valores: op(d.costoVenta) },
+		{ label: 'Gastos de administración', valores: op(d.gastosAdm) },
+		{ label: 'Depreciación', valores: op(d.dep) },
+		{ label: 'Utilidad antes de impuestos', valores: op(d.uai), tipo: 'subtotal' },
+		{ label: `Impuestos (${pct(d.t, 0)})`, valores: op(d.imp) },
+		{ label: 'Utilidad después de impuestos', valores: op(d.udi), tipo: 'subtotal' },
+		{ label: 'Depreciación (se suma de nuevo)', valores: op(d.dep.map((x) => -x)) },
+		{ label: 'Inversión', valores: [d.inversion, null, null, null, null, null] },
+		{ label: 'Flujo neto del proyecto puro', valores: d.flujo, tipo: 'total' },
+	]}
+/>
+
+<Resultado etiqueta={`VAN del proyecto puro al ${pct(d.k0, 0)}`} valor={money(d.vanProyecto)} />
+
+**Paso 2. El crédito.** El inversionista aporta el 60% ({money(d.aporte)}) y pide prestado el 40% restante, {money(d.prestamo)}, a cinco años y al {pct(d.kd, 0)} anual, con cuotas iguales de {money(d.cuota)}.
+
+<Tabla
+	primera="Año"
+	columnas={['Saldo inicial', 'Cuota', 'Intereses', 'Amortización']}
+	filas={d.filas.map((f) => ({ label: String(f.t), valores: [f.saldoInicial, f.cuota, f.interes, f.amortizacion] }))}
+/>
+
+**Paso 3. El flujo de la deuda.** Los intereses son un gasto deducible: generan un ahorro de impuestos del {pct(d.t, 0)}. La amortización no afecta el impuesto. El préstamo entra como ingreso en el momento cero.
+
+<Tabla
+	primera="Flujo de la deuda"
+	columnas={anios}
+	separarCero
+	filas={[
+		{ label: 'Gastos financieros', valores: op(d.gastosFin) },
+		{ label: `Ahorro tributario (${pct(d.t, 0)})`, valores: op(d.ahorro) },
+		{ label: 'Resultado después de impuesto', valores: op(d.rdi), tipo: 'subtotal' },
+		{ label: 'Amortización de capital', valores: op(d.amort) },
+		{ label: 'Préstamo', valores: [d.prestamo, null, null, null, null, null] },
+		{ label: 'Flujo neto de la deuda', valores: d.flujoDeuda, tipo: 'total' },
+	]}
+/>
+
+Este flujo se descuenta a la tasa de la deuda, {pct(d.kd, 0)}. Como ya incluye el ahorro tributario, se usa la tasa **antes** de impuesto: el beneficio fiscal va en el flujo, no en la tasa. Por eso el VAN de la deuda es igual al valor presente del ahorro tributario ({num(d.vaAhorro)}).
+
+<Resultado etiqueta={`VAN de la deuda al ${pct(d.kd, 0)}`} valor={money(d.vanDeuda)} />
+
+**Paso 4. El VAN ajustado.** Los dos VAN están en moneda de hoy, así que se suman:
+
+<Tabla
+	primera="Componente"
+	columnas={['Tasa', 'VAN']}
+	contable={false}
+	filas={[
+		{ label: 'Proyecto puro', valores: [pct(d.k0, 0), num(d.vanProyecto)] },
+		{ label: 'Deuda', valores: [pct(d.kd, 0), num(d.vanDeuda)] },
+		{ label: 'VAN ajustado', valores: ['', num(d.vanAjustado)], tipo: 'resultado' },
+	]}
+/>
+
+<Resultado etiqueta="VAN ajustado" valor={money(d.vanAjustado)} nota="El proyecto ya es rentable por sí mismo; el financiamiento le agrega el valor del ahorro tributario." />
+
+<Verificacion
+	chequeos={[
+		...d.libro.uai.map((v, k) => ({ que: `Utilidad antes de impuestos del año ${k + 1}`, libro: v, calculado: d.uai[k] })),
+		...d.libro.flujo.map((v, k) => ({ que: `Flujo neto del proyecto, año ${k}`, libro: v, calculado: d.flujo[k] })),
+		{ que: 'VAN del proyecto puro', libro: d.libro.vanProyecto, calculado: d.vanProyecto },
+		...d.libro.gastosFin.map((v, k) => ({ que: `Gastos financieros del año ${k + 1}`, libro: v, calculado: d.gastosFin[k] })),
+		...d.libro.ahorro.map((v, k) => ({ que: `Ahorro tributario del año ${k + 1}`, libro: v, calculado: d.ahorro[k] })),
+		...d.libro.amort.map((v, k) => ({ que: `Amortización del año ${k + 1}`, libro: v, calculado: d.amort[k] })),
+		...d.libro.flujoDeuda.map((v, k) => ({ que: `Flujo neto de la deuda, año ${k}`, libro: v, calculado: d.flujoDeuda[k] })),
+		{ que: 'VAN de la deuda', libro: d.libro.vanDeuda, calculado: d.vanDeuda },
+		{ que: 'VAN ajustado', libro: d.libro.vanAjustado, calculado: d.vanAjustado },
+	]}
+/>
+
+<Errata titulo="Detalles de presentación">
+- En el texto que sigue a las tablas, el libro da un VAN ajustado de $22.359; su propia tabla muestra el valor correcto, $22.340, que es la suma de los dos VAN.
+- En la tabla del flujo de la deuda, los encabezados de columna están corridos un año: los gastos financieros aparecen bajo "Año 0" a "Año 4", cuando corresponden a los años 1 a 5.
+</Errata>
+
+</Ejemplo>
+
+Separar los dos flujos aísla el efecto operacional del financiero y muestra cuánto valor agrega (o quita) la estructura de deuda elegida. Podría pensarse que cuanto más crédito, mayor el VAN de la deuda; pero, como en el escenario B, existe un óptimo: pasado ese nivel, el riesgo de quiebra afecta al propio flujo del proyecto. El tema se amplía en [VAN y TIR ajustados](/evaluacion/criterios/van-y-tir-ajustados/).
+
+## Qué tasa va con qué flujo
+
+Cada flujo tiene que descontarse a la tasa que corresponde a los fondos que contiene:
+
+| Flujo | Qué contiene | Tasa de descuento |
+| --- | --- | --- |
+| **Proyecto puro** (de los activos) | Operación, inversiones y valor de desecho, sin préstamo ni intereses | **Tasa exigida a los activos**, $$k_0$$: CAPM con beta sin deuda. El CCPP, solo si la empresa tiene una estructura de deuda óptima y permanente (escenario B) |
+| **Deuda** | Préstamo, intereses netos del ahorro tributario y amortizaciones | **Tasa de la deuda** antes de impuesto, $$k_d$$ |
+| **Inversionista** (del patrimonio) | Proyecto puro más deuda | **Tasa exigida al patrimonio**, $$k_e$$: CAPM con beta con deuda |
+
+En el ejemplo del escenario D, el flujo del inversionista es la suma de los otros dos. Lo que el inversionista pone en el momento cero es solo su aporte de {money(d.aporte)}:
+
+<Tabla
+	primera="Flujo"
+	columnas={anios}
+	separarCero
+	filas={[
+		{ label: 'Proyecto puro', valores: d.flujo },
+		{ label: 'Deuda', valores: d.flujoDeuda },
+		{ label: 'Inversionista', valores: d.inversionista, tipo: 'total' },
+	]}
+/>
+
+Ese flujo ya contiene la deuda: el préstamo, los intereses y su ahorro tributario, y las amortizaciones. Por eso se descuenta a $$k_e$$, el retorno exigido a los recursos propios, que con 40% de deuda es **mayor** que el 13% exigido a los activos (ver [costo del patrimonio](/evaluacion/costo-de-capital/costo-del-patrimonio/)). El ejemplo del libro no informa $$k_e$$ y evalúa el caso con el VAN ajustado, que no lo necesita.
+
+<Atencion titulo="El flujo del inversionista nunca se descuenta al CCPP">
+El costo promedio ponderado ya incorpora la deuda: su costo después de impuesto, ponderado por su peso. El flujo del inversionista también la incorpora: el préstamo, los intereses, el ahorro tributario y las amortizaciones. Descontar uno con el otro cuenta **dos veces** el financiamiento, y el beneficio tributario de los intereses aparece en la tasa y en el flujo a la vez. El CCPP va con el flujo del proyecto puro; el flujo del inversionista va con $$k_e$$.
+</Atencion>
+
+<Puente titulo="Puente con la cursada: el flujo de fondos y su tasa">
+El flujo de fondos que se arma en la cursada, con préstamo, intereses y amortización de la deuda, es el **flujo del inversionista**. Según el libro, se descuenta a la **tasa exigida al patrimonio** ($$K_e$$, con el beta apalancado y, si corresponde, el riesgo país). El WACC se usa solo con el flujo **sin** financiamiento. Una planilla que descuenta el flujo del inversionista al WACC cuenta dos veces el efecto de la deuda.
+</Puente>
