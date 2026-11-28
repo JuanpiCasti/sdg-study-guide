@@ -1,0 +1,107 @@
+---
+/**
+ * Costo por tonelada de abastecerse desde predios cada vez más lejanos:
+ * costo marginal de cada fuente (escalones) y costo medio acumulado.
+ */
+import { esc, linear } from '../../lib/chart';
+import { money, num } from '../../lib/format';
+import { remolacha as rm } from '../../data/cap09';
+
+const W = 560;
+const H = 300;
+const m = { top: 26, right: 112, bottom: 46, left: 56 };
+const qMax = rm.filas[rm.filas.length - 1].qAcum;
+const x = linear([0, qMax], [m.left, W - m.right]);
+const y = linear([140, 240], [H - m.bottom, m.top]);
+const f = (v: number) => Math.round(v * 10) / 10;
+
+/** Costo total de las primeras q toneladas, comprando primero a la fuente más cercana. */
+const costoTotal = (q: number) => {
+	let resto = q;
+	let ct = 0;
+	for (const r of rm.filas) {
+		const tomar = Math.min(resto, r.produccion);
+		ct += tomar * r.marginal;
+		resto -= tomar;
+		if (resto <= 0) break;
+	}
+	return ct;
+};
+
+const parts: string[] = [];
+for (const t of [140, 160, 180, 200, 220, 240]) {
+	parts.push(
+		`<line class="viz-grid" x1="${m.left}" x2="${W - m.right}" y1="${f(y(t))}" y2="${f(y(t))}"/>`,
+		`<text class="viz-tick" x="${m.left - 8}" y="${f(y(t))}" text-anchor="end" dominant-baseline="middle">${esc(money(t))}</text>`
+	);
+}
+for (const t of [0, 50, 100, 150, 200, 250, 300]) {
+	parts.push(`<text class="viz-tick" x="${f(x(t))}" y="${H - m.bottom + 18}" text-anchor="middle">${num(t)}</text>`);
+}
+parts.push(
+	`<line class="viz-axis" x1="${m.left}" x2="${W - m.right}" y1="${H - m.bottom}" y2="${H - m.bottom}"/>`,
+	`<text class="viz-axis-label" x="${m.left}" y="${m.top - 10}">Costo por tonelada</text>`,
+	`<text class="viz-axis-label" x="${W - m.right}" y="${H - 6}" text-anchor="end">Toneladas acumuladas</text>`
+);
+
+// Límites entre predios
+let q0 = 0;
+const escalones: string[] = [];
+for (const r of rm.filas) {
+	const xa = f(x(q0));
+	const xb = f(x(r.qAcum));
+	const yy = f(y(r.marginal));
+	escalones.push(`${escalones.length ? 'L' : 'M'}${xa},${yy}L${xb},${yy}`);
+	if (q0 > 0) parts.push(`<line class="separador" x1="${xa}" x2="${xa}" y1="${m.top}" y2="${H - m.bottom}"/>`);
+	parts.push(
+		`<text class="viz-dot-label" x="${f((xa + xb) / 2)}" y="${yy - 8}" text-anchor="middle">${esc(`Predio ${r.nombre}`)}</text>`
+	);
+	q0 = r.qAcum;
+}
+parts.push(`<path class="viz-line s-2" d="${escalones.join('')}"><title>Costo marginal de cada predio</title></path>`);
+
+// Costo medio acumulado
+const pts: string[] = [];
+for (let k = 0; k <= 120; k++) {
+	const q = 1 + ((qMax - 1) * k) / 120;
+	pts.push(`${k ? 'L' : 'M'}${f(x(q))},${f(y(costoTotal(q) / q))}`);
+}
+parts.push(`<path class="viz-line s-1" d="${pts.join('')}"><title>Costo medio acumulado</title></path>`);
+
+// Rótulos finales
+const xEnd = f(x(qMax));
+parts.push(
+	`<circle class="viz-dot s-2" cx="${xEnd}" cy="${f(y(rm.precioPuestoEnPlanta))}" r="5"/>`,
+	`<text class="viz-end-label" x="${xEnd + 10}" y="${f(y(rm.precioPuestoEnPlanta))}" dominant-baseline="middle">${esc(`Marginal ${money(rm.precioPuestoEnPlanta)}`)}</text>`,
+	`<circle class="viz-dot s-1" cx="${xEnd}" cy="${f(y(rm.costoMedio))}" r="5"/>`,
+	`<text class="viz-end-label" x="${xEnd + 10}" y="${f(y(rm.costoMedio))}" dominant-baseline="middle">${esc(`Medio ${money(rm.costoMedio)}`)}</text>`
+);
+
+const svg =
+	`<svg class="viz-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(
+		`Costo por tonelada de remolacha: marginal de ${rm.filas.map((r) => `${money(r.marginal)} en el predio ${r.nombre}`).join(', ')}; costo medio de las ${qMax} toneladas: ${money(rm.costoMedio)}`
+	)}" preserveAspectRatio="xMidYMid meet">` +
+	parts.join('') +
+	'</svg>';
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-2"></span>Costo marginal: lo que cuesta cada tonelada del predio</li>
+		<li><span class="viz-key s-1"></span>Costo medio de todas las toneladas compradas hasta ese punto</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Al sumar predios más lejanos, el costo medio sube más despacio que el marginal. Si el proyecto compra en origen y
+		transporta, paga el medio ({money(rm.costoMedio)}); si compra puesto en planta a un precio único, paga el marginal del
+		último predio ({money(rm.precioPuestoEnPlanta)}) por todas las toneladas.
+	</figcaption>
+</figure>
+
+<style>
+	figure :global(.separador) {
+		stroke: var(--text-3);
+		stroke-width: 1;
+		stroke-dasharray: 3 3;
+	}
+</style>

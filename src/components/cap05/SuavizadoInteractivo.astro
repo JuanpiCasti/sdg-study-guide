@@ -1,0 +1,149 @@
+---
+/**
+ * Interactivo: afinamiento exponencial de la demanda del mercado con α
+ * variable. Muestra el pronóstico de cada año, la desviación típica y el
+ * pronóstico para el año siguiente.
+ */
+import { lineChartSVG } from '../../lib/chart';
+import { suavizadoDatos, suavizadoSpec } from '../../lib/cap05';
+import { num } from '../../lib/format';
+import { mercado } from '../../data/cap05';
+
+interface Props {
+	alfa?: number;
+	caption?: string;
+}
+const { alfa = 0.4, caption } = Astro.props;
+const svg = lineChartSVG(suavizadoSpec(mercado, alfa));
+const d = suavizadoDatos(mercado, alfa);
+const proximo = mercado.anios[mercado.anios.length - 1] + 1;
+---
+
+<suavizado-exponencial class="viz not-content" data-datos={JSON.stringify(mercado)} data-alfa={alfa}>
+	<div class="viz-controls">
+		<label>
+			Constante α
+			<input type="range" data-alfa-in min="0.05" max="0.95" step="0.05" value={alfa} aria-valuetext={num(alfa, 2)} />
+			<output data-alfa-out class="num">{num(alfa, 2)}</output>
+		</label>
+	</div>
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>Demanda real del mercado</li>
+		<li><span class="viz-key s-2"></span>Pronóstico por afinamiento exponencial</li>
+	</ul>
+	<div class="viz-plot" data-plot set:html={svg} />
+	<dl class="viz-readout">
+		<div><dt>Desviación típica</dt><dd data-dt>{num(d.dt, 2)}</dd></div>
+		<div><dt>Pronóstico {proximo}</dt><dd data-prox>{num(d.pron[d.pron.length - 1], 2)}</dd></div>
+		<div><dt>Pronóstico inicial ({mercado.anios[0]})</dt><dd>{num(d.inicial, 2)}</dd></div>
+	</dl>
+	<details class="viz-detalle">
+		<summary>Ver el cálculo año por año</summary>
+		<table class="mini num">
+			<thead><tr><th>Año</th><th>Real</th><th>Pronóstico</th><th>Error</th><th>Error²</th></tr></thead>
+			<tbody data-filas>
+				{
+					d.pron.map((p, k) => (
+						<tr>
+							<td>{mercado.anios[0] + k}</td>
+							<td>{k < mercado.y.length ? num(mercado.y[k]) : ''}</td>
+							<td>{num(p, 2)}</td>
+							<td>{d.err[k] === undefined || d.err[k] === null ? '' : num(d.err[k]!, 2)}</td>
+							<td>{d.err[k] === undefined || d.err[k] === null ? '' : num(d.err[k]! ** 2, 2)}</td>
+						</tr>
+					))
+				}
+			</tbody>
+			<tfoot><tr><th colspan="4">Suma de errores al cuadrado</th><td data-total>{num(d.total, 2)}</td></tr></tfoot>
+		</table>
+	</details>
+	<p class="viz-caption">{caption ?? 'Con α cerca de 1 el pronóstico copia el último dato; con α cerca de 0 casi no reacciona.'}</p>
+</suavizado-exponencial>
+
+<script>
+	import { lineChartSVG } from '../../lib/chart';
+	import { suavizadoDatos, suavizadoSpec, type DatosSuavizado } from '../../lib/cap05';
+	import { num } from '../../lib/format';
+
+	class SuavizadoExponencial extends HTMLElement {
+		datos!: DatosSuavizado;
+		alfa = 0.4;
+		width = 560;
+
+		connectedCallback() {
+			this.datos = JSON.parse(this.dataset.datos!);
+			this.alfa = Number(this.dataset.alfa);
+			const range = this.querySelector<HTMLInputElement>('[data-alfa-in]')!;
+			const plot = this.querySelector<HTMLElement>('[data-plot]')!;
+			range.addEventListener('input', () => {
+				this.alfa = Number(range.value);
+				this.render();
+			});
+			new ResizeObserver(() => {
+				const w = Math.round(Math.min(720, Math.max(320, plot.clientWidth)));
+				if (Math.abs(w - this.width) > 8) {
+					this.width = w;
+					this.render();
+				}
+			}).observe(plot);
+		}
+
+		render() {
+			const d = suavizadoDatos(this.datos, this.alfa);
+			this.querySelector<HTMLElement>('[data-plot]')!.innerHTML = lineChartSVG(
+				suavizadoSpec(this.datos, this.alfa, this.width)
+			);
+			const txt = num(this.alfa, 2);
+			this.querySelector('[data-alfa-out]')!.textContent = txt;
+			this.querySelector<HTMLInputElement>('[data-alfa-in]')!.setAttribute('aria-valuetext', txt);
+			this.querySelector('[data-dt]')!.textContent = num(d.dt, 2);
+			this.querySelector('[data-prox]')!.textContent = num(d.pron[d.pron.length - 1], 2);
+			const y = this.datos.y;
+			this.querySelector('[data-filas]')!.innerHTML = d.pron
+				.map((p, k) => {
+					const e = d.err[k];
+					const has = e !== undefined && e !== null;
+					return `<tr><td>${this.datos.anios[0] + k}</td><td>${k < y.length ? num(y[k]) : ''}</td><td>${num(p, 2)}</td><td>${has ? num(e!, 2) : ''}</td><td>${has ? num(e! * e!, 2) : ''}</td></tr>`;
+				})
+				.join('');
+			this.querySelector('[data-total]')!.textContent = num(d.total, 2);
+		}
+	}
+	customElements.define('suavizado-exponencial', SuavizadoExponencial);
+</script>
+
+<style>
+	suavizado-exponencial {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+	.viz-detalle {
+		margin-top: 0.75rem;
+		font-size: 0.875rem;
+	}
+	.viz-detalle summary {
+		cursor: pointer;
+		color: var(--sl-color-text-accent);
+		font-weight: 600;
+	}
+	.mini {
+		border-collapse: collapse;
+		margin-top: 0.5rem;
+		width: 100%;
+	}
+	.mini :is(th, td) {
+		padding: 0.3rem 0.6rem;
+		text-align: right;
+		border-bottom: 1px solid var(--sl-color-hairline-light);
+	}
+	.mini thead th {
+		color: var(--text-2);
+		font-weight: 600;
+	}
+	.mini tfoot :is(th, td) {
+		font-weight: 700;
+		border-bottom: 0;
+	}
+</style>

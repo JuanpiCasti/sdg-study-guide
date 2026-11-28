@@ -1,0 +1,51 @@
+---
+/** Medida de preferencia de cada localización según el peso K de los factores objetivos. */
+import { lineChartSVG } from '../../lib/chart';
+import { num } from '../../lib/format';
+import { medidaPreferencia } from '../../lib/cap09';
+import { brownGibson as bg } from '../../data/cap09';
+
+const recta = (i: number): [number, number][] => [
+	[0, medidaPreferencia(0, bg.fo[i], bg.fs[i])],
+	[1, medidaPreferencia(1, bg.fo[i], bg.fs[i])],
+];
+const mplCruce = medidaPreferencia(bg.kAB, bg.fo[0], bg.fs[0]);
+
+const svg = lineChartSVG({
+	title: 'Medida de preferencia de localización de A, B y C según el peso de los factores objetivos',
+	height: 300,
+	margin: { left: 56, right: 24 },
+	xDomain: [0, 1],
+	yDomain: [0.2, 0.5],
+	xTicks: [0, 0.2, 0.4, 0.6, 0.8, 1],
+	yTicks: [0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5],
+	xFormat: (v) => num(v, 1),
+	yFormat: (v) => num(v, 2),
+	xLabel: 'K: peso de los factores objetivos',
+	yLabel: 'MPL',
+	endLabels: false,
+	series: [
+		{ id: 'A', label: 'Localización A', cls: 's-2', points: recta(0) },
+		{ id: 'B', label: 'Localización B', cls: 's-1', points: recta(1) },
+		{ id: 'C', label: 'Localización C', cls: 's-muted', points: recta(2) },
+	],
+	vlines: [{ x: bg.K, cls: 'cursor', label: `K = ${num(bg.K, 2)}` }],
+	dots: [
+		{ x: bg.K, y: bg.mpl[1], cls: 's-1', label: `B: ${num(bg.mpl[1], 4)}`, dx: 8, dy: -8 },
+		{ x: bg.kAB, y: mplCruce, cls: 's-ink', label: `K ≈ ${num(bg.kAB, 2)}`, anchor: 'end', dx: -8, dy: 18 },
+	],
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>Localización B</li>
+		<li><span class="viz-key s-2"></span>Localización A</li>
+		<li><span class="viz-key s-muted"></span>Localización C</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		En K = 0 solo cuentan los factores subjetivos (gana B, con FS = {num(bg.fs[1], 4)}); en K = 1 solo los costos (gana A,
+		con FO = {num(bg.fo[0], 4)}). B sigue siendo la elegida mientras los factores objetivos pesen menos de K ≈ {num(bg.kAB, 2)}.
+	</figcaption>
+</figure>

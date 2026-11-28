@@ -1,0 +1,211 @@
+---
+title: Modelos causales
+description: Regresión lineal simple por mínimos cuadrados, coeficiente de determinación, error estándar e intervalo de confianza, tendencia exponencial, regresión múltiple, modelo econométrico e insumo producto.
+sidebar:
+  label: Modelos causales
+  order: 3
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import RegresionChart from '../../../../components/cap05/RegresionChart.astro';
+import { regresion as r } from '../../../../data/cap05';
+import { num, pct } from '../../../../lib/format';
+import { texNum } from '../../../../lib/cap05';
+
+Los modelos causales proyectan el mercado a partir de **antecedentes cuantitativos históricos**, y suponen que los factores que condicionaron el comportamiento pasado de una o más variables se mantendrán estables. Los más usados son el modelo de regresión, el econométrico y el de insumo producto.
+
+El diseño de un modelo causal tiene tres etapas:
+
+1. **Identificar** las variables que se presume que influyen sobre la demanda: el producto bruto, el ingreso disponible, la tasa de natalidad, los permisos de construcción.
+2. **Elegir la relación** que vincula esas causas con el comportamiento del mercado, normalmente una ecuación de primer grado.
+3. **Validar** el modelo, de modo que satisfaga tanto el sentido común como las pruebas estadísticas.
+
+## Regresión lineal
+
+Las causas se tratan como **variables independientes** y lo que se quiere proyectar (la cantidad demandada u otro elemento del mercado) como **variable dependiente**. Un modelo puede tener desde una hasta _n_ variables independientes, pero cuántas se pueden usar depende de cuántas observaciones haya de cada una.
+
+<Definicion termino="Regresión simple y múltiple">
+En la **regresión simple** la variable dependiente se estima a partir de una sola variable independiente; en la **múltiple**, a partir de dos o más. Los valores de las independientes pueden estar dados, pero los de la dependiente se obtienen por muestreo.
+</Definicion>
+
+El primer paso es el **diagrama de dispersión**: cada observación es un punto, con la variable independiente _x_ en el eje horizontal y la dependiente _y_ en el vertical. Si la relación no es lineal, se transforman los valores para que lo sea. Después se busca la recta que mejor se ajusta a los puntos:
+
+<Formula id="c05-recta" />
+
+El criterio de **mínimos cuadrados** elige la recta que minimiza la suma de los desvíos al cuadrado entre los valores reales y los estimados. De esa minimización salen la pendiente y la intersección:
+
+<Formula id="c05-pendiente" />
+
+<Formula id="c05-intercepto" />
+
+<Formula id="c05-pendiente-desvios" />
+
+<Atencion titulo="Tres supuestos que, si fallan, invalidan la proyección">
+Los errores de la regresión deben tener distribución normal, con media cero y varianza constante; no deben estar correlacionados entre sí (si lo están hay **autocorrelación**), y las variables deben comportarse en forma lineal o poder linealizarse. Además, hace falta un número significativo de observaciones para que las conclusiones sean consistentes.
+</Atencion>
+
+<Ejemplo titulo="Tendencia de la demanda 2002–2012">
+
+Para simplificar, el año se reemplaza por el número de observación: _x_ = 1 en 2002, …, _x_ = 11 en 2012. Las medias son $$\bar{x} = 6$$ e $$\bar{y} = {1.210}/{11} = 110$$.
+
+<Tabla
+	titulo="Sumas para la pendiente"
+	primera="Año"
+	contable={false}
+	columnas={['x', 'Demanda y', 'x − x̄', 'y − ȳ', '(x − x̄)(y − ȳ)', '(x − x̄)²', 'y²']}
+	filas={[
+		...r.anios.map((a, k) => ({
+			label: String(a),
+			valores: [r.x[k], r.y[k], r.xc[k], r.y[k] - r.ym, r.xc[k] * (r.y[k] - r.ym), r.xc[k] ** 2, r.y[k] ** 2],
+		})),
+		{ label: 'Suma', valores: [r.sx, r.sy, 0, 0, r.sumXcY, r.sumXc2, r.sy2], tipo: 'total' },
+	]}
+/>
+
+$$
+b = \frac{\sum (x-\bar{x})(y-\bar{y})}{\sum (x-\bar{x})^2} = \frac{2.815}{110} = 25{,}5909
+\qquad
+a = \bar{y} - b\,\bar{x} = 110 - 25{,}5909 \cdot 6 = -43{,}545
+$$
+
+La fórmula con sumas da lo mismo: con $$\sum x = 66$$, $$\sum x^2 = 506$$ y $$\sum xy = 10.075$$, el numerador es $$11 \cdot 10.075 - 66 \cdot 1.210 = 30.965$$ y el denominador $$11 \cdot 506 - 66^2 = 1.210$$.
+
+<Resultado tex={`\\hat{y} = ${texNum(r.a, 2)} + ${texNum(r.b, 2)}\\,x`} etiqueta="Recta de regresión" />
+
+Para 2013 (_x_ = 12):
+
+$$
+\hat{y}_{2013} = -43{,}545 + 25{,}5909 \cdot 12 = 263{,}55
+$$
+
+<Resultado etiqueta="Demanda estimada para 2013" valor={num(r.yProy, 2)} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Pendiente', libro: r.libro.b, calculado: r.b, decimales: 2 },
+		{ que: 'Intersección', libro: r.libro.a, calculado: r.a, decimales: 2 },
+		{ que: 'Demanda estimada para 2013', libro: r.libro.yProy, calculado: r.yProy, decimales: 2 },
+	]}
+/>
+
+</Ejemplo>
+
+<Nota titulo="Por qué el libro obtiene a = 110">
+El libro calcula con la variable centrada, _x_ − 6, que va de −5 a 5. Así $$\sum x = 0$$, la pendiente se reduce a $$\tfrac{\sum xy}{\sum x^2} = \tfrac{2.815}{110}$$ y la intersección queda en $$\bar{y} = 110$$: es la misma recta, medida desde 2007. Trasladada a _x_ = 1 … 11, la intersección pasa a ser $$110 - 6b = -43{,}55$$, que es la que se usa para proyectar. Centrar la variable es un buen atajo para calcular a mano.
+</Nota>
+
+En una planilla, la regresión se obtiene graficando los datos y agregando una **línea de tendencia**, que informa la ecuación y el $$r^2$$, o con la herramienta de regresión de análisis de datos, que da más información.
+
+### Coeficiente de determinación
+
+El **coeficiente de correlación** _r_ mide el grado de asociación lineal entre _x_ e _y_. Se usa más su cuadrado, el **coeficiente de determinación** $$r^2$$, que indica qué proporción de la variación total de _y_ explica la regresión. Va de 0 a 1, y cuanto más alto, más confianza merece la estimación.
+
+<Formula id="c05-r2" />
+
+<Formula id="c05-r2-sumas" />
+
+<Errata titulo="El denominador del r²">
+El libro imprime el denominador de la primera fórmula como $$\sum x\,(y - y(x))^2$$, lo que no tiene sentido. El correcto es la variación total de _y_, $$\sum (y - \bar{y})^2$$.
+</Errata>
+
+### Error estándar e intervalo de confianza
+
+El **error estándar de la estimación** es la desviación estándar de los valores reales alrededor de la recta. Cuanto más chico, más precisa la estimación.
+
+<Formula id="c05-error-estandar" />
+
+Si los errores se distribuyen normalmente alrededor de la recta, hay cerca de 68% de probabilidad de que una observación futura caiga dentro de $$\hat{y} \pm S_e$$, 95% dentro de $$\hat{y} \pm 2S_e$$ y 99% dentro de $$\hat{y} \pm 3S_e$$:
+
+<Formula id="c05-intervalo" />
+
+<Ejemplo titulo="Calidad del ajuste y rango del pronóstico 2013">
+
+<Tabla
+	titulo="Valores estimados y residuos"
+	primera="Año"
+	contable={false}
+	decimales={2}
+	columnas={['Demanda y', 'Estimada ŷ', 'Residuo y − ŷ', '(y − ŷ)²', '(y − ȳ)²']}
+	filas={[
+		...r.anios.map((a, k) => ({
+			label: String(a),
+			valores: [num(r.y[k]), r.yhat[k], r.y[k] - r.yhat[k], (r.y[k] - r.yhat[k]) ** 2, num((r.y[k] - r.ym) ** 2)],
+		})),
+		{ label: 'Suma', valores: [num(r.sy), r.sy, 0, r.sse, num(r.sst)], tipo: 'total' },
+	]}
+/>
+
+$$
+r^2 = 1 - \frac{3.111{,}59}{75.150} = 0{,}9586
+\qquad
+S_e = \sqrt{\frac{3.111{,}59}{11 - 2}} = 18{,}59
+$$
+
+La fórmula con sumas da el mismo $$r^2$$: $$\tfrac{30.965^2}{1.210 \cdot (11 \cdot 208.250 - 1.210^2)} = 0{,}9586$$.
+
+<Resultado etiqueta="Coeficiente de determinación" valor={num(r.r2, 4)} nota={`El ${pct(r.r2, 0)} de la variación de la demanda se explica por el paso del tiempo y el resto, por variables que el modelo no incluye. Es típico de productos cuya demanda depende de la población.`} />
+
+<Resultado etiqueta="Intervalo de 95% para 2013" valor={`${num(r.lo, 2)} a ${num(r.hi, 2)}`} nota={`${num(r.yProy, 2)} ± 2 × ${num(r.se, 2)}`} />
+
+<RegresionChart />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Coeficiente de determinación', libro: r.libro.r2, calculado: r.r2, decimales: 3 },
+		{ que: 'Error estándar', libro: r.libro.se, calculado: r.se, decimales: 2 },
+		{ que: 'Límite inferior del intervalo', libro: r.libro.lo, calculado: r.lo, decimales: 2 },
+		{ que: 'Límite superior del intervalo', libro: r.libro.hi, calculado: r.hi, decimales: 2 },
+	]}
+/>
+
+</Ejemplo>
+
+<Errata titulo="Erratas de tipeo en el ejemplo">
+- Al calcular la intersección, la pendiente figura como 25,69 en lugar de 25,59. No altera el resultado porque en ese cálculo multiplica a cero.
+- En la fórmula del error estándar aparecen $$\sum y^2 = 208.500$$ y $$\sum xy = 2.825$$; los valores correctos son 208.250 y 2.815. El resultado que informa (18,60) sí está bien calculado.
+- El intervalo de confianza se atribuye a la demanda de 2008; corresponde al pronóstico de 2013.
+</Errata>
+
+### Tendencia exponencial
+
+A veces una recta no describe bien la tendencia y conviene una función que muestre un cambio porcentual, no absoluto. Tomando logaritmos, la función se vuelve lineal y se estima con los mismos mínimos cuadrados:
+
+<Formula id="c05-tendencia-exponencial" />
+
+<Nota titulo="Potencial o exponencial">
+Tal como la escribe el libro, $$y = a\,x^g$$ es una función **potencial**: _g_ indica cuánto cambia _y_, en porcentaje, cuando _x_ cambia 1%. Si lo que se busca es una **tasa de crecimiento constante por período**, la forma es $$y = a\,(1+g)^x$$, que también se linealiza: $$\ln y = \ln a + x \ln(1+g)$$. En el ejemplo anterior, los residuos (positivos en los extremos y negativos en el centro) sugieren una tendencia de este tipo: la recta proyecta para 2013 una demanda menor que la real de 2012 (270).
+</Nota>
+
+### Regresión múltiple
+
+Cuando hay dos o más variables independientes, la recta se generaliza:
+
+<Formula id="c05-regresion-multiple" />
+
+Resolverla a mano es engorroso, pero cualquier programa estadístico o planilla la calcula. La lógica es la misma: los parámetros se estiman por mínimos cuadrados ordinarios o por máxima verosimilitud, y permiten identificar cómo se relaciona cada variable con la dependiente.
+
+## Modelo econométrico
+
+<Definicion termino="Modelo econométrico">
+Un sistema de ecuaciones estadísticas que relaciona las actividades de distintos sectores de la economía para evaluar su efecto sobre la demanda de un producto o servicio. Es una prolongación del análisis de regresión.
+</Definicion>
+
+Un modelo para estimar la demanda parte de que el precio se determina por la interacción de la oferta y la demanda. Define por separado la cantidad demandada, la ofrecida, el cambio de inventarios, las importaciones y las exportaciones, cada una en función de sus propias variables, y las iguala:
+
+<Formula id="c05-econometrico" />
+
+Este modelo no admite externalidades de ningún tipo, ni cambios derivados de expandir la producción, ni rendimientos operativos que fluctúen. Por eso es esencialmente un modelo de **corto plazo**.
+
+## Modelo de insumo producto
+
+También llamado **método de los coeficientes técnicos**, identifica las relaciones entre los sectores de la economía mediante una matriz que supone que cada industria usa sus insumos en **proporciones fijas** (sin sustitución entre ellos). Para estimar la demanda de un sector, la descompone en bienes finales e intermedios y los relaciona con esos coeficientes.
+
+Es adecuado cuando la demanda de un sector depende estrechamente de su propio nivel de actividad y los demás determinantes pesan poco. Lo que busca es medir cuánto repercute la actividad de un sector sobre los demás. Los coeficientes técnicos suelen estimarse, a su vez, con análisis de regresión.
