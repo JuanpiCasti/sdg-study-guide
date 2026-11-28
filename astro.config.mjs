@@ -104,8 +104,16 @@ export default defineConfig({
 							'punto-de-equilibrio',
 							'costos-contables-e-iva',
 						]),
-						// CAP07
-						// CAP08
+						capitulo('Estudio técnico', 'costos-y-estudio-tecnico/estudio-tecnico', [
+							'equipos-y-obras-fisicas',
+							'personal-materiales-e-insumos',
+							'alternativas-tecnologicas',
+						]),
+						capitulo('La determinación del tamaño', 'costos-y-estudio-tecnico/tamano', [
+							'optimizacion',
+							'demanda-creciente',
+							'demanda-constante',
+						]),
 						capitulo('Decisiones de localización', 'costos-y-estudio-tecnico/localizacion', [
 							'metodos-de-puntaje',
 							'valor-actual-y-demanda',
