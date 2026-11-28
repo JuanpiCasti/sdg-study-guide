@@ -1,0 +1,115 @@
+---
+title: Funciones de costos de corto plazo
+description: Costos fijos, variables y totales del período, y las funciones de costo unitario que se derivan de ellos (costo fijo medio, variable medio, medio total y marginal), con el ejemplo resuelto y sus curvas.
+sidebar:
+  label: Funciones de costos
+  order: 3
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import CurvasCostos from '../../../../components/cap06/CurvasCostos.astro';
+import { costosCortoPlazo as c } from '../../../../data/cap06';
+import { num } from '../../../../lib/format';
+
+export const conQ = c.filas.filter((f) => f.q > 0);
+export const chequeos = [
+	...c.filas.map((f, k) => ({ que: `CT con Q = ${f.q}`, libro: c.libro.ct[k], calculado: f.ct })),
+	...conQ.flatMap((f, k) => [
+		{ que: `CFMe con Q = ${f.q}`, libro: c.libro.cfme[k], calculado: f.cfme },
+		{ que: `CVMe con Q = ${f.q}`, libro: c.libro.cvme[k], calculado: f.cvme },
+		{ que: `CMeT con Q = ${f.q}`, libro: c.libro.cmet[k], calculado: f.cmet },
+		{ que: `CMg con Q = ${f.q}`, libro: c.libro.cmg[k], calculado: f.cmg },
+	]),
+];
+
+En el corto plazo, la empresa que crea el proyecto tiene **costos fijos** y **costos variables**. Las dos categorías se definen respecto del nivel de producción del período.
+
+<Definicion termino="Costos fijos totales (CFT)">
+Los que hay que pagar en un período sin importar cuánto se produzca: arriendo de bodegas, algunas remuneraciones, seguros de las máquinas.
+</Definicion>
+
+<Definicion termino="Costos variables totales (CVT)">
+Los pagos que dependen del nivel de producción: envases, mano de obra directa, materias primas.
+</Definicion>
+
+<Formula id="c06-costo-total" />
+
+Dentro de la capacidad de una planta dada, la empresa varía su producción cambiando la cantidad de insumos que usa, y con ella sus costos variables totales. Dentro de ciertos rangos, los costos fijos se mantienen constantes.
+
+## Costos unitarios y costo marginal
+
+De las funciones de costos totales se derivan las de costo **por unidad**. El costo medio total puede calcularse de dos maneras: sumando los dos costos medios o dividiendo el costo total por la producción.
+
+<Formula id="c06-costos-medios" />
+
+El **costo marginal** responde otra pregunta: cuánto aumenta el costo total al producir **una unidad más**.
+
+<Formula id="c06-costo-marginal" />
+
+<Ejemplo titulo="Costos de corto plazo con costo fijo de $800">
+
+La tabla supone un costo fijo de ${num(c.cft)} por período y un costo variable unitario **constante** de $120 en las primeras cuatro unidades. Después aparecen **economías de escala** (cada unidad adicional cuesta menos) y luego **deseconomías de escala** (cada unidad adicional cuesta más). Los costos medios y el marginal se calculan con las fórmulas anteriores y se redondean a pesos.
+
+<Tabla
+	primera="Q"
+	columnas={['CFT', 'CVT', 'CT', 'CFMe', 'CVMe', 'CMeT', 'CMg']}
+	contable={false}
+	filas={c.filas.map((f) => ({
+		label: String(f.q),
+		valores: [f.cft, f.cvt, f.ct, f.cfme, f.cvme, f.cmet, f.cmg],
+		tipo: f.q === c.minCmet.q ? 'resultado' : undefined,
+	}))}
+	nota={`Fila resaltada: el costo medio total mínimo (${num(c.minCmet.cmet)} con Q = ${c.minCmet.q}).`}
+/>
+
+Algunas cuentas, para seguir la tabla (el subíndice indica el nivel de producción):
+
+$$
+\begin{aligned}
+CFMe_{3} &= \tfrac{800}{3} \approx 267 \\[2pt]
+CVMe_{3} &= \tfrac{360}{3} = 120 \\[2pt]
+CMeT_{3} &= \tfrac{1.160}{3} \approx 387 = 267 + 120 \\[2pt]
+CMg_{5} &= 1.380 - 1.280 = 100 \\[2pt]
+CMg_{7} &= 1.610 - 1.480 = 130
+\end{aligned}
+$$
+
+<CurvasCostos vista="totales" />
+
+<CurvasCostos vista="unitarios" />
+
+<Verificacion chequeos={chequeos} />
+
+</Ejemplo>
+
+### Cómo leer las curvas
+
+- El **CFT** es igual para cualquier nivel de producción. El **CVT** vale cero si no se produce y crece con la producción.
+- El **CT** tiene la misma forma que el CVT, pero queda **$800 por encima** en todos los niveles: es lo que se agregó como costo fijo.
+- El **CFMe** baja siempre, porque el mismo costo fijo se reparte entre más unidades.
+- El **CVMe**, el **CMeT** y el **CMg** primero bajan y después suben. La distancia entre CMeT y CVMe es justamente el CFMe, y se achica a medida que aumenta la producción.
+
+La forma del CVMe la determinan, por tratarse de una relación de corto plazo, los **rendimientos marginalmente crecientes** (cada unidad adicional cuesta menos) y los **rendimientos marginalmente decrecientes** (cada unidad adicional cuesta más).
+
+<Definicion termino="Economías y deseconomías de escala">
+Hay **economías de escala** cuando el mayor volumen abarata cada unidad, por ejemplo por descuentos en compras grandes. Hay **deseconomías de escala** cuando lo encarece, por ejemplo porque hay que recurrir a proveedores más lejanos para abastecer una operación mayor.
+</Definicion>
+
+<Errata>
+El libro ubica las economías de escala entre la quinta y la séptima unidad, y las deseconomías a partir de la octava. Su propia tabla no coincide: la séptima unidad ya cuesta **130** (de 1.480 a 1.610), más que los $120 de las cuatro primeras. Según el costo marginal, las economías de escala abarcan la **quinta y la sexta** unidad (100 cada una) y las deseconomías empiezan en la **séptima**. Por eso el CVMe es mínimo con Q = 6.
+</Errata>
+
+<Puente>
+En la cursada estas funciones aparecen de dos maneras:
+
+- **Óptimo marginal.** Se produce hasta donde el **ingreso marginal** iguala al **costo marginal**. Con precio constante, el ingreso marginal es el precio, así que conviene producir mientras la unidad adicional cueste menos de lo que se cobra por ella.
+- **Costo fijo unitario que cambia con el volumen.** Si el precio se fija con el costo del primer año y el volumen crece en los años siguientes, el costo fijo por unidad (el CFMe) baja y hay que **recalcularlo** cada año. La cursada lo relaciona con el apalancamiento operativo.
+</Puente>
+
+El uso de los costos medios totales frente a los costos marginales para decidir vuelve a aparecer en el capítulo de [localización](/costos-y-estudio-tecnico/localizacion/). Con costos variables unitarios constantes, el modelo da lugar al [análisis costo-volumen-utilidad](/costos-y-estudio-tecnico/estimacion-de-costos/punto-de-equilibrio/).

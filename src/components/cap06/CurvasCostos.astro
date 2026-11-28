@@ -1,0 +1,107 @@
+---
+/**
+ * Curvas de costos de corto plazo del ejemplo (CFT = $800).
+ * vista="totales": CFT, CVT y CT. vista="unitarios": CFMe, CVMe, CMeT y CMg.
+ */
+import { lineChartSVG, type LineSeries } from '../../lib/chart';
+import { num } from '../../lib/format';
+import { costosCortoPlazo as c } from '../../data/cap06';
+
+interface Props {
+	vista: 'totales' | 'unitarios';
+}
+const { vista } = Astro.props;
+
+const pts = (k: 'cft' | 'cvt' | 'ct' | 'cfme' | 'cvme' | 'cmet' | 'cmg', tope = Infinity): [number, number][] =>
+	c.filas
+		.filter((f) => f[k] !== null && (f[k] as number) <= tope)
+		.map((f) => [f.q, f[k] as number]);
+
+const TOPE = 600;
+const series: LineSeries[] =
+	vista === 'totales'
+		? [
+				{ id: 'ct', label: 'CT', cls: 's-1', points: pts('ct') },
+				{ id: 'cvt', label: 'CVT', cls: 's-2', points: pts('cvt') },
+				{ id: 'cft', label: 'CFT', cls: 's-muted', points: pts('cft') },
+			]
+		: [
+				{ id: 'cmet', label: 'CMeT', cls: 's-1', points: pts('cmet', TOPE) },
+				{ id: 'cmg', label: 'CMg', cls: 's-2', points: pts('cmg', TOPE) },
+				{ id: 'cvme', label: 'CVMe', cls: 's-1 cap06-dash', points: pts('cvme', TOPE) },
+				{ id: 'cfme', label: 'CFMe', cls: 's-muted', points: pts('cfme', TOPE) },
+			];
+
+const svg =
+	vista === 'totales'
+		? lineChartSVG({
+				title: 'Costos totales de corto plazo según el nivel de producción',
+				height: 300,
+				margin: { right: 56 },
+				xDomain: [0, 10],
+				yDomain: [0, 2400],
+				xTicks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+				yTicks: [0, 400, 800, 1200, 1600, 2000, 2400],
+				xFormat: (v) => String(v),
+				yFormat: (v) => num(v),
+				xLabel: 'Producción (Q)',
+				yLabel: 'Costo total ($)',
+				series,
+				dots: [{ x: 0, y: c.cft, cls: 's-1', label: 'CT arranca en $800', dx: 10, dy: -12 }],
+			})
+		: lineChartSVG({
+				title: 'Costos medios y costo marginal según el nivel de producción',
+				height: 320,
+				margin: { right: 56 },
+				xDomain: [1, 10],
+				yDomain: [0, TOPE],
+				xTicks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+				yTicks: [0, 100, 200, 300, 400, 500, 600],
+				xFormat: (v) => String(v),
+				yFormat: (v) => num(v),
+				xLabel: 'Producción (Q)',
+				yLabel: 'Costo por unidad ($)',
+				series,
+				endLabels: false,
+				dots: [
+					{ x: c.minCmet.q, y: c.minCmet.cmet!, cls: 's-1', label: `CMeT mínimo (Q = ${c.minCmet.q})`, anchor: 'end', dx: -8, dy: -16 },
+					{ x: c.minCvme.q, y: c.minCvme.cvme!, cls: 's-1', label: `CVMe mínimo (Q = ${c.minCvme.q})`, anchor: 'middle', dx: 0, dy: 22 },
+				],
+			});
+---
+
+<figure class="viz not-content cap06-curvas">
+	{
+		vista === 'totales' ? (
+			<ul class="viz-legend">
+				<li><span class="viz-key s-1" />Costo total (CT)</li>
+				<li><span class="viz-key s-2" />Costo variable total (CVT)</li>
+				<li><span class="viz-key s-muted" />Costo fijo total (CFT)</li>
+			</ul>
+		) : (
+			<ul class="viz-legend">
+				<li><span class="viz-key s-1" />Costo medio total (CMeT)</li>
+				<li><span class="viz-key s-1 cap06-key-dash" />Costo variable medio (CVMe)</li>
+				<li><span class="viz-key s-2" />Costo marginal (CMg)</li>
+				<li><span class="viz-key s-muted" />Costo fijo medio (CFMe)</li>
+			</ul>
+		)
+	}
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		{
+			vista === 'totales'
+				? 'El CT tiene la misma forma que el CVT, desplazada $800 hacia arriba: la distancia vertical entre ambas es el costo fijo, igual para cualquier nivel de producción.'
+				: `Para Q = 1 el CFMe ($800) y el CMeT ($920) quedan fuera de la escala. El CMg corta al CVMe y al CMeT cerca de sus mínimos: mientras la unidad adicional cuesta menos que el promedio, el promedio baja; cuando cuesta más, sube.`
+		}
+	</figcaption>
+</figure>
+
+<style>
+	.cap06-curvas :global(.viz-line.cap06-dash) {
+		stroke-dasharray: 6 5;
+	}
+	.cap06-key-dash {
+		background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 8px) !important;
+	}
+</style>

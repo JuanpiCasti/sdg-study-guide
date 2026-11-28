@@ -1,0 +1,281 @@
+---
+title: Costos contables e IVA
+description: Por qué los costos contables importan aunque no sean flujos de caja. Depreciación, vida útil, amortización de intangibles, venta de activos, efecto tributario de los cambios de costos y costo de financiar el IVA de la inversión.
+sidebar:
+  label: Costos contables e IVA
+  order: 5
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import { depreciacion as d, ventaActivo as va, efectoTributario as et, iva, cicloCombinado as cc } from '../../../../data/cap06';
+import { money, num, pct } from '../../../../lib/format';
+
+export const anios = ['Año 0', 'Año 1', 'Año 2', 'Año 3', 'Año 4'];
+export const fila = (label, k, tipo) => ({ label, valores: [et.base[k], et.con[k], et.incremental[k]], tipo });
+
+Para preparar un proyecto se usan costos **efectivos**, no contables. Pero los costos contables siguen siendo necesarios por una razón concreta: con ellos se calcula el **impuesto a las utilidades**, que sí es un egreso de caja.
+
+Las normas IFRS obligan a llevar dos contabilidades: una **tributaria**, que mantiene los principios tradicionales para calcular los impuestos por venta de activos y por utilidades, y una **financiera**, que busca acercar el valor patrimonial al valor de mercado. Como en la evaluación interesa el efecto impositivo esperado, se mantienen los criterios de la contabilidad tributaria.
+
+## Depreciación
+
+Comprar una máquina no cambia la riqueza de la empresa (cambia dinero por un activo), así que **no tiene efecto tributario**. Pero al usarla pierde valor, por desgaste y por el paso del tiempo. Como el fisco no puede revisar el deterioro de cada activo, fija una pérdida de valor anual promedio para activos similares: la **depreciación**.
+
+<Definicion termino="Depreciación">
+La pérdida contable de valor de los activos fijos. No es un egreso de caja (el egreso ocurrió al comprar el activo), pero se resta de los ingresos para calcular la utilidad, y así reduce el impuesto. No tiene por qué coincidir con la pérdida de valor efectiva, que depende del uso.
+</Definicion>
+
+<Ejemplo titulo="Ingresos de $1.000 con una depreciación de $100">
+
+<Tabla
+	primera="Concepto"
+	columnas={['Monto']}
+	filas={[
+		{ label: '+ Ingresos', valores: [d.ingresos] },
+		{ label: '− Costos desembolsables', valores: [-d.costos] },
+		{ label: '− Depreciación', valores: [-d.dep] },
+		{ label: '= Utilidad antes de impuesto', valores: [d.uai], tipo: 'subtotal' },
+		{ label: `− Impuesto (${pct(d.t, 0)})`, valores: [-d.impuesto] },
+		{ label: '= Utilidad neta', valores: [d.utilidadNeta], tipo: 'subtotal' },
+		{ label: '+ Depreciación', valores: [d.dep] },
+		{ label: '= Flujo de caja', valores: [d.flujo], tipo: 'total' },
+	]}
+/>
+
+El flujo de caja puede calcularse de dos maneras:
+
+- **Directa**: ingresos menos los egresos efectivos, que son los costos desembolsables y el impuesto: 1.000 − 500 − 60 = {num(d.flujoDirecto)}.
+- **A partir de la utilidad**: a la utilidad neta se le **suma la depreciación**, que se había restado sin ser salida de caja: 340 + 100 = {num(d.flujo)}.
+
+<Resultado etiqueta="Flujo de caja del período" valor={money(d.flujo)} nota={`Sin la depreciación, el impuesto habría sido ${money((d.ingresos - d.costos) * d.t)}: la depreciación ahorra ${money(d.dep * d.t)} de impuesto (${pct(d.t, 0)} de ${money(d.dep)}).`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Utilidad antes de impuesto', libro: d.libro.uai, calculado: d.uai },
+		{ que: 'Impuesto', libro: d.libro.impuesto, calculado: d.impuesto },
+		{ que: 'Utilidad neta', libro: d.libro.utilidadNeta, calculado: d.utilidadNeta },
+		{ que: 'Flujo de caja', libro: d.libro.flujo, calculado: d.flujo },
+	]}
+/>
+
+</Ejemplo>
+
+<Formula id="c06-flujo-depreciacion" />
+
+Los **plazos y métodos de depreciación** cambian de un país a otro, así que hay que relevar en detalle la normativa que condiciona el cálculo de los impuestos.
+
+<Definicion termino="Vida útil contable y vida útil técnica">
+La **vida útil contable** es el número de períodos en que el fisco permite depreciar el activo. La **vida útil técnica** (o real) es su duración efectiva. La distinción es clave para proyectar los reemplazos de activos.
+</Definicion>
+
+El mismo concepto aplicado a un activo **intangible** se llama **amortización del activo intangible**. Un caso típico es el desarrollo de software: el soporte en que se entrega puede ser barato, pero su contenido puede ser muy costoso, y su obsolescencia se reparte en una pérdida de valor anual.
+
+## Venta de activos
+
+Si durante el proyecto hay que reemplazar un activo, probablemente el viejo pueda venderse. Si la venta deja **utilidad contable**, paga impuesto. Para calcular esa utilidad, el fisco acepta restar del precio de venta el valor todavía no depreciado del activo.
+
+<Formula id="c06-valor-libro" />
+
+<Ejemplo titulo="Un activo que costó $1.200 y se vende en $600">
+
+El activo tiene una depreciación acumulada de ${num(va.depAcumulada)}, así que su valor libro es 1.200 − 800 = ${num(va.valorLibro)}.
+
+<Tabla
+	primera="Concepto"
+	columnas={['Monto']}
+	filas={[
+		{ label: '+ Venta del activo', valores: [va.venta] },
+		{ label: '− Valor libro del activo', valores: [-va.valorLibro] },
+		{ label: '= Utilidad contable antes de impuesto', valores: [va.utilidadAI], tipo: 'subtotal' },
+		{ label: `− Impuesto (${pct(va.t, 0)})`, valores: [-va.impuesto] },
+		{ label: '= Utilidad después de impuesto por la venta', valores: [va.utilidadDI], tipo: 'subtotal' },
+		{ label: '+ Valor libro del activo', valores: [va.valorLibro] },
+		{ label: '= Flujo neto por la venta del activo', valores: [va.flujo], tipo: 'total' },
+	]}
+	nota="El libro rotula la última línea como «utilidad neta por venta del activo», pero el texto la usa como lo que es: el flujo de caja que deja la venta."
+/>
+
+Otra vez hay dos caminos: de los ${num(va.venta)} de la venta se destinan ${num(va.impuesto)} a impuestos y quedan ${num(va.flujoDirecto)}; o bien, a la utilidad después de impuesto (${num(va.utilidadDI)}) se le suma el valor libro (${num(va.valorLibro)}), que se restó para el cálculo tributario sin ser salida de caja.
+
+<Resultado etiqueta="Flujo por la venta del activo" valor={money(va.flujo)} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Valor libro', libro: va.libro.valorLibro, calculado: va.valorLibro },
+		{ que: 'Utilidad contable antes de impuesto', libro: va.libro.utilidadAI, calculado: va.utilidadAI },
+		{ que: 'Impuesto', libro: va.libro.impuesto, calculado: va.impuesto },
+		{ que: 'Utilidad después de impuesto', libro: va.libro.utilidadDI, calculado: va.utilidadDI },
+		{ que: 'Flujo neto por la venta', libro: va.libro.flujo, calculado: va.flujo },
+	]}
+/>
+
+</Ejemplo>
+
+<Formula id="c06-venta-activo" />
+
+Si la venta se hace **con pérdida contable**, se genera un crédito tributario que mejora el flujo; ese caso se trata en el capítulo de [beneficios del proyecto](/estudio-financiero/beneficios/).
+
+<Puente>
+En la cursada estos cálculos se hacen dentro del **flujo de fondos**: la venta aparece como una sola línea, **"resultado por venta de activos (VV − VL)"**, antes de calcular el **impuesto a las ganancias (IIGG)**. La depreciación y el valor libro de lo vendido se suman después del impuesto como **ajustes por gastos no desembolsables (GND)**. El resultado es el mismo que en el ejemplo.
+</Puente>
+
+## Efecto tributario de los cambios de costos
+
+El efecto tributario también aparece cuando un proyecto **aumenta** los costos (una ampliación) o los **reduce** (reemplazar una tecnología ineficiente). Para aislarlo, el ejemplo siguiente supone que solo cambian los costos y no los ingresos.
+
+<Ejemplo titulo="Un aumento de costos de $4.000">
+
+La empresa tiene utilidades contables. El proyecto aumenta en ${num(et.aumentoCosto)} el costo de un factor (por ejemplo, sueldos). La columna incremental es la diferencia entre las otras dos:
+
+<Tabla
+	primera="Concepto"
+	columnas={['Situación base', 'Con proyecto', 'Incremental']}
+	resaltarCol={2}
+	filas={[
+		fila('Ingresos', 'ingresos'),
+		{ label: 'Costos', valores: [-et.base.costos, -et.con.costos, -et.incremental.costos] },
+		{ label: 'Depreciación', valores: [-et.base.dep, -et.con.dep, -et.incremental.dep] },
+		fila('Utilidad', 'utilidad', 'subtotal'),
+		{ label: `Impuesto (${pct(et.t, 0)})`, valores: [-et.base.impuesto, -et.con.impuesto, -et.incremental.impuesto] },
+		fila('Utilidad neta', 'utilidadNeta', 'subtotal'),
+		fila('Depreciación', 'dep'),
+		fila('Flujo neto', 'flujo', 'total'),
+	]}
+/>
+
+Un aumento de costos de ${num(et.aumentoCosto)} reduce el flujo en solo ${num(-et.incremental.flujo)} (de {num(et.base.flujo)} a {num(et.con.flujo)}): al bajar la utilidad, la empresa deja de pagar el {pct(et.t, 0)} de impuesto sobre esa baja, es decir, ${num(-et.incremental.impuesto)}.
+
+$$
+\Delta F = -4.000 \times (1 - 0{,}15) = -3.400
+$$
+
+<Verificacion
+	chequeos={[
+		{ que: 'Impuesto en la situación base', libro: et.libro.base.impuesto, calculado: et.base.impuesto },
+		{ que: 'Flujo neto de la situación base', libro: et.libro.base.flujo, calculado: et.base.flujo },
+		{ que: 'Impuesto con proyecto', libro: et.libro.con.impuesto, calculado: et.con.impuesto },
+		{ que: 'Flujo neto con proyecto', libro: et.libro.con.flujo, calculado: et.con.flujo },
+		{ que: 'Flujo neto incremental', libro: et.libro.incremental.flujo, calculado: et.incremental.flujo },
+	]}
+/>
+
+</Ejemplo>
+
+<Formula id="c06-efecto-tributario-costo" />
+
+<Atencion titulo="Utilidad incremental negativa no es pérdida">
+En el análisis incremental, una utilidad negativa no significa que la empresa pierda: significa que su utilidad **baja**. Por eso no se le asocia impuesto cero, sino un **ahorro de impuesto** igual a la tasa por esa baja. Al revés, un proyecto que **reduce costos** aumenta la utilidad y, con ella, el impuesto a pagar.
+</Atencion>
+
+El costo de una **deuda** también es deducible de impuestos: tiene un efecto tributario positivo que debe incluirse en el flujo cuando se mide la rentabilidad de los recursos propios. Eso se desarrolla en el capítulo de [flujos de caja](/estudio-financiero/flujos-de-caja/).
+
+## IVA
+
+El **impuesto al valor agregado** grava los bienes y servicios en casi todos los países, y su tratamiento en un proyecto depende de la legislación, de cuánto haya que desembolsar por él y de cuánto tarde en recuperarse.
+
+El mecanismo es conocido: la empresa paga IVA en sus compras (**IVA crédito**, porque se recupera) y lo cobra en sus ventas (**IVA débito**, porque debe pagarlo al fisco). Cada mes declara ambos y paga la diferencia. Como se supone que el proyecto agrega valor, el débito es mayor que el crédito. Por eso suele decirse que el IVA no debe incluirse en los flujos: la empresa solo actúa como intermediaria entre el Estado y el comprador.
+
+<Definicion termino="IVA crédito e IVA débito">
+**IVA crédito**: el que la empresa paga en sus compras y que puede descontar. **IVA débito**: el que cobra en sus ventas y debe pagar al fisco. El saldo del período es débito menos crédito.
+</Definicion>
+
+El problema aparece con la **inversión inicial**: el IVA de los activos se paga al invertir y se recupera recién a medida que la operación genera IVA débito.
+
+<Ejemplo titulo="Inversión de US$40.000 más IVA del 20%">
+
+El proyecto invierte US${num(iva.inversionNeta)} netos de IVA. Con un IVA de {pct(iva.tasaIva, 0)}, desembolsa US${num(iva.inversionConIva)}, de los cuales US${num(iva.ivaInversion)} son impuesto. Como hay que pagarlos, entran al flujo; como son recuperables, se registran como **IVA crédito fiscal**.
+
+En el año 1 la empresa vende por US${num(iva.ventas[0] * (1 + iva.tasaIva))} con IVA: {num(iva.ventas[0])} son del proyecto y {num(iva.debito[0])} del fisco. Compra materias primas por US${num(iva.costos[0] * (1 + iva.tasaIva))}: {num(iva.costos[0])} de materiales y {num(iva.credito[0])} de IVA. El IVA neto del período es {num(iva.debito[0])} − {num(iva.credito[0])} = {num(iva.neto[0])}. Como hay un crédito pendiente por la inversión, esos {num(iva.neto[0])} no van al fisco sino que **recuperan** parte de los {num(iva.ivaInversion)}; quedan {num(iva.pendienteFinal[0])} por recuperar.
+
+Lo mismo sucede los años siguientes, hasta que en el año {iva.anioReparto} el IVA neto ({num(iva.neto[iva.anioReparto - 1])}) supera lo que falta recuperar ({num(iva.pendienteFinal[iva.anioReparto - 2])}): esos {num(iva.recupero[iva.anioReparto - 1])} son para el proyecto y los {num(iva.alFisco[iva.anioReparto - 1])} restantes, para el fisco.
+
+<Tabla
+	titulo="Movimiento físico del IVA"
+	primera="Concepto"
+	columnas={anios}
+	separarCero
+	filas={[
+		{ label: 'IVA crédito (inversión y compras)', valores: [-iva.ivaInversion, ...iva.credito.map((x) => -x)] },
+		{ label: 'IVA débito (ventas)', valores: [0, ...iva.debito] },
+		{ label: 'Saldo del período', valores: [-iva.ivaInversion, ...iva.neto], tipo: 'subtotal' },
+		{ label: 'Saldo acumulado', valores: [-iva.ivaInversion, ...iva.saldoAcumulado] },
+		{ label: 'Recupero para el proyecto', valores: [null, ...iva.recupero], tipo: 'resultado' },
+		{ label: 'Pago al fisco', valores: [null, ...iva.alFisco] },
+	]}
+	nota="Las dos últimas filas no están en el libro: separan el IVA neto de cada año entre lo que recupera el crédito de la inversión y lo que se paga al fisco."
+/>
+
+<Formula id="c06-iva-recupero" />
+
+El recupero del IVA **no es un ingreso** gravado con el impuesto a las utilidades: es la devolución de un impuesto. Por eso la cuenta de IVA se agrega al flujo **después** del cálculo tributario.
+
+<Tabla
+	titulo="Flujo del proyecto con la cuenta de IVA"
+	primera="Concepto"
+	columnas={anios}
+	separarCero
+	filas={[
+		{ label: 'Ventas afectas a IVA (netas)', valores: [null, ...iva.ventas] },
+		{ label: 'Costos afectos a IVA (netos)', valores: [null, ...iva.costos.map((x) => -x)] },
+		{ label: 'Depreciación', valores: [null, ...iva.ventas.map(() => -iva.dep)] },
+		{ label: 'Utilidad antes de impuesto', valores: [null, ...iva.uai], tipo: 'subtotal' },
+		{ label: `Impuesto (${pct(iva.t, 0)})`, valores: [null, ...iva.impuesto.map((x) => -x)] },
+		{ label: 'Utilidad después de impuesto', valores: [null, ...iva.udi], tipo: 'subtotal' },
+		{ label: 'Depreciación', valores: [null, ...iva.ventas.map(() => iva.dep)] },
+		{ label: 'Inversión', valores: [-iva.inversionNeta] },
+		{ label: 'Cuenta de IVA', valores: iva.cuentaIva },
+		{ label: 'Flujo neto', valores: iva.flujo, tipo: 'total' },
+		{ label: `VAN al ${pct(iva.i, 0)}`, valores: [iva.van], tipo: 'resultado' },
+		{ label: 'Valor actual de la cuenta de IVA', valores: [iva.vaIva], tipo: 'resultado' },
+	]}
+/>
+
+La suma simple de la cuenta de IVA es **cero** ({num(-iva.ivaInversion)} + {iva.recupero.filter((x) => x > 0).map((x) => num(x)).join(' + ')} = {num(iva.sumaCuentaIva)}): el crédito de la inversión se compensa por completo con los débitos de la operación, y desde ahí todo el IVA neto va al fisco. Pero los pagos y los recuperos ocurren en momentos distintos, así que en **valor actual** no se anula:
+
+$$
+VA_{IVA} = -8.000 + \frac{3.000}{1{,}15} + \frac{3.500}{1{,}15^{2}} + \frac{1.500}{1{,}15^{3}} = -1.759
+$$
+
+<Resultado etiqueta="Costo de financiar el IVA de la inversión" valor={`US$${num(-iva.vaIva)}`} nota={`El VAN del proyecto es US$${num(iva.van)}. Si se ignorara el IVA, daría US$${num(iva.vanSinIva)}: la diferencia es el costo de oportunidad de inmovilizar el IVA hasta recuperarlo.`} />
+
+<Verificacion
+	chequeos={[
+		...iva.libro.flujo.map((x, k) => ({ que: `Flujo neto del año ${k}`, libro: x, calculado: iva.flujo[k] })),
+		...iva.libro.cuentaIva.map((x, k) => ({ que: `Cuenta de IVA del año ${k}`, libro: x, calculado: iva.cuentaIva[k] })),
+		...iva.libro.saldoAcumulado.map((x, k) => ({ que: `Saldo de recuperación del año ${k + 1}`, libro: x, calculado: iva.saldoAcumulado[k] })),
+		{ que: 'VAN al 15%', libro: iva.libro.van, calculado: iva.van },
+		{ que: 'Valor actual de la cuenta de IVA', libro: iva.libro.vaIva, calculado: iva.vaIva },
+	]}
+/>
+
+</Ejemplo>
+
+### ¿Siempre hay que hacer este cálculo?
+
+No. La evaluación busca un **orden de magnitud** confiable para responder si conviene asignar recursos al proyecto, no precisión en cada partida. El costo de financiar el IVA suele ser bajo y puede omitirse cuando se dan, a la vez, estas condiciones:
+
+- la inversión afecta a IVA es **poco significativa** frente a la inversión total;
+- el IVA crédito se recupera **rápido**, porque las ventas del primer año son altas;
+- el **costo de capital es bajo**.
+
+Si la inversión con IVA es importante, las ventas crecen despacio (y con ellas el recupero) y la tasa de descuento es alta, el costo de financiar el IVA **debe** incluirse. En resumen: el IVA no genera ingresos ni egresos netos, pero el **momento** en que se paga y se recupera puede tener un efecto significativo.
+
+### Excepciones
+
+**Empresas que no cobran IVA en sus ventas.** La legislación suele eximir a ciertas actividades, como la educación, la salud, los servicios financieros, algunos seguros, las administradoras privadas de fondos previsionales o los servicios profesionales. Para ellas, el IVA de sus compras **no se recupera**: es un gasto más, y como tal reduce la base del impuesto a las utilidades. Si compran un activo depreciable, la compra tiene dos tratamientos: el IVA es un **gasto** en el momento de la compra, y el valor neto del activo es una **inversión**, cuya depreciación afecta el flujo desde el período siguiente.
+
+**Capital de trabajo.** Si la estrategia comercial implica cobrar las ventas con algún desfase, hay que financiar el IVA de las compras hasta que entre el cobro y el impuesto se recupere. Las formas de incorporarlo se ven al calcular la [inversión en capital de trabajo](/estudio-financiero/inversiones/).
+
+**Activos de gran valor.** Algunos proyectos requieren una devolución anticipada del IVA. Una unidad de ciclo combinado para generar electricidad que cuesta US${num(cc.costo)} millones exige pagar US${num(cc.iva)} millones de IVA ({pct(cc.tasaIva, 0)}) al comprarla. Los países con IVA prevén estos casos y permiten, previa solicitud, devolver el impuesto que la operación normal no alcanza a recuperar en cierto plazo (en Chile, siete meses). Aunque el efecto sea de corto plazo, por el monto comprometido debe incluirse en los flujos, junto con su costo de oportunidad: cuanto mayor la tasa, mayor el costo de tener ese capital inmovilizado.
+
+<Puente>
+En la cursada el IVA se trata igual, como **crédito fiscal** que se recupera con el débito de las ventas. La diferencia está en otro impuesto argentino que el libro no trata: **Ingresos Brutos (IIBB)**. No es recuperable, así que es un costo: se calcula sobre la venta (neta de descuentos), se deduce de ella y se paga **a mes vencido**, lo que se refleja en el capital de trabajo. Y el impuesto a las utilidades del libro es, en la cursada, el **impuesto a las ganancias (IIGG)**.
+</Puente>
