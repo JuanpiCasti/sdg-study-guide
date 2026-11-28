@@ -1,0 +1,73 @@
+---
+title: Técnicas de proyección del mercado
+description: Para qué se proyectan las variables del mercado, cómo se elige una técnica y cuáles son las tres familias de métodos (cualitativos, causales y de series de tiempo).
+sidebar:
+  label: Proyección del mercado
+  order: 1
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+
+El estudio de mercado describe el presente; las **técnicas de proyección** estiman cómo se comportarán sus variables en el futuro. Casi siempre se las asocia con la demanda, pero sirven para cualquier variable (precios, costos de insumos, oferta de la competencia). La demanda es solo la más importante para la evaluación, por su peso directo en la rentabilidad.
+
+Elegir una técnica es en sí una decisión, que depende de:
+
+- la **validez y disponibilidad** de los datos históricos;
+- la **precisión** que se necesita y el **costo** de conseguirla, frente al beneficio de un mejor pronóstico;
+- cuántos **períodos futuros** hay que proyectar y el **tiempo disponible** para el estudio;
+- la **etapa del ciclo de vida** en que está el producto.
+
+Cuanto más dinámico y complejo es el entorno, más falta hace proyectar, porque crecen la incertidumbre y la ambigüedad. En un mercado estable, los pronósticos pesan menos.
+
+<Atencion titulo="Los datos históricos son una referencia, no una garantía">
+La mayor dificultad es que ocurran hechos sin precedentes: una tecnología nueva, un competidor con un sistema comercial distinto, un cambio de política económica. Por eso los métodos de proyección se usan como **técnicas complementarias** y no como estimaciones certeras, y tener una serie histórica larga no asegura una buena proyección.
+</Atencion>
+
+## El ámbito de la proyección
+
+El resultado tiene que expresarse de la forma más útil para quien prepara el proyecto: a veces conviene desagregarlo por zona geográfica o por algún atributo de los clientes, como sexo o edad.
+
+La validez de la proyección depende de la **calidad de los datos de entrada**. Las fuentes más usadas son las series históricas oficiales de organismos públicos y privados, la opinión de expertos y las encuestas especiales. Internet multiplicó la información disponible, buena y mala, así que hay que validar la fuente y su metodología: aplicar bien un método sobre datos malos da un resultado malo.
+
+La efectividad de un método se juzga por tres atributos:
+
+| Atributo | Qué exige |
+| --- | --- |
+| **Precisión** | Todo error de pronóstico tiene un costo. No se puede pedir certeza total, pero sí que el método reduzca al mínimo el costo del error. |
+| **Sensibilidad** | Ser estable cuando los cambios son lentos y reaccionar cuando son bruscos. |
+| **Objetividad** | Que la información de base sea válida y oportuna. |
+
+Los resultados de cualquier método son indicadores de referencia. La estimación definitiva se completa con el juicio y las apreciaciones cualitativas del analista, que normalmente trabaja con **más de un método** para acercarse a la mejor estimación.
+
+## Tres familias de métodos
+
+Los métodos se clasifican según su carácter:
+
+<Definicion termino="Métodos cualitativos o subjetivos">
+Se basan principalmente en opiniones de expertos. Se usan cuando hay poco tiempo para pronosticar, cuando faltan antecedentes (algo habitual en proyectos de innovación) o cuando los datos disponibles no son confiables para predecir. Es casi imposible juzgar de antemano la eficacia de sus estimaciones.
+</Definicion>
+
+<Definicion termino="Modelos causales">
+Construyen una relación entre la variable que se quiere proyectar y las variables que se supone que la causan, y asumen que el grado de influencia de esas causas se mantiene estable en el tiempo.
+</Definicion>
+
+<Definicion termino="Modelos de series de tiempo">
+Proyectan la variable a partir de su propio comportamiento pasado. Sirven cuando el futuro se explica en buena medida por lo que ya ocurrió y cuando la información histórica es confiable y completa.
+</Definicion>
+
+| | Cualitativos | Causales | Series de tiempo |
+| --- | --- | --- | --- |
+| Base | Opiniones, observación, encuestas | Relación causa-efecto con otras variables | El pasado de la propia variable |
+| Cuándo | Poco tiempo, pocos datos o datos poco confiables | Hay variables explicativas medibles y una relación estable | Hay una serie histórica confiable y el contexto no cambia |
+| Métodos | Etnografía, opinión de expertos, Delphi, consenso de panel, investigación de mercados, pronósticos visionarios, analogía histórica | Regresión simple y múltiple, modelo econométrico, insumo producto | Promedios móviles, afinamiento exponencial, ajuste lineal por mínimos cuadrados |
+| Detalle | [Métodos cualitativos](/mercado/proyeccion-del-mercado/metodos-cualitativos/) | [Modelos causales](/mercado/proyeccion-del-mercado/modelos-causales/) | [Series de tiempo](/mercado/proyeccion-del-mercado/series-de-tiempo/) |
+
+Los modelos de series de tiempo pierden validez si cambia alguna de las condiciones que caracterizaron el pasado: una recesión, una tecnología nueva, un sustituto de las materias primas. Aun así, la serie puede ajustarse con algún criterio lógico para incorporar hechos que los datos históricos no reflejan.
+
+## Ideas clave
+
+- Proyectar reduce la incertidumbre, pero ningún método es una estimación certera; lo recomendable es combinar más de uno.
+- La validez del resultado depende ante todo de la cantidad, oportunidad y veracidad de los datos.
+- Un buen método es preciso, sensible y objetivo.
+- Los métodos cualitativos se apoyan en opiniones y observación; los causales, en variables explicativas; los de series de tiempo, en el pasado de la propia variable.

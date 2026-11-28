@@ -1,0 +1,62 @@
+---
+/** Demanda trimestral 2002–2012, su promedio móvil centrado y la proyección estacional de 2013. */
+import { lineChartSVG } from '../../lib/chart';
+import { num } from '../../lib/format';
+import { estacional as e, ESTACIONES } from '../../data/cap05';
+
+const demanda: [number, number][] = e.serie.map((v, q) => [q, v]);
+const centrado: [number, number][] = e.pmc.flatMap((v, q) => (v === null ? [] : [[q, v] as [number, number]]));
+const q0 = e.serie.length; // primer trimestre de 2013
+const years = [...e.anios, e.anios[e.anios.length - 1] + 1];
+
+const svg = lineChartSVG({
+	title: 'Demanda trimestral, promedio móvil centrado y proyección estacional',
+	height: 300,
+	margin: { left: 48, right: 20 },
+	xDomain: [-1, q0 + 4],
+	yDomain: [0, 120],
+	xTicks: years.map((_, k) => 4 * k + 1.5).filter((_, k) => k % 2 === 0 || k === years.length - 1),
+	yTicks: [0, 20, 40, 60, 80, 100, 120],
+	xFormat: (v) => String(years[Math.round((v - 1.5) / 4)]),
+	yFormat: (v) => num(v),
+	yLabel: 'Demanda trimestral',
+	endLabels: false,
+	series: [
+		{ id: 'demanda', label: 'Demanda trimestral', cls: 's-1', points: demanda },
+		{ id: 'pmc', label: 'Promedio móvil centrado', cls: 's-2', points: centrado },
+	],
+	bands: [{ x0: q0 - 0.5, x1: q0 + 3.5 }],
+	dots: e.proyeccion.map((v, k) => ({
+		x: q0 + k,
+		y: v,
+		cls: 's-ink',
+		label: k === 2 ? `${ESTACIONES[k]} ${num(v, 1)}` : undefined,
+		anchor: 'end' as const,
+		dx: -8,
+		dy: -4,
+	})),
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>Demanda trimestral</li>
+		<li><span class="viz-key s-2"></span>Promedio móvil centrado (cuatro trimestres)</li>
+		<li><span class="viz-key tinta"></span>Proyección 2013 (zona sombreada)</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		El promedio móvil centrado elimina la estacionalidad y deja ver la tendencia. Los picos de verano y los pozos de otoño se
+		repiten todos los años: eso es lo que miden los índices estacionales.
+	</figcaption>
+</figure>
+
+<style>
+	.tinta {
+		color: var(--sl-color-white);
+	}
+	figure :global(.viz-band) {
+		fill: var(--text-3);
+		opacity: 0.12;
+	}
+</style>

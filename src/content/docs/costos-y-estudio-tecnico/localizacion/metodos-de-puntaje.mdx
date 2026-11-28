@@ -1,0 +1,213 @@
+---
+title: Métodos de puntaje
+description: El método cualitativo por puntos y el método de Brown y Gibson, que combinan factores cuantitativos y subjetivos para comparar localizaciones.
+sidebar:
+  label: Métodos de puntaje
+  order: 2
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import BrownGibsonChart from '../../../../components/cap09/BrownGibsonChart.astro';
+import { puntos as p, brownGibson as bg, ZONAS, FACTORES_SUBJETIVOS } from '../../../../data/cap09';
+import { num } from '../../../../lib/format';
+
+Muchos factores de localización no se pueden expresar en dinero. Los métodos de puntaje les asignan valores cuantitativos para poder compararlos, y por eso conviene usarlos junto con los métodos basados en costos y flujos.
+
+## Método cualitativo por puntos
+
+<Definicion termino="Método cualitativo por puntos">
+Se definen los principales factores que determinan la localización y se les asigna un peso relativo según su importancia, de modo que los pesos sumen uno. Después se califica cada alternativa en cada factor con una escala predeterminada (por ejemplo, de 0 a 10) y se elige la que acumule el mayor puntaje ponderado.
+</Definicion>
+
+<Formula id="c09-puntos" />
+
+Los pesos dependen fuertemente del criterio y la experiencia del evaluador.
+
+<Ejemplo titulo="Elegir entre tres zonas">
+
+<Tabla
+	primera="Factor"
+	contable={false}
+	columnas={['Peso', ...ZONAS.flatMap((z) => [`${z}: calificación`, `${z}: ponderado`])]}
+	filas={[
+		...p.factores.map((f) => ({
+			label: f.nombre,
+			valores: [num(f.peso, 2), ...f.calif.flatMap((c) => [c, num(c * f.peso, 2)])],
+		})),
+		{ label: 'Total', valores: [num(p.sumaPesos, 2), ...p.totales.flatMap((t) => ['', num(t, 2)])], tipo: 'total' },
+	]}
+/>
+
+En la zona B, por ejemplo: $$0{,}35 \cdot 5 + 0{,}10 \cdot 3 + 0{,}25 \cdot 8 + 0{,}10 \cdot 4 + 0{,}20 \cdot 6 = 5{,}65$$.
+
+<Resultado etiqueta={`Se elige la zona ${ZONAS[p.elegida]}`} valor={`${num(p.totales[p.elegida], 2)} puntos`} nota={`Frente a ${num(p.totales[0], 2)} de la zona A y ${num(p.totales[2], 2)} de la C.`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Ponderación de la mano de obra disponible en la zona B', libro: p.libro.moB, calculado: p.factores[4].peso * p.factores[4].calif[1], decimales: 2 },
+		...ZONAS.map((z, k) => ({ que: `Puntaje total de la zona ${z}`, libro: p.libro.totales[k], calculado: p.totales[k], decimales: 2 })),
+	]}
+>
+El error está en una sola celda: la mano de obra de la zona B se califica con 6 y pesa 0,20, así que pondera 1,20 y no 1,60. Con el valor correcto la zona B suma 5,65 en lugar de 6,05 y sigue siendo la elegida, aunque por un margen mucho menor sobre la A (5,50).
+</Verificacion>
+
+</Ejemplo>
+
+Su fortaleza es que es **simple y rápido** y permite combinar factores cuantitativos con aspectos cualitativos o estratégicos. Que los pesos y las calificaciones sean subjetivos no lo vuelve necesariamente más propenso a errores: si se asignan con experiencia y evidencia, los resultados pueden ser bastante concluyentes.
+
+## Método de Brown y Gibson
+
+Es una variante del anterior que separa los factores que se pueden cuantificar (**objetivos**, normalmente costos) de los **subjetivos**, y los combina con una ponderación. Tiene cuatro etapas:
+
+1. Asignar un valor relativo a cada **factor objetivo** ($$FO_i$$) de cada localización factible.
+2. Estimar un valor relativo de cada **factor subjetivo** ($$FS_i$$) de cada localización.
+3. Combinar ambos con una ponderación relativa para obtener una **medida de preferencia de localización** ($$MPL_i$$).
+4. Elegir la localización con la mayor MPL.
+
+### Factores objetivos
+
+Se calcula el costo total anual $$C_i$$ de cada localización y se lo convierte en un valor relativo con los recíprocos: la más barata obtiene el mayor puntaje y los FO suman 1.
+
+<Formula id="c09-fo" />
+
+<Nota titulo="Mejor con valores actuales">
+El modelo mejora mucho si, en lugar de sumar los costos de un año, se usa el **valor actual de los costos** de cada alternativa.
+</Nota>
+
+<Ejemplo titulo="Tres localizaciones que cumplen todos los requisitos: factores objetivos">
+
+Las tres alternativas difieren en mano de obra, materia prima y transporte; los demás costos (energía, impuestos, distribución) son iguales. Costos anuales en millones:
+
+<Tabla
+	primera="Localización"
+	contable={false}
+	columnas={['Mano de obra', 'Materia prima', 'Transporte', 'Otros', 'Total Cᵢ', 'Recíproco 1/Cᵢ', 'FOᵢ']}
+	filas={[
+		...bg.costos.map((c, i) => ({
+			label: ZONAS[i],
+			valores: [num(c.mo, 1), num(c.mp, 1), num(c.transporte, 1), num(c.otros, 1), num(bg.C[i], 1), num(bg.reciprocos[i], 5), num(bg.fo[i], 5)],
+		})),
+		{ label: 'Total', valores: ['', '', '', '', '', num(bg.sumaReciprocos, 5), num(1, 5)], tipo: 'total' },
+	]}
+/>
+
+$$
+FO_A = \frac{1/30{,}5}{\sum 1/C_j} = \frac{0{,}032787}{0{,}095888} = 0{,}34193
+$$
+
+</Ejemplo>
+
+### Factores subjetivos
+
+Los factores cualitativos necesitan una medida de comparación que los ordene en términos relativos. Se trabaja en tres pasos:
+
+1. Calificar cada factor subjetivo ($$W_j$$) por **comparación pareada**: se comparan los factores de a dos y se asigna 1 al más relevante y 0 al otro, o 1 a ambos si son equivalentes.
+2. Ordenar las localizaciones dentro de cada factor ($$R_{ij}$$), con el mismo procedimiento.
+3. Combinar ambos para obtener el factor subjetivo de cada localización:
+
+<Formula id="c09-indice-pareado" />
+
+<Formula id="c09-fs" />
+
+<Ejemplo titulo="Clima, vivienda y educación">
+
+El clima se considera más relevante que la vivienda y que la educación, y estas dos se consideran equivalentes:
+
+<Tabla
+	primera="Factor"
+	contable={false}
+	columnas={['Clima–vivienda', 'Clima–educación', 'Vivienda–educación', 'Suma de preferencias', 'Índice Wⱼ']}
+	filas={[
+		...FACTORES_SUBJETIVOS.map((f, j) => ({
+			label: f,
+			valores: [...bg.w.matriz[j].map((v) => (v === null ? '' : v)), bg.w.sumas[j], `${bg.w.sumas[j]}/${bg.w.total} = ${num(bg.w.indices[j], 2)}`],
+		})),
+		{ label: 'Total', valores: ['', '', '', bg.w.total, num(1, 2)], tipo: 'total' },
+	]}
+/>
+
+Dentro de cada factor se comparan las localizaciones de a pares (A–B, A–C y B–C). En **clima**, A y B son equivalentes y ambas superan a C. En **vivienda**, B y C son equivalentes y ambas superan a A. En **educación**, B supera a A y C supera a las dos:
+
+<Tabla
+	primera="Localización"
+	contable={false}
+	columnas={FACTORES_SUBJETIVOS.flatMap((f) => [`${f}: preferencias`, `${f}: Rᵢⱼ`])}
+	filas={[
+		...ZONAS.map((z, i) => ({
+			label: z,
+			valores: bg.r.flatMap((f) => [f.sumas[i], `${f.sumas[i]}/${f.total} = ${num(f.indices[i], 2)}`]),
+		})),
+		{ label: 'Total', valores: bg.r.flatMap((f) => [f.total, num(1, 2)]), tipo: 'total' },
+	]}
+/>
+
+Con las ordenaciones y los índices de importancia se calcula el factor subjetivo de cada localización:
+
+<Tabla
+	primera="Factor"
+	contable={false}
+	decimales={4}
+	columnas={[...ZONAS.map((z) => `R (${z})`), 'Wⱼ']}
+	filas={[
+		...FACTORES_SUBJETIVOS.map((f, j) => ({ label: f, valores: [...bg.R.map((ri) => ri[j]), bg.w.indices[j]] })),
+		{ label: 'FSᵢ = Σ Rᵢⱼ Wⱼ', valores: [...bg.fs, null], tipo: 'resultado' },
+	]}
+/>
+
+$$
+FS_B = 0{,}50 \cdot 0{,}50 + 0{,}50 \cdot 0{,}25 + \tfrac{1}{3} \cdot 0{,}25 = 0{,}4583
+$$
+
+Los tres factores subjetivos suman 1. El libro redondea las ordenaciones de educación a 0,33 y 0,67, por lo que obtiene 0,4575 para B y 0,2925 para C; la diferencia no cambia nada.
+
+</Ejemplo>
+
+### Medida de preferencia de localización
+
+Los factores objetivos y subjetivos tampoco pesan lo mismo entre sí. Se asigna una ponderación _K_ a los objetivos y _1 − K_ a los subjetivos:
+
+<Formula id="c09-mpl" />
+
+<Ejemplo titulo="Selección del lugar">
+
+Si los factores objetivos se consideran tres veces más importantes que los subjetivos, $$K = 3\,(1 - K)$$, de donde $$K = 0{,}75$$.
+
+<Tabla
+	primera="Localización"
+	contable={false}
+	decimales={5}
+	columnas={['FOᵢ', 'FSᵢ', `MPLᵢ (K = ${num(bg.K, 2)})`]}
+	filas={ZONAS.map((z, i) => ({ label: z, valores: [bg.fo[i], bg.fs[i], bg.mpl[i]], tipo: i === bg.elegida ? 'resultado' : undefined }))}
+/>
+
+$$
+MPL_B = 0{,}75 \cdot 0{,}33319 + 0{,}25 \cdot 0{,}45833 = 0{,}36447
+$$
+
+<Resultado etiqueta={`Se elige la localización ${ZONAS[bg.elegida]}`} valor={`MPL = ${num(bg.mpl[bg.elegida], 5)}`} nota="Comparando solo los costos, B no habría sido la más atractiva: la superioridad de sus factores subjetivos la vuelve la preferida." />
+
+<BrownGibsonChart />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Suma de los recíprocos', libro: bg.libro.sumaReciprocos, calculado: bg.sumaReciprocos, decimales: 5 },
+		...ZONAS.map((z, i) => ({ que: `FO de ${z}`, libro: bg.libro.fo[i], calculado: bg.fo[i], decimales: 5 })),
+		...ZONAS.map((z, i) => ({ que: `FS de ${z}`, libro: bg.libro.fs[i], calculado: bg.fs[i], decimales: 4 })),
+		...ZONAS.map((z, i) => ({ que: `MPL de ${z}`, libro: bg.libro.mpl[i], calculado: bg.mpl[i], decimales: 5 })),
+	]}
+/>
+
+</Ejemplo>
+
+<Atencion titulo="La ponderación puede cambiar la decisión">
+Un cambio en el peso relativo de los factores objetivos y subjetivos puede cambiar la localización elegida. En este caso, B deja de ser la mejor recién cuando K supera {num(bg.kAB, 2)}, es decir, cuando los costos pesan casi todo.
+</Atencion>
+
+La fortaleza del modelo es que combina factores cualitativos y cuantitativos de una manera menos subjetiva que el método por puntos. Es recomendable cuando ambos tipos de factores son relevantes para la decisión.

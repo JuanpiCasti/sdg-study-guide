@@ -1,0 +1,291 @@
+---
+title: Series de tiempo
+description: Componentes de una serie cronológica, promedios móviles simples y centrados, índices estacionales, afinamiento exponencial y la desviación típica para elegir el mejor pronóstico.
+sidebar:
+  label: Series de tiempo
+  order: 4
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import EstacionalChart from '../../../../components/cap05/EstacionalChart.astro';
+import SuavizadoInteractivo from '../../../../components/cap05/SuavizadoInteractivo.astro';
+import { promedioSimple as ps, estacional as e, ESTACIONES, mercado, comparacion as c } from '../../../../data/cap05';
+import { num } from '../../../../lib/format';
+
+Una **serie de tiempo** registra los valores de una variable a intervalos regulares. Analizarla sirve para encontrar un patrón básico de comportamiento que permita proyectarla. Funciona mientras el futuro se parezca al pasado: un cambio en las condiciones que generaron los datos le quita validez.
+
+## Los componentes de una serie
+
+<Definicion termino="Componentes de una serie de tiempo">
+- **Tendencia**: el crecimiento o la declinación de largo plazo del valor promedio de la variable.
+- **Componente cíclico**: las desviaciones respecto de la tendencia que provoca el efecto combinado de fuerzas económicas, sociales, políticas, tecnológicas y culturales. Marca períodos de expansión y contracción, en general sin un patrón que permita prever cuándo ocurren, cuánto duran ni qué magnitud tienen.
+- **Componente estacional**: fluctuaciones que se repiten periódicamente, por el clima (ropa de verano) o la tradición (tarjetas de Navidad).
+- **Componente no sistemático**: lo que queda sin explicar después de los otros tres; es el componente aleatorio.
+</Definicion>
+
+Su importancia depende del horizonte. A largo plazo, el componente cíclico pesa más que el estacional y el aleatorio. Cuanto más corto es el pronóstico, más importa el componente no sistemático y menos la tendencia.
+
+Los componentes pueden combinarse de dos maneras:
+
+<Formula id="c05-componentes" />
+
+Los métodos más usados para aislar la tendencia son los **promedios móviles**, el **afinamiento exponencial** y el ajuste lineal por **mínimos cuadrados** (este último se ve en [modelos causales](/mercado/proyeccion-del-mercado/modelos-causales/)).
+
+## Promedio móvil
+
+Cuando la serie tiene un fuerte efecto estacional conviene promediar un número fijo de períodos, normalmente los últimos cuatro trimestres. El promedio de los últimos _n_ valores es el pronóstico del período siguiente:
+
+<Formula id="c05-promedio-movil" />
+
+<Ejemplo titulo="Pronóstico del quinto trimestre">
+
+Si la demanda de los cuatro trimestres fue de 180, 250, 210 y 150 unidades:
+
+$$
+Pm_1 = \frac{180 + 250 + 210 + 150}{4} = 197{,}50
+$$
+
+<Resultado etiqueta="Demanda esperada para el quinto trimestre" valor={num(ps.pm, 2)} nota="Cuando se conozca la demanda real del quinto trimestre, se la incorpora y se descarta la del primero (180) para pronosticar el sexto." />
+
+<Verificacion chequeos={[{ que: 'Promedio móvil', libro: ps.libro.pm, calculado: ps.pm, decimales: 2 }]} />
+
+</Ejemplo>
+
+El promedio móvil se usa sobre todo en proyecciones de corto plazo, como un presupuesto anual, y reaparece en uno de los métodos para calcular la inversión en capital de trabajo, el del déficit acumulado máximo (ver [inversiones del proyecto](/estudio-financiero/inversiones/)).
+
+## Índices estacionales
+
+Con cuatro trimestres, el primer promedio móvil (trimestres 1 a 4) queda **entre** el segundo y el tercer trimestre, y el siguiente, entre el tercero y el cuarto: ninguno representa a un trimestre concreto. La solución es promediar dos promedios móviles consecutivos, lo que da un **promedio móvil centrado** que cae justo sobre el tercer trimestre:
+
+<Formula id="c05-promedio-centrado" />
+
+Dividir la demanda real de un trimestre por su promedio centrado aísla el efecto estacional (y algo del no sistemático):
+
+<Formula id="c05-indice-estacional" />
+
+Los índices de cada estación se promedian entre todos los años; como los cuatro promedios deben sumar 4, se ajustan por regla de tres. Con ellos, la demanda anual proyectada se reparte entre los trimestres:
+
+<Formula id="c05-indice-ajustado" />
+
+<Formula id="c05-demanda-estacional" />
+
+<Ejemplo titulo="Estacionalidad de la demanda 2002–2012 y proyección para 2013">
+
+La demanda trimestral de la misma serie usada en la regresión (cada año suma la demanda anual de aquel ejemplo):
+
+<Tabla
+	primera="Año"
+	columnas={[...ESTACIONES, 'Total']}
+	filas={e.anios.map((a, k) => ({ label: String(a), valores: [...e.tabla[k], e.totales[k]] }))}
+/>
+
+Los primeros promedios móviles son $$PM_1 = \tfrac{2+3+4+1}{4} = 2{,}50$$ (entre primavera y verano de 2002) y $$PM_2 = \tfrac{3+4+1+5}{4} = 3{,}25$$ (entre verano y otoño). El primer promedio centrado y su índice, que corresponden al verano de 2002, son
+
+$$
+PMC_1 = \frac{2{,}50 + 3{,}25}{2} = 2{,}875
+\qquad
+IE = \frac{4}{2{,}875} = 1{,}391
+$$
+
+El último promedio móvil que se puede calcular es el de los cuatro trimestres de 2012, de modo que hay índices desde el verano de 2002 hasta la primavera de 2012.
+
+<EstacionalChart />
+
+<details>
+<summary>Ver los 44 trimestres con sus promedios móviles e índices</summary>
+
+<Tabla
+	primera="Trimestre"
+	columnas={['Demanda', 'PM', 'PMC', 'IE']}
+	filas={e.filas.map((f, q) => ({
+		label: `${f.estacion} ${f.anio}`,
+		valores: [num(f.demanda), f.pm === null ? '' : num(f.pm, 2), f.pmc === null ? '' : num(f.pmc, 3), f.ie === null ? '' : num(f.ie, 3)],
+		tipo: q === 30 || q === 39 ? 'resultado' : undefined,
+	}))}
+	nota="Cada promedio móvil se muestra en el trimestre sobre el que queda centrado su promedio centrado. Resaltados, los dos trimestres en los que el libro usa otro dato (ver más abajo)."
+/>
+
+</details>
+
+Los índices específicos, ordenados por año y estación, se promedian y se ajustan:
+
+<Tabla
+	primera="Año"
+	columnas={ESTACIONES}
+	decimales={3}
+	contable={false}
+	filas={[
+		...e.anios.map((a, k) => ({ label: String(a), valores: e.iePorAnio[k].map((v) => (v === null ? '—' : v)) })),
+		{ label: 'Suma', valores: e.sumas, tipo: 'subtotal' },
+		{ label: 'Promedio', valores: e.promedios, tipo: 'subtotal' },
+		{ label: `Índice ajustado (× 4 / ${num(e.sumaPromedios, 4)})`, valores: e.ajustados, tipo: 'resultado' },
+	]}
+/>
+
+Los promedios suman {num(e.sumaPromedios, 4)}, no 4; multiplicar cada uno por 4 y dividirlo por esa suma corrige la diferencia. Por último, la demanda de 2013 que proyectó la recta de regresión ({num(e.anual, 2)}) se divide entre cuatro y se multiplica por cada índice:
+
+<Tabla
+	primera="Trimestre 2013"
+	columnas={['Demanda anual / 4', 'Índice ajustado', 'Demanda proyectada']}
+	filas={[
+		...ESTACIONES.map((s, k) => ({ label: s, valores: [num(e.base, 3), num(e.ajustados[k], 3), num(e.proyeccion[k], 2)] })),
+		{ label: 'Total', valores: [num(e.anual, 2), num(4, 3), num(e.proyeccion.reduce((a, b) => a + b, 0), 2)], tipo: 'total' },
+	]}
+/>
+
+<Resultado etiqueta="Demanda de verano 2013" valor={num(e.proyeccion[2], 2)} nota={`Más de cuatro veces la de otoño (${num(e.proyeccion[3], 2)}), aunque el promedio trimestral es ${num(e.base, 2)}.`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Demanda de verano 2009 usada en el cuadro de promedios móviles', libro: e.libro.veranoAnio2009, calculado: e.serie[30] },
+		{ que: 'Demanda de otoño 2011 usada en el cuadro de promedios móviles', libro: e.libro.otonoAnio2011, calculado: e.serie[39] },
+		...ESTACIONES.map((s, k) => ({ que: `Promedio de los índices de ${s.toLowerCase()}`, libro: e.libro.promedios[k], calculado: e.promedios[k], decimales: 3 })),
+		...ESTACIONES.map((s, k) => ({ que: `Índice ajustado de ${s.toLowerCase()}`, libro: e.libro.ajustados[k], calculado: e.ajustados[k], decimales: 3 })),
+		...ESTACIONES.map((s, k) => ({ que: `Demanda proyectada de ${s.toLowerCase()} 2013`, libro: e.libro.proyeccion[k], calculado: e.proyeccion[k], decimales: 2 })),
+	]}
+>
+La serie trimestral que presenta el libro tiene 58 en el verano de 2009 y 28 en el otoño de 2011, que son los valores con los que cada año suma la demanda anual de la regresión. Pero el cuadro de promedios móviles copia esos dos datos como 56 y 26, y con ellos calcula los promedios móviles, los índices de esos trimestres y el promedio de otoño. Los índices ajustados y la proyección que publica el libro, en cambio, coinciden con los de la serie correcta.
+</Verificacion>
+
+</Ejemplo>
+
+<Errata titulo="Erratas en las fórmulas de los promedios">
+- En la forma general del promedio móvil y del centrado, el libro deja fijo el subíndice 1 y suma desde _i_ = 1. La forma correcta avanza con _t_: $$Pm_t$$ suma de $$T_t$$ a $$T_{t+n-1}$$, y $$PMC_t$$ promedia $$Pm_t$$ y $$Pm_{t+1}$$.
+- En el ejemplo, el segundo promedio centrado aparece dividido por 4: es $$\tfrac{3{,}25 + 4{,}00}{2} = 3{,}63$$.
+</Errata>
+
+## Afinamiento exponencial
+
+Es otro método de corto plazo. El pronóstico del período siguiente es un **promedio ponderado** entre el último valor real y el último pronóstico:
+
+<Formula id="c05-suavizado" />
+
+Reemplazando $$\hat{Y}_t$$ por su propia fórmula una y otra vez, el pronóstico resulta un promedio de todos los datos pasados con pesos $$\alpha,\ \alpha(1-\alpha),\ \alpha(1-\alpha)^2, \dots$$: cuanto más lejano el dato, menos influye. Un α alto reacciona rápido a los cambios; uno bajo suaviza más.
+
+Para decidir qué promedio móvil o qué α conduce a la mejor proyección, se calcula para cada alternativa la **desviación típica** de los errores de pronóstico y se elige la menor:
+
+<Formula id="c05-desviacion-tipica" />
+
+<Errata titulo="Signo en la desviación típica">
+El libro imprime $$(Y_x + \hat{Y}_x)^2$$ en el numerador. El error es la **diferencia** entre el valor real y el pronosticado, $$(Y_x - \hat{Y}_x)^2$$, que es lo que usan sus propios cuadros.
+</Errata>
+
+<Ejemplo titulo="Pronóstico del mercado para 2012: promedios móviles">
+
+La demanda global del mercado entre {mercado.anios[0]} y {mercado.anios[mercado.anios.length - 1]} se pronostica con promedios móviles de tres y de cinco años. El pronóstico de cada año es el promedio de los anteriores:
+
+<Tabla
+	primera="Año"
+	decimales={2}
+	contable={false}
+	columnas={['Mercado', 'PM 3 años', 'Error', 'Error²', 'PM 5 años', 'Error', 'Error²']}
+	filas={[
+		...c.pm3.pron.map((p, k) => ({
+			label: String(mercado.anios[0] + k),
+			valores: [
+				k < mercado.y.length ? num(mercado.y[k]) : '',
+				p,
+				c.pm3.err[k] ?? null,
+				c.pm3.err[k] == null ? null : c.pm3.err[k] ** 2,
+				c.pm5.pron[k],
+				c.pm5.err[k] ?? null,
+				c.pm5.err[k] == null ? null : c.pm5.err[k] ** 2,
+			],
+		})),
+		{ label: 'Suma', valores: [null, null, null, c.pm3.total, null, null, c.pm5.total], tipo: 'total' },
+	]}
+/>
+
+$$
+DT_{3\ \text{años}} = \sqrt{\frac{272{,}78}{5}} = 7{,}39
+\qquad
+DT_{5\ \text{años}} = \sqrt{\frac{256{,}04}{3}} = 9{,}24
+$$
+
+El promedio de tres años es mejor: su desviación típica es menor. Pronostica {num(c.pm3.proximo, 2)} para 2012.
+
+</Ejemplo>
+
+<Ejemplo titulo="El mismo mercado con afinamiento exponencial">
+
+Se prueban α = 0,30 y α = 0,40. El pronóstico inicial, para {mercado.anios[0]}, es el promedio de los ocho datos observados ({num(c.s03.inicial)}). El siguiente, con α = 0,30, es $$0{,}30 \cdot 38 + 0{,}70 \cdot 40 = 39{,}40$$, y así sucesivamente:
+
+<Tabla
+	primera="Año"
+	decimales={2}
+	contable={false}
+	columnas={['Mercado', 'α = 0,30', 'Error', 'Error²', 'α = 0,40', 'Error', 'Error²']}
+	filas={[
+		...c.s03.pron.map((p, k) => ({
+			label: String(mercado.anios[0] + k),
+			valores: [
+				k < mercado.y.length ? num(mercado.y[k]) : '',
+				p,
+				c.s03.err[k] ?? null,
+				c.s03.err[k] == null ? null : c.s03.err[k] ** 2,
+				c.s04.pron[k],
+				c.s04.err[k] ?? null,
+				c.s04.err[k] == null ? null : c.s04.err[k] ** 2,
+			],
+		})),
+		{ label: 'Suma', valores: [null, null, null, c.s03.total, null, null, c.s04.total], tipo: 'total' },
+	]}
+/>
+
+$$
+DT_{0,3} = \sqrt{\frac{307{,}65}{8}} = 6{,}20
+\qquad
+DT_{0,4} = \sqrt{\frac{304{,}36}{8}} = 6{,}17
+$$
+
+<Tabla
+	titulo="Resumen de las cuatro alternativas"
+	primera="Método"
+	contable={false}
+	columnas={['Períodos con error', 'Suma de errores²', 'DT', 'Pronóstico 2012']}
+	filas={[
+		{ label: 'Promedio móvil de 3 años', valores: [c.pm3.n, num(c.pm3.total, 2), num(c.pm3.dt, 2), num(c.pm3.proximo, 2)] },
+		{ label: 'Promedio móvil de 5 años', valores: [c.pm5.n, num(c.pm5.total, 2), num(c.pm5.dt, 2), num(c.pm5.proximo, 2)] },
+		{ label: 'Afinamiento, α = 0,30', valores: [c.s03.n, num(c.s03.total, 2), num(c.s03.dt, 2), num(c.s03.proximo, 2)] },
+		{ label: 'Afinamiento, α = 0,40', valores: [c.s04.n, num(c.s04.total, 2), num(c.s04.dt, 2), num(c.s04.proximo, 2)], tipo: 'resultado' },
+	]}
+/>
+
+<Resultado etiqueta="Mejor alternativa del libro: α = 0,40" valor={`DT ${num(c.s04.dt, 2)} · pronóstico 2012: ${num(c.s04.proximo, 2)}`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Suma de errores² (PM 3 años)', libro: c.libro.pm3.total, calculado: c.pm3.total, decimales: 2 },
+		{ que: 'DT (PM 3 años)', libro: c.libro.pm3.dt, calculado: c.pm3.dt, decimales: 2 },
+		{ que: 'Pronóstico 2012 (PM 3 años)', libro: c.libro.pm3.proximo, calculado: c.pm3.proximo },
+		{ que: 'Suma de errores² (PM 5 años)', libro: c.libro.pm5.total, calculado: c.pm5.total, decimales: 2 },
+		{ que: 'DT (PM 5 años)', libro: c.libro.pm5.dt, calculado: c.pm5.dt, decimales: 2 },
+		{ que: 'Pronóstico 2012 (PM 5 años)', libro: c.libro.pm5.proximo, calculado: c.pm5.proximo },
+		{ que: 'Suma de errores² (α = 0,30)', libro: c.libro.s03.total, calculado: c.s03.total, decimales: 2 },
+		{ que: 'DT (α = 0,30)', libro: c.libro.s03.dt, calculado: c.s03.dt, decimales: 2 },
+		{ que: 'Pronóstico 2012 (α = 0,30)', libro: c.libro.s03.proximo, calculado: c.s03.proximo, decimales: 2 },
+		{ que: 'Suma de errores² (α = 0,40)', libro: c.libro.s04.total, calculado: c.s04.total, decimales: 2 },
+		{ que: 'DT (α = 0,40)', libro: c.libro.s04.dt, calculado: c.s04.dt, decimales: 2 },
+		{ que: 'Pronóstico 2012 (α = 0,40)', libro: c.libro.s04.proximo, calculado: c.s04.proximo, decimales: 2 },
+	]}
+/>
+
+</Ejemplo>
+
+<Atencion titulo="Una diferencia muy chica">
+Entre α = 0,30 y α = 0,40 la desviación típica cambia apenas tres centésimas. Con tan pocos datos, la elección es poco concluyente: en el gráfico se puede comprobar que, para cualquier α entre 0,05 y 0,95, la desviación típica queda entre {num(c.dtMin, 2)} y {num(c.dtMax, 2)}. Además, las desviaciones de los promedios móviles se calculan sobre menos períodos (cinco y tres) que las del afinamiento (ocho), así que la comparación entre familias de métodos es solo aproximada.
+</Atencion>
+
+<SuavizadoInteractivo alfa={0.4} />
+
+<Nota titulo="Las técnicas se complementan">
+Ningún método asegura acertar: el futuro puede traer combinaciones de condiciones que nunca ocurrieron, y entonces las técnicas cuantitativas pierden validez. Lo recomendable es usar más de una y contrastar los resultados.
+</Nota>

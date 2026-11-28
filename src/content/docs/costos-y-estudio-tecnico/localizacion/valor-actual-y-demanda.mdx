@@ -1,0 +1,206 @@
+---
+title: Maximización del VAN y áreas de influencia
+description: Cómo elegir la localización con el valor actual de los costos cuando la demanda no cambia, y cómo estimar la demanda potencial de un lugar cuando el cliente va al local, con isócronas e índices de captura.
+sidebar:
+  label: VAN y áreas de influencia
+  order: 3
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import FlujoDiagrama from '../../../../components/charts/FlujoDiagrama.astro';
+import AreasChart from '../../../../components/cap09/AreasChart.astro';
+import { vacLocalizacion as v, areas as a, ESTRATOS } from '../../../../data/cap09';
+import { num, pct } from '../../../../lib/format';
+
+export const filasFlujo = (x) => [
+	{ label: 'Costos de transporte', valores: [null, ...Array(v.n).fill(-x.transporte)] },
+	{ label: 'Remuneraciones', valores: [null, ...Array(v.n).fill(-x.remuneraciones)] },
+	{ label: 'Resultado antes de impuestos', valores: [null, ...Array(v.n).fill(x.rai)], tipo: 'subtotal' },
+	{ label: `Impuestos (${pct(v.t, 0)})`, valores: [null, ...Array(v.n).fill(x.imp)] },
+	{ label: 'Resultado después de impuestos', valores: [null, ...Array(v.n).fill(x.rdi)], tipo: 'subtotal' },
+	{ label: 'Costo del terreno', valores: [-x.terreno, ...Array(v.n).fill(null)] },
+	{ label: 'Flujo neto', valores: x.flujo, tipo: 'total' },
+];
+
+export const anios = ['Año 0', ...Array.from({ length: v.n }, (_, k) => `Año ${k + 1}`)];
+
+## Maximización del valor actual neto
+
+Igual que para elegir la tecnología o el tamaño, el criterio económico para elegir la localización es **maximizar el valor actual neto** de los flujos de caja asociados con cada opción.
+
+En general, lo que cambia entre localizaciones son los **costos**: la demanda proyectada casi siempre es la misma, sea cual sea el lugar elegido. El consumidor no pregunta dónde se fabricó un producto antes de comprarlo; decide por sus características, su calidad y su precio. Esto vale especialmente para una planta productiva. La excepción son los proyectos en los que el cliente interactúa con el lugar, como el comercio minorista, que se ven más abajo.
+
+Si los ingresos son iguales para todas las alternativas, basta con comparar el **valor actual de los costos** (VAC) y elegir el menor:
+
+$$
+VAC = I_0 + \sum_{t=1}^{n} \frac{C_t}{(1+i)^t}
+$$
+
+donde $$I_0$$ es la inversión y $$C_t$$ los costos de cada período después de impuestos, en valor absoluto.
+
+La evaluación se complica cuando la localización cambia otras variables significativas. Una planta lejos del mercado puede tener costos unitarios más bajos, pero también un mercado potencial menor, por el carácter perecedero del producto o por la dificultad para cumplir los plazos de entrega. Eso afecta las ventas y, probablemente, el tamaño o la inversión en capital de trabajo, si la dificultad se compensa con más crédito a los clientes. Todos esos efectos tienen que cuantificarse en el flujo de caja.
+
+También se pueden **combinar métodos**: valorar las variables subjetivas con los [métodos de puntaje](/costos-y-estudio-tecnico/localizacion/metodos-de-puntaje/) e integrar esa valoración con el resultado económico de cada alternativa.
+
+<Ejemplo titulo="Dos localizaciones para una planta de 2.000 toneladas anuales">
+
+| | Localización A | Localización B |
+| --- | --- | --- |
+| Costo de transporte por tonelada y kilómetro | $2 | $2 |
+| Costo anual de mano de obra | $150.000 | $100.000 |
+| Inversión en terreno | $300.000 | $250.000 |
+
+Se evalúa a {v.n} años, sin ingresos por la venta del terreno al final, con un impuesto a las utilidades de {pct(v.t, 0)} y una tasa de {pct(v.i, 0)}. Montos en miles de pesos:
+
+<Tabla titulo="Flujo de costos de la localización A" primera="" columnas={anios} separarCero filas={filasFlujo(v.A)} />
+
+<Tabla titulo="Flujo de costos de la localización B" primera="" columnas={anios} separarCero filas={filasFlujo(v.B)} />
+
+Como es un flujo solo de costos, el impuesto aparece con signo positivo: es el **ahorro tributario** que esos costos generan en una empresa que tiene utilidades. El terreno no se deprecia, así que no hay otro ahorro.
+
+$$
+VAC_A = 300 + 216 \cdot 3{,}0373 = 956{,}07
+\qquad
+VAC_B = 250 + 240 \cdot 3{,}0373 = 978{,}96
+$$
+
+<Tabla
+	titulo="Flujo incremental de elegir A en lugar de B"
+	primera=""
+	columnas={anios}
+	separarCero
+	filas={[
+		{ label: 'Flujo neto de A', valores: v.A.flujo },
+		{ label: 'Flujo neto de B', valores: v.B.flujo },
+		{ label: 'Diferencia (A − B)', valores: v.dif, tipo: 'total' },
+	]}
+/>
+
+<FlujoDiagrama flujos={v.dif} titulo="Flujo incremental de elegir A en lugar de B" alto={200} caption="Elegir A exige invertir 50 más en terreno y a cambio ahorra 24 por año después de impuestos." />
+
+<Resultado etiqueta="Se elige la localización A" valor={`VAC ${num(-v.A.vac)} contra ${num(-v.B.vac)}`} nota={`El VAN del flujo incremental al ${pct(v.i, 0)} es ${num(v.vanDif, 2)}: invertir más en A conviene.`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'VAC de A', libro: v.libro.vacA, calculado: v.A.vac },
+		{ que: 'VAC de B', libro: v.libro.vacB, calculado: v.B.vac },
+		{ que: 'VAN del flujo incremental', libro: v.libro.vanDif, calculado: v.vanDif },
+	]}
+/>
+
+</Ejemplo>
+
+<Errata titulo="Falta un dato en el enunciado">
+El cuadro de antecedentes da la tarifa por tonelada y kilómetro, pero no las distancias. Los costos de transporte del flujo (120 y 200 miles de pesos) corresponden a {num(v.A.distancia)} km para A y {num(v.B.distancia)} km para B. Por ejemplo, para A: 2.000 t × $2 × {num(v.A.distancia)} km = $120.000.
+</Errata>
+
+La opción más conveniente no es necesariamente la de menor inversión. A exige más terreno y paga más sueldos, pero el ahorro en transporte compensa con creces las dos cosas.
+
+<Atencion titulo="Solo los costos que cambian">
+El análisis debe incluir únicamente los flujos que se modifican con la localización. Los que son iguales en todas las alternativas no afectan la decisión (ver [estimación de costos](/costos-y-estudio-tecnico/estimacion-de-costos/)).
+</Atencion>
+
+## La demanda y las áreas de influencia
+
+En los proyectos en los que el cliente va al local (restaurantes, centros comerciales, gimnasios, lavaderos de autos, centros de estética), la localización **condiciona la demanda**. Además de los costos, hay que estudiar cuánta demanda puede generar cada lugar.
+
+La población del área cercana, su estrato socioeconómico, el ingreso familiar, las edades y el estilo de vida determinan cuánto se gasta en el bien o servicio, y con eso la magnitud de los ingresos. Así se evalúan hoy los proyectos de comercio minorista (_retail_).
+
+<Definicion termino="Isócronas o áreas de influencia">
+Anillos alrededor del terreno en estudio, cada uno delimitado por una distancia o un tiempo de traslado homogéneo (por ejemplo, cada cinco minutos de viaje). Se combinan con la clasificación socioeconómica de la población, que distingue cinco segmentos de mayor a menor ingreso: ABC1, C2, C3, D y E.
+</Definicion>
+
+El alcance del área depende de la envergadura del proyecto: no es lo mismo una farmacia que un zoológico. En cualquier caso, cuanto más lejos está un grupo de consumidores, menor es la probabilidad de que gaste en el lugar.
+
+<Definicion termino="Índice de captura">
+La proporción de los hogares de cada anillo que se espera que sean clientes del establecimiento. No hay un estándar: se estima con una encuesta de origen y destino en un proyecto existente o parecido, que muestra de dónde vienen los clientes.
+</Definicion>
+
+Como referencia, estudios de supermercados encontraron que son clientes regulares cerca del 40% de los hogares del primer anillo, 20% del segundo y 10% del tercero, con un área total de no más de 15 minutos. Pero cada proyecto debe analizarse en particular: el alcance y la captura dependen de su tamaño, de la escasez relativa de oferta y del valor que las personas le asignen a su propuesta.
+
+Si hay **competencia** en el área, el mercado se reparte según las ventajas de cada ubicación, en especial la **conectividad**: aunque dos locales estén cerca, si uno no tiene transporte público ni accesos que faciliten la llegada, su participación puede ser mucho menor. Para este análisis se usan sistemas de información geográfica (SIG).
+
+Una vez cuantificados los hogares, se los estratifica para estimar el gasto promedio y, con él, las ventas potenciales:
+
+<Formula id="c09-hogares-potenciales" />
+
+<Formula id="c09-gasto-potencial" />
+
+<Ejemplo titulo="Un centro de productos para el hogar con 4 km de influencia">
+
+<Tabla
+	titulo="Hogares potenciales por anillo"
+	primera="Área de influencia"
+	columnas={['Hogares', 'Índice de captura', 'Hogares potenciales']}
+	filas={[
+		...a.anillos.map((r, k) => ({ label: r, valores: [a.hogares[k], `${a.captura[k]}%`, a.potenciales[k]] })),
+		{ label: 'Total', valores: [a.hogares.reduce((s, h) => s + h, 0), '', a.totalPotenciales], tipo: 'total' },
+	]}
+/>
+
+Un estudio de estratificación socioeconómica dio la composición de cada anillo:
+
+<Tabla
+	titulo="Composición socioeconómica de cada anillo"
+	primera="Estrato"
+	columnas={a.anillos}
+	filas={[
+		...ESTRATOS.map((e, i) => ({ label: e, valores: a.composicion[i].map((p) => `${p}%`) })),
+		{ label: 'Total', valores: a.anillos.map(() => '100%'), tipo: 'total' },
+	]}
+/>
+
+Multiplicando los hogares potenciales de cada anillo por esa composición (y redondeando al entero, como hace el libro):
+
+<Tabla
+	titulo="Hogares potenciales por estrato"
+	primera="Estrato"
+	columnas={a.anillos}
+	filas={[
+		...ESTRATOS.map((e, i) => ({ label: e, valores: a.porEstrato[i] })),
+		{ label: 'Total', valores: a.totalPorAnillo, tipo: 'total' },
+	]}
+	nota="Por el redondeo, los totales (252, 134, 63 y 48) difieren levemente de los hogares potenciales de cada anillo."
+/>
+
+El gasto anual en productos para el hogar es de $500 por hogar ABC1, $450 por C2, $300 por C3, $220 por D y $150 por E:
+
+<Tabla
+	titulo="Gasto anual potencial ($)"
+	primera="Estrato"
+	columnas={['Gasto por hogar', ...a.anillos]}
+	filas={[
+		...ESTRATOS.map((e, i) => ({ label: e, valores: [a.gastoPorHogar[i], ...a.gasto[i]] })),
+		{ label: 'Total', valores: [null, ...a.gastoPorAnillo], tipo: 'subtotal' },
+		{ label: 'Ventas esperadas anuales', valores: [null, null, null, null, a.ventas], tipo: 'resultado' },
+	]}
+/>
+
+<AreasChart />
+
+<Resultado etiqueta="Ventas potenciales de la localización" valor={`$${num(a.ventas)} al año`} nota="Junto con los costos de inversión y operación de cada alternativa, esta estimación permite elegir la localización más conveniente." />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Total de hogares potenciales', libro: a.libro.totalPotenciales, calculado: a.totalPotenciales },
+		...a.anillos.map((r, k) => ({ que: `Total de hogares por estrato, anillo de ${r}`, libro: a.libro.totalPorAnillo[k], calculado: a.totalPorAnillo[k] })),
+		...a.anillos.map((r, k) => ({ que: `Gasto potencial del anillo de ${r}`, libro: a.libro.gastoPorAnillo[k], calculado: a.gastoPorAnillo[k] })),
+		{ que: 'Ventas esperadas anuales', libro: a.libro.ventas, calculado: a.ventas },
+	]}
+>
+Es un error de tipeo en la fila de totales: la columna de 4 km suma 8 + 16 + 13 + 10 + 1 = 48. El gasto de ese anillo y las ventas totales sí están bien calculados.
+</Verificacion>
+
+</Ejemplo>
+
+<Nota titulo="Del área de influencia a la decisión">
+La demanda potencial de cada sitio, junto con sus costos de inversión y operación, alimenta el flujo de caja de cada alternativa. Cuando la demanda cambia entre lugares, ya no alcanza con comparar costos: hay que comparar el VAN completo.
+</Nota>

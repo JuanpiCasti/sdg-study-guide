@@ -1,0 +1,138 @@
+---
+title: Decisiones de localización
+description: Por qué la localización puede definir el éxito de un proyecto, cómo se estudia en dos etapas (macro y micro), qué factores intervienen y cómo influye la distancia a las fuentes de materia prima.
+sidebar:
+  label: Localización
+  order: 1
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import AbastecimientoChart from '../../../../components/cap09/AbastecimientoChart.astro';
+import { remolacha as rm } from '../../../../data/cap09';
+import { money, num } from '../../../../lib/format';
+
+Dónde se instala un proyecto puede decidir su éxito o su fracaso. La decisión responde a criterios económicos, pero también estratégicos, institucionales y hasta emocionales; con todos ellos, lo que se busca es la localización que **maximice la rentabilidad** del proyecto.
+
+<Definicion termino="Decisión de localización">
+La elección de la ubicación del proyecto. Es una decisión de largo plazo, con repercusiones económicas importantes, que compromete grandes inversiones en una situación permanente y difícil y costosa de cambiar. Por eso se analiza junto con las demás variables del proyecto: demanda, transporte, competencia.
+</Definicion>
+
+Un mismo proyecto puede tener que decidir hasta **tres localizaciones**: la de las oficinas administrativas, la de las instalaciones productivas y la de los puntos de venta. Cada una se rige por criterios distintos, y el estudio debe evaluar si conviene reunirlas o separarlas. Muchos proyectos producen en un lugar, administran en otro y distribuyen desde un tercero.
+
+## El estudio de la localización
+
+La localización puede condicionar la **tecnología**, tanto por las restricciones físicas de cada lugar como porque los costos de operación y de capital de cada alternativa tecnológica cambian según dónde se instale.
+
+Es habitual que haya **más de una solución adecuada**, sobre todo en un estudio de prefactibilidad, donde las variables no se calculan de forma concluyente. Además, un lugar óptimo hoy puede dejar de serlo: las ciudades cambian y con ellas las condiciones y la vocación de cada zona. Hay que tener en cuenta si la ubicación será definitiva o transitoria.
+
+El objetivo no es evaluar factores tecnológicos ni elegir una ubicación por sí misma, sino elegir **la que permita las mayores ganancias** entre las alternativas factibles. Tampoco es un problema puramente económico: pesan factores técnicos, legales, tributarios y sociales, que solo en algunos casos se pueden traducir a dinero, y siempre queda algo subjetivo e imposible de cuantificar, como las motivaciones personales del empresario. Desde la teoría económica, el problema se reduce a buscar la ganancia máxima: elaborar y evaluar el flujo de caja relevante de cada alternativa.
+
+### Macrolocalización y microlocalización
+
+Con mayor o menor profundidad según sea un perfil, una prefactibilidad o una factibilidad, el estudio tiene dos etapas:
+
+<Definicion termino="Macro y microlocalización">
+La **macrolocalización** es la elección de la zona general donde se instalará el proyecto. La **microlocalización** es la elección del sitio definitivo dentro de esa zona.
+</Definicion>
+
+- Cada etapa usa **factores distintos**. Las políticas impositivas o el clima pesan al elegir la macrozona, pero no sirven para elegir un sitio dentro de ella, porque afectan a toda la zona por igual.
+- La macrolocalización **reduce las opciones**: en teoría las alternativas son infinitas, pero un análisis preliminar descarta las zonas que no cumplen las condiciones del proyecto.
+- La microlocalización **no corrige los errores** de la macrolocalización: solo indica la mejor alternativa dentro de la zona elegida.
+
+Suele decirse que en la prefactibilidad alcanza con definir la macrozona, pero no hay una regla. La principal causa de errores es una **mala recolección de datos**, que se traduce en costos excesivos: la "seducción del lugar", transporte insuficiente, falta de mano de obra especializada, falta de agua o imposibilidad de deshacerse de los desechos.
+
+## Factores de localización
+
+Hay listas con cientos de factores; una clasificación más concentrada incluye por lo menos:
+
+- la demanda y sus áreas de influencia;
+- medios y costos de transporte;
+- disponibilidad y costo de mano de obra;
+- cercanía de las fuentes de abastecimiento y del mercado;
+- factores ambientales;
+- costo y disponibilidad de terrenos, y topografía de suelos;
+- estructura impositiva y legal;
+- disponibilidad de agua, energía y otros suministros;
+- comunicaciones;
+- posibilidad de desprenderse de los desechos.
+
+Su peso depende de cada proyecto. Algunas pautas:
+
+- **Materias primas.** Cuando una materia prima se procesa para obtener productos distintos (como la madera), la planta tiende a ubicarse cerca de la fuente; cuando hay que ensamblar muchas piezas, cerca del mercado. Lo mismo ocurre si el proceso reduce mucho el peso o trabaja con productos perecederos. Los insumos se evalúan por la regularidad del abastecimiento, su carácter perecedero, su calidad y su costo.
+- **Volumen transportado.** Si se transporta más materia prima que producto terminado (leche para quesos, papas para puré deshidratado, mineral para la siderurgia), conviene estar cerca de las fuentes. Si el producto terminado es más voluminoso o más caro de transportar, cerca del mercado. En la práctica hay que evaluar juntos volúmenes, pesos, distancias, tarifas y perecibilidad, y medir el impacto de largo plazo de cada opción con el VAN.
+- **Mano de obra.** La cercanía de un mercado laboral adecuado suele ser decisiva, más aún con tecnologías intensivas en mano de obra. Si las remuneraciones difieren mucho entre lugares, el factor pasa a ser puramente económico.
+- **Tecnología.** Puede volverse prioritaria si el proceso necesita un insumo abundante y barato: agua para una planta de bebidas alcohólicas, electricidad para la metalmecánica.
+- **Factores ambientales.** Los sistemas de apoyo (electricidad, agua, protección contra incendios, comunicaciones), las condiciones sociales y culturales (demografía, actitud hacia la nueva industria, calidad de la mano de obra, costumbres) y el marco legal y político (normas de contaminación y de construcción, franquicias tributarias, agilidad de los permisos).
+- **Transporte.** No basta con tarifas y distancias: importan el tiempo de acceso y las demoras (maniobras, congestión, paso por el centro, clima y relieve de cada ruta). Muchas veces es el único factor determinante.
+- **Terrenos.** Disponibilidad y costo en el tamaño necesario hoy y para crecer, topografía y suelos, edificaciones aprovechables y costo de construcción.
+- **Demanda.** Cuando el cliente va al lugar (una estación de servicio, un supermercado, un parque de diversiones), la localización condiciona la demanda, y el número de hogares del área de influencia y su poder adquisitivo se vuelven centrales (ver [áreas de influencia](/costos-y-estudio-tecnico/localizacion/valor-actual-y-demanda/#la-demanda-y-las-áreas-de-influencia)).
+- **Incentivos y restricciones.** Muchos países otorgan beneficios tributarios para desarrollar ciertas zonas, y también prohíben instalar algunas industrias en otras.
+
+## La distancia a las fuentes de materia prima
+
+En la prefactibilidad es común trabajar con una tarifa de transporte por tonelada y kilómetro. Cómo se aplica depende de si la materia prima se compra **en origen** (y el proyecto la transporta) o **puesta en planta** (el flete va incluido en el precio).
+
+<Formula id="c09-costo-marginal" />
+
+<Formula id="c09-costo-medio" />
+
+<Ejemplo titulo="Remolacha desde tres predios">
+
+Una planta necesita {num(rm.requerido)} toneladas anuales de remolacha. La tonelada cuesta {money(rm.precio)} en el predio y el flete es de {money(rm.flete)} por tonelada y kilómetro. Los predios disponibles, del más cercano al más lejano:
+
+<Tabla
+	primera="Predio"
+	columnas={rm.filas.map((r) => r.nombre)}
+	filas={[
+		{ label: 'Distancia a la planta (km)', valores: rm.filas.map((r) => r.distancia) },
+		{ label: 'Producción disponible (t)', valores: rm.filas.map((r) => r.produccion) },
+		{ label: 'Costo de la materia prima ($)', valores: rm.filas.map((r) => r.materiaPrima) },
+		{ label: 'Costo de transporte ($)', valores: rm.filas.map((r) => r.transporte) },
+		{ label: 'Costo total ($)', valores: rm.filas.map((r) => r.total), tipo: 'subtotal' },
+		{ label: 'Costo marginal ($/t)', valores: rm.filas.map((r) => r.marginal), tipo: 'resultado' },
+		{ label: 'Costo medio acumulado ($/t)', valores: rm.filas.map((r) => num(r.medio, 2)) },
+	]}
+/>
+
+En el predio C, por ejemplo, el transporte cuesta $$100 \cdot 60 \cdot 2 = 12.000$$ y el costo marginal es $$22.000 / 100 = 220$$. El costo medio de las 300 toneladas es $$(24.000 + 9.000 + 22.000) / 300 = 183{,}33$$.
+
+<AbastecimientoChart />
+
+<Resultado etiqueta="Compra en origen: costo real por tonelada" valor={money(rm.costoMedio, 2)} nota={`Costo total anual: ${money(rm.costoTotal)}.`} />
+
+<Resultado etiqueta="Compra puesta en planta: precio por tonelada" valor={money(rm.precioPuestoEnPlanta)} nota={`Hay que satisfacer al productor del predio C, y ese precio se paga por todas las toneladas: ${money(rm.costoPuestoEnPlanta)} al año.`} />
+
+<Verificacion
+	chequeos={rm.filas.flatMap((r, k) => [
+		{ que: `Costo total del predio ${r.nombre}`, libro: rm.libro.total[k], calculado: r.total },
+		{ que: `Costo marginal del predio ${r.nombre}`, libro: rm.libro.marginal[k], calculado: r.marginal },
+		{ que: `Costo medio acumulado hasta el predio ${r.nombre}`, libro: rm.libro.medio[k], calculado: r.medio },
+	])}
+/>
+
+</Ejemplo>
+
+Podría pensarse en ofrecer primero $160 hasta completar lo del predio A, luego $180 por lo de B y por último $220 por lo de C, y llegar así también a un promedio de $183. Eso puede funcionar una vez: al año siguiente, el productor más cercano no venderá al precio inicial y esperará la suba del año anterior. El análisis tiene que considerar este efecto, que puede llegar a decidir la localización.
+
+## Cuando no hay nada que elegir
+
+<Definicion termino="Factor dominante">
+Cuando el proyecto está atado a un lugar determinado, como la minería o el petróleo, donde el yacimiento fija la ubicación, no hay alternativas que estudiar. Las opciones son hacer el proyecto allí o no hacerlo.
+</Definicion>
+
+## Cómo se decide
+
+Los factores se pueden enumerar con facilidad; lo difícil es identificar cuáles son relevantes en cada proyecto y cuánto pesa cada uno. Para comparar alternativas, el libro presenta dos grupos de herramientas:
+
+- **Métodos de puntaje**, que combinan factores cuantitativos y cualitativos: el [método cualitativo por puntos y el de Brown y Gibson](/costos-y-estudio-tecnico/localizacion/metodos-de-puntaje/).
+- **Métodos económicos**, que eligen la localización que maximiza el valor actual neto o minimiza el valor actual de los costos, y el estudio de la demanda que genera cada lugar: [maximización del VAN y áreas de influencia](/costos-y-estudio-tecnico/localizacion/valor-actual-y-demanda/).
+
+<Atencion titulo="La decisión final es económica">
+Aunque haya factores imposibles de cuantificar, la selección debe apoyarse en términos económicos: la localización que permita la mayor rentabilidad estimada para el proyecto en su conjunto.
+</Atencion>

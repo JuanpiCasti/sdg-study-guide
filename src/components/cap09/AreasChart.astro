@@ -1,0 +1,29 @@
+---
+/** Gasto anual potencial que aporta cada anillo del área de influencia. */
+import { columnChartSVG } from '../../lib/chart';
+import { num, pct } from '../../lib/format';
+import { areas as a } from '../../data/cap09';
+
+const svg = columnChartSVG({
+	title: 'Ventas anuales potenciales por anillo del área de influencia',
+	height: 280,
+	margin: { left: 68 },
+	categories: a.anillos.map((_, k) => `${k}–${k + 1} km`),
+	values: a.gastoPorAnillo,
+	yDomain: [0, 100000],
+	yTicks: [0, 20000, 40000, 60000, 80000, 100000],
+	yFormat: (v) => num(v),
+	valueFormat: (v) => `$${num(v)}`,
+	yLabel: 'Gasto anual potencial ($)',
+});
+const primero = a.gastoPorAnillo[0] / a.ventas;
+---
+
+<figure class="viz not-content">
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		El primer kilómetro aporta el {pct(primero, 0)} de las ventas esperadas. La razón es el índice de captura: con una
+		cantidad parecida de hogares, aporta {num(a.potenciales[0])} hogares potenciales frente a {num(a.potenciales[3])} del
+		último anillo.
+	</figcaption>
+</figure>

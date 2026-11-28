@@ -1,0 +1,155 @@
+---
+title: Métodos cualitativos
+description: Etnografía, opinión de expertos, Delphi, consenso de panel, investigación de mercados con encuestas y muestreo, pronósticos visionarios y analogía histórica, con el cálculo del tamaño de la muestra.
+sidebar:
+  label: Métodos cualitativos
+  order: 2
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Errata from '../../../../components/content/Errata.astro';
+import MuestraChart from '../../../../components/cap05/MuestraChart.astro';
+import { muestra as m, valoresZ } from '../../../../data/cap05';
+import { tamanoMuestra } from '../../../../lib/cap05';
+import { num, pct } from '../../../../lib/format';
+
+Los métodos cualitativos ganan importancia en tres situaciones: cuando los datos históricos no alcanzan para explicar el comportamiento futuro, cuando directamente no hay suficientes datos, o cuando se quiere entender aspectos del comportamiento del consumidor que **ni él mismo conoce**. Esto último es típico de los proyectos de innovación, donde no hay un mercado previo que medir.
+
+## Etnografía
+
+<Definicion termino="Etnografía">
+El estudio del comportamiento de personas o grupos durante un período, cuya herramienta principal es la observación de los participantes en su contexto social. Busca descubrir los significados que explican sus decisiones y acciones.
+</Definicion>
+
+Su gran ventaja es que permite **contrastar lo que la gente dice que hace con lo que realmente hace**. Se graba y se fotografía el comportamiento en un contexto determinado, se acompaña a las personas en su vida cotidiana (el uso del tiempo, un recurso escaso, revela mucho sobre las preferencias) y se observan sus pertenencias, los lugares que frecuentan y sus círculos en las redes sociales.
+
+## Opinión de expertos
+
+Es una de las formas subjetivas más usadas, casi siempre como complemento de otro método. Hay que definir el universo de expertos que se entrevistará y el conjunto de variables que se quiere explorar en una conversación abierta.
+
+Un caso que cita el libro es el estudio de un sistema de bicicletas públicas en Santiago de Chile: por tratarse de un proyecto urbano que cruzaba varias comunas y medios de transporte, se entrevistó a organismos de gobierno, municipios, posibles auspiciantes y operadores, directivos del metro y del transporte público y organizaciones dedicadas a la bicicleta. Esas opiniones, junto con el diagnóstico del mercado, sirvieron para definir la estrategia de negocio y la comercial, y para fijar las bases de la proyección con que se hizo la evaluación privada y social.
+
+## Método Delphi
+
+<Definicion termino="Método Delphi">
+Se reúne a un panel de expertos y se lo somete a una serie de cuestionarios, con retroalimentación controlada después de cada ronda de respuestas. Tratada estadísticamente, la información converge en una opinión grupal de la que surge el pronóstico.
+</Definicion>
+
+Parte de la idea de que un grupo razona mejor que una sola persona, aunque esa persona sea experta. Sus rasgos:
+
+- Los cuestionarios se responden en forma **anónima**, para no inhibir a nadie.
+- Al terminar cada ronda se devuelve al panel información sobre las respuestas, y el proceso se repite hasta que las opiniones convergen.
+- Así se evitan las distorsiones de los individuos dominantes, las comunicaciones irrelevantes y la presión del grupo por un consenso forzado.
+
+Conviene minimizar los abandonos de expertos durante el proceso, que cortan su continuidad, y que haya pocas rondas y poco tiempo entre ellas, para que el intercambio de opiniones fuera del panel no distorsione las respuestas.
+
+## Consenso de panel
+
+Es parecido al Delphi, con dos diferencias: **no hay anonimato** (se sabe quién opina qué) y **no hay retroalimentación dirigida desde afuera**. Se estimula la comunicación entre los expertos. El riesgo es que surja un grupo dominante y que el consenso se alcance por su capacidad de argumentar y no por la validez de la discusión; a veces los factores sociales pesan más que un acuerdo verdadero.
+
+## Investigación de mercados
+
+<Definicion termino="Investigación de mercados">
+Método sistemático y objetivo, apoyado en el método científico, que recolecta información relevante para tomar decisiones o para aprobar o refutar hipótesis sobre un mercado, mediante encuestas, experimentos o mercados de prueba.
+</Definicion>
+
+Por la información sistematizada que entrega, suele ser un paso previo para aplicar cualquier otro método. Su principal virtud es la flexibilidad: se puede elegir o diseñar la metodología que mejor se adapte al problema, sea la investigación exploratoria, descriptiva o explicativa. Estudia características de productos, empresas y consumidores, y en general se usa para medir volúmenes esperados de venta, preferencias de calidad y precio y hábitos de compra.
+
+### Encuestas de intención de compra
+
+Se elige la unidad de análisis adecuada para medir la intención de compra, se encuesta a una muestra y se analizan los resultados. Sus limitaciones son importantes:
+
+- **Dependen del contexto**: si las condiciones cambian, cambian las intenciones (o las respuestas) y se llega a conclusiones erróneas.
+- **Veracidad**: las personas no siempre revelan sus verdaderas preferencias, por temor a exponerse o porque no las conocen.
+- **Fuera de contexto**: se pregunta al individuo aislado, sin ver cómo actúa dentro de un grupo. Además, el encuestado ocupa un papel pasivo, se siente examinado y responde distinto de como actuaría. Por eso la etnografía es más fidedigna: observa lo que la persona hace, no lo que dice.
+- **Consumidores heterogéneos o productos innovadores**: si el producto no existe, no se puede preguntar por él. Los prototipos y los videos conceptuales ayudan a explicar la propuesta y a recibir opiniones; las encuestas aportan muy poco.
+- **Hábitos íntimos**: nadie admite que no se cepilla los dientes. Las preguntas indirectas o en tercera persona llevan a respuestas más fieles.
+
+### Muestreo
+
+<Definicion termino="Muestreo probabilístico y no probabilístico">
+En el **probabilístico** cada elemento elegible tiene la misma probabilidad de integrar la muestra. En el **no probabilístico** esa probabilidad no es igual para toda la población. En la práctica, el segundo se usa más.
+</Definicion>
+
+Antes de encuestar suele hacer falta una **estratificación** que delimite el espacio muestral. Si se quiere conocer cómo es el usuario de una red social, primero se verifica que la persona la use y recién después se le pregunta por ella: quien no la usa no puede opinar sobre sus beneficios. Eso es distinto de averiguar qué porcentaje de la población la usa.
+
+El muestreo no probabilístico se divide en tres tipos:
+
+- **De estratos**: se predetermina un estrato de interés (ingresos, edad, sexo, región).
+- **De conveniencia de sitio**: se encuesta donde se espera encontrar al consumidor objetivo. Para un instrumento médico, en hospitales, clínicas y consultorios.
+- **De bola de nieve**: una primera encuesta al azar sirve de referencia para una segunda, más dirigida.
+
+### Tamaño de la muestra
+
+La confiabilidad de los resultados depende de que la muestra tenga el tamaño adecuado, que se calcula a partir de la variabilidad de la variable y del error máximo que se está dispuesto a aceptar:
+
+<Formula id="c05-tamano-muestra" />
+
+El valor de _Z_ sale de la tabla de la distribución normal: es el número de errores estándar asociado con el nivel de confianza.
+
+<Ejemplo titulo="Encuesta para un aceite de oliva y maíz">
+
+Un fabricante de aceite comestible evalúa lanzar un aceite combinado de oliva y maíz. El consumo medio histórico es de {m.media} litros anuales, una prueba piloto da una desviación estándar de {m.sigma} litros y se acepta un error máximo de {num(m.e, 1)} litros, con 95% de confianza:
+
+$$
+n = \frac{3^2 \cdot 1{,}96^2}{0{,}3^2} = \frac{9 \cdot 3{,}8416}{0{,}09} = 384{,}16
+$$
+
+<Resultado etiqueta="Tamaño de la muestra" valor={`${num(m.n)} encuestas`} nota="Se redondea hacia arriba: con 384 no se alcanzaría la precisión pedida." />
+
+<Verificacion chequeos={[{ que: 'Tamaño de la muestra', libro: m.libro.n, calculado: m.n }]} />
+
+Con el mismo error, cambiar el nivel de confianza cambia mucho el tamaño:
+
+<Tabla
+	primera="Nivel de confianza"
+	columnas={['Z', 'Tamaño exacto', 'Muestra']}
+	filas={valoresZ.map((v) => {
+		const exacto = tamanoMuestra(m.sigma, v.z, m.e);
+		return {
+			label: pct(v.confianza, 0),
+			valores: [num(v.z, 3), num(exacto, 2), Math.ceil(exacto)],
+			tipo: v.z === m.z ? 'resultado' : undefined,
+		};
+	})}
+/>
+
+<MuestraChart />
+
+</Ejemplo>
+
+<Errata titulo="Dos imprecisiones en el texto">
+- El libro llama «desviación estándar» a σ². La desviación estándar es σ; σ² es la varianza. La fórmula es correcta.
+- El error máximo se refiere a la **media**: con 95% de confianza, la media de la muestra quedará a menos de 0,3 litros de la media de la población (entre 11,7 y 12,3 litros). No significa, como sugiere el libro, que ningún consumidor compre más de 12,3 ni menos de 11,7 litros.
+</Errata>
+
+### El cuestionario y las escalas de medición
+
+Para medir actitudes y comportamientos esperados conviene la **técnica estructurada**: respuestas breves, simples, específicas y con opciones limitadas. Las respuestas se registran con cuatro tipos de escala:
+
+| Escala | Qué se pide | Ejemplo |
+| --- | --- | --- |
+| Nominal | Nombrar una opción. Se mide como porcentaje de la muestra. | Marca que usa, medio donde vio la publicidad, local donde compra: 44% usa la marca A, 37% la B. |
+| Ordinal | Ordenar o calificar según la preferencia. | Calificar tamaño, envase y sabor de 1 (peor) a 5 (mejor). |
+| De intervalos | Elegir un rango, cuando la respuesta es clara pero no exacta. | Edad, ingresos, fuma entre 1 y 5, entre 6 y 10, entre 11 y 20 o más de 20 cigarrillos diarios. |
+| Proporcional | Expresar una medida (volumen, peso, distancia). Se usa para **confirmar** respuestas. | Se pregunta si tiene críticas al producto (nominal) y más adelante se le pide calificar una lista de dificultades (ordinal); las dos respuestas deben coincidir. |
+
+## Pronósticos visionarios
+
+Se usan cuando la empresa cuenta con personal que conoce bien a sus clientes y puede anticipar sus reacciones. Se toma la estimación directa de ese personal y se la corrige con información sobre la economía, la competencia y otras variables pertinentes.
+
+Es barato y rápido y no exige destrezas especiales, pero las experiencias más recientes tienden a dominar la opinión y no hay unidades de medida que le den exactitud.
+
+## Analogía histórica
+
+Supone que el mercado del proyecto se comportará como lo hizo otro mercado en el pasado: el mismo producto de otra marca o en otra región, o un producto distinto con un consumidor parecido. Su debilidad es asumir que las variables que determinaron aquel comportamiento seguirán vigentes y que tendrán el **mismo efecto** sobre el mercado del proyecto.
+
+<Atencion titulo="Opiniones con método">
+Que un método sea subjetivo no quiere decir que sea arbitrario. La calidad del resultado depende de cómo se elige a los expertos, cómo se diseña la muestra y cómo se formulan las preguntas.
+</Atencion>
