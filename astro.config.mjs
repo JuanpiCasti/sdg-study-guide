@@ -14,6 +14,10 @@ const BASE = '/sdg-study-guide';
 function rehypeBaseLinks() {
 	/** @param {any} node */
 	const visit = (node) => {
+		// El código TeX que KaTeX deja para accesibilidad ensucia los resultados del buscador.
+		if (node.type === 'element' && (node.properties?.className ?? []).includes?.('katex')) {
+			node.properties['data-pagefind-ignore'] = '';
+		}
 		if (node.type === 'element' && node.tagName === 'a') {
 			const href = node.properties?.href;
 			if (

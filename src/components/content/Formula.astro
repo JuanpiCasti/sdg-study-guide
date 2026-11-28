@@ -32,13 +32,13 @@ const render = (s: string, display = false) =>
 
 <figure class:list={['formula not-content', { compacto: p.compacto }]} id={p.id ? `f-${p.id}` : undefined}>
 	<figcaption class="formula-name">{nombre}</figcaption>
-	<div class="formula-tex" set:html={render(tex, true)} />
+	<div class="formula-tex" data-pagefind-ignore set:html={render(tex, true)} />
 	{
 		variables.length > 0 && (
 			<dl class="formula-vars">
 				{variables.map((v) => (
 					<div>
-						<dt set:html={render(v.s)} />
+						<dt data-pagefind-ignore set:html={render(v.s)} />
 						<dd>{v.d}</dd>
 					</div>
 				))}

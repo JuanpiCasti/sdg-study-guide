@@ -14,7 +14,7 @@ const html = tex ? katex.renderToString(tex, { throwOnError: true, strict: false
 
 <div class="resultado not-content">
 	<span class="resultado-label">{etiqueta}</span>
-	{html ? <span class="resultado-valor" set:html={html} /> : <span class="resultado-valor">{valor}</span>}
+	{html ? <span class="resultado-valor" data-pagefind-ignore set:html={html} /> : <span class="resultado-valor">{valor}</span>}
 	{nota && <span class="resultado-nota">{nota}</span>}
 </div>
 
