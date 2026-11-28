@@ -1,0 +1,265 @@
+---
+title: Valores de desecho
+description: Cómo estimar el valor de la inversión al final del horizonte por los métodos contable, comercial y económico, con su efecto tributario y los criterios para elegir entre ellos.
+sidebar:
+  label: Valores de desecho
+  order: 2
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import DesechoComercial from '../../../../components/cap13/DesechoComercial.astro';
+import { vdContable as vc, vdComercial as vm, dosActivos as da, vdEconomico as ve, vdGordon as vg } from '../../../../data/cap13';
+import { num, pct } from '../../../../lib/format';
+
+Estimar cuánto valdrá un proyecto después de varios años de operación es difícil, y muchas veces el valor de desecho es lo que termina inclinando la elección entre opciones de inversión. Hay tres métodos. Cada uno da un resultado distinto, pero todos aportan información para aceptar o rechazar el proyecto. Dos valoran **activos** y el tercero, la **capacidad de generar flujos**.
+
+<div style="overflow-x: auto">
+
+| Método | Qué valora | Cómo se calcula | Cuándo conviene |
+| --- | --- | --- | --- |
+| Contable | Activos | Suma de los valores libro al final del horizonte | Perfil y, a veces, prefactibilidad; cuando no hay información de mercado |
+| Comercial | Activos | Valor de mercado de cada activo, corregido por el impuesto de la venta | Proyectos con vida útil definida; reemplazos, ampliaciones y abandonos con pocos activos |
+| Económico | Flujos | Valor actual de un flujo promedio perpetuo | Cuando la vida útil real supera ampliamente el horizonte; valoración de empresas en marcha |
+
+</div>
+
+## Método contable
+
+<Definicion termino="Valor de desecho contable">
+La suma de los valores contables (o valores libro) de los activos al final del período de evaluación.
+</Definicion>
+
+El **valor contable** es lo que todavía no se depreció del activo: su valor de compra menos la depreciación acumulada. Con depreciación lineal:
+
+<Formula id="c13-valor-libro" />
+
+<Formula id="c13-vd-contable" />
+
+Los activos que no pierden valor con el uso, como los **terrenos**, no se deprecian: al final del horizonte se les asigna su valor de compra. Con los **intangibles** se procede igual, aunque es frecuente que estén totalmente amortizados al final del horizonte, salvo los que conservan su valor (un derecho de llave o una marca).
+
+<Ejemplo titulo="Un activo de $12.000 que se deprecia en 15 años">
+
+El activo cuesta ${num(vc.inversion)} y el fisco permite depreciarlo en {vc.vida} años. El proyecto se evalúa a {vc.anios} años.
+
+1. Depreciación anual: $$12.000 / 15 =$$ ${num(vc.depAnual)}.
+2. Depreciación acumulada en {vc.anios} años: $$800 \cdot 10 =$$ ${num(vc.depAcumulada)}.
+3. Valor libro al final del horizonte:
+
+$$
+VL = 12.000 - \left(\frac{12.000}{15} \cdot 10\right) = 12.000 - 8.000 = 4.000
+$$
+
+<Resultado etiqueta="Valor de desecho contable" valor={`$${num(vc.valorLibro)}`} nota="El valor de compra menos la depreciación acumulada." />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Depreciación anual', libro: vc.libro.depAnual, calculado: vc.depAnual },
+		{ que: 'Depreciación acumulada', libro: vc.libro.depAcumulada, calculado: vc.depAcumulada },
+		{ que: 'Valor libro', libro: vc.libro.valorLibro, calculado: vc.valorLibro },
+	]}
+/>
+
+</Ejemplo>
+
+Como es aproximado y **conservador** (siempre supone que el activo pierde valor), se recomienda en el estudio de **perfil** y, ocasionalmente, en el de **prefactibilidad**, y también cuando no hay información de mercado o es difícil de conseguir. En esos niveles de estudio su prudencia compensa la falta de precisión de otras estimaciones.
+
+<Atencion titulo="La prudencia se acumula">
+Cuantos más criterios conservadores se usen al formular el proyecto, más negativo será el resultado de la evaluación. Si las estimaciones aproximadas de perfil o prefactibilidad ya traen, sin advertirlo, un sesgo pesimista, sumarle un valor de desecho conservador como el contable agrava ese efecto.
+</Atencion>
+
+## Método comercial
+
+<Definicion termino="Valor de desecho comercial">
+La suma de los valores comerciales que se espera obtener por la venta de los activos, corregidos por su efecto tributario.
+</Definicion>
+
+Parte de que los valores contables no reflejan lo que de verdad valdrán los activos. El problema es estimar hoy cuánto valdrá dentro de diez años un activo que todavía no se compró. Tomar activos similares con la misma antigüedad y aplicar su pérdida de valor no resuelve el problema, porque ignora los cambios de tecnología, de términos de intercambio y del resto del entorno. Y en proyectos con muchos activos distintos, estimar el valor de mercado de cada uno es una tarea enorme.
+
+Por eso no se recomienda para un proyecto nuevo, pero sí para proyectos en una **empresa en funcionamiento** con pocos activos involucrados:
+
+- **Reemplazo**, donde muchas veces se evalúa un solo activo.
+- **Ampliación**, que agrega pocos activos a los existentes.
+- **Abandono**, total o parcial (por ejemplo, de una línea de productos), donde el valor comercial es el precio vigente en el mercado.
+
+El propio proveedor, que conoce el mercado secundario, o las áreas de otras empresas que usan regularmente el activo pueden dar información sobre su valor de reventa.
+
+### El efecto tributario de la venta
+
+Si el activo se vende por **más** de su valor contable, la utilidad contable paga impuesto. Para calcularla se resta al precio de venta el costo de la venta, que es el valor contable del activo. Hay dos procedimientos equivalentes:
+
+- Restar el impuesto al valor comercial.
+- Sumar el valor contable a la utilidad después de impuestos, porque no es una salida de caja.
+
+<Formula id="c13-vd-comercial" />
+
+<Ejemplo titulo="Un activo de $1.000 vendido a los cinco años">
+
+El activo se compra en ${num(vm.compra)} y su vida útil contable es de {vm.vida} años: se deprecia ${num(vm.depAnual)} por año. El horizonte es de {vm.horizonte} años, así que al final la depreciación acumulada es de ${num(vm.depAcumulada)} y el valor contable, ${num(vm.valorContable)}. Se estima que entonces podrá venderse en ${num(vm.valorComercial)}. El impuesto a las utilidades es del {pct(vm.t, 0)}.
+
+**Primer procedimiento.** La utilidad contable es $$650 - 500 = 150$$ y el impuesto, $$0{,}20 \cdot 150 = 30$$. El valor de desecho es $$650 - 30 =$$ ${num(vm.vdDirecto)}.
+
+**Segundo procedimiento.** Se arma como un estado de resultados de la venta y se suma el valor contable al final:
+
+<Tabla
+	primera="Concepto"
+	columnas={['Monto']}
+	filas={[
+		{ label: 'Valor comercial', valores: [vm.valorComercial] },
+		{ label: '− Valor contable', valores: [-vm.valorContable] },
+		{ label: 'Utilidad antes de impuestos', valores: [vm.utilidad], tipo: 'subtotal' },
+		{ label: `− Impuesto (${pct(vm.t, 0)})`, valores: [vm.impuesto] },
+		{ label: 'Utilidad neta', valores: [vm.utilidadNeta], tipo: 'subtotal' },
+		{ label: '+ Valor contable', valores: [vm.valorContable] },
+		{ label: 'Valor de desecho', valores: [vm.vd], tipo: 'total' },
+	]}
+/>
+
+<Resultado etiqueta="Valor de desecho comercial" valor={`$${num(vm.vd)}`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Utilidad antes de impuestos', libro: vm.libro.utilidad, calculado: vm.utilidad },
+		{ que: 'Impuesto', libro: vm.libro.impuesto, calculado: vm.impuesto },
+		{ que: 'Utilidad neta', libro: vm.libro.utilidadNeta, calculado: vm.utilidadNeta },
+		{ que: 'Valor de desecho', libro: vm.libro.vd, calculado: vm.vd },
+	]}
+/>
+
+</Ejemplo>
+
+### Cuando se vende por debajo del valor contable
+
+Si el valor comercial es **menor** que el contable, hay una pérdida contable. No es cierto que entonces no haya efecto tributario: lo más probable es que haya un **beneficio** tributario, porque la pérdida reduce las utilidades de la empresa.
+
+<Atencion titulo="La pérdida en la venta también es un beneficio">
+El ahorro de impuesto debe reconocerse como beneficio del proyecto: sin la venta, la empresa pagaría más impuestos que vendiendo. Cuando la empresa en su conjunto tiene utilidades contables, el ahorro es exactamente la tasa de impuesto por la pérdida contable del activo.
+</Atencion>
+
+<Ejemplo titulo="Se agrega un segundo activo que se vende con pérdida">
+
+Al activo anterior se suma otro con valor contable de ${num(da.a2.valorContable)} que se vendería en ${num(da.a2.valorComercial)}. Vendidos en conjunto:
+
+<Tabla
+	primera="Concepto"
+	columnas={['Activo 1', 'Activo 2', 'Total']}
+	filas={[
+		{ label: 'Valor comercial', valores: [da.a1.valorComercial, da.a2.valorComercial, da.total.valorComercial] },
+		{ label: '− Valor contable', valores: [-da.a1.valorContable, -da.a2.valorContable, -da.total.valorContable] },
+		{ label: 'Utilidad antes de impuestos', valores: [da.a1.utilidad, da.a2.utilidad, da.total.utilidad], tipo: 'subtotal' },
+		{ label: `− Impuesto (${pct(da.t, 0)})`, valores: [da.a1.impuesto, da.a2.impuesto, da.total.impuesto] },
+		{ label: 'Utilidad neta', valores: [da.a1.utilidadNeta, da.a2.utilidadNeta, da.total.utilidadNeta], tipo: 'subtotal' },
+		{ label: '+ Valor contable', valores: [da.a1.valorContable, da.a2.valorContable, da.total.valorContable] },
+		{ label: 'Valor de desecho', valores: [da.a1.vd, da.a2.vd, da.total.vd], tipo: 'total' },
+	]}
+	nota="En la fila del impuesto, el valor positivo del activo 2 es un ahorro: su pérdida reduce el impuesto de la empresa."
+/>
+
+Vendiendo solo el primer activo se pagaban ${num(-da.a1.impuesto)} de impuesto; vendiendo los dos, ${num(-da.total.impuesto)}. La venta del segundo activo ahorra ${num(da.ahorro)}, que es el {pct(da.t, 0)} de su pérdida de ${num(-da.a2.utilidad)}. Por eso su valor de desecho (${num(da.a2.vd)}) es **mayor** que su valor comercial (${num(da.a2.valorComercial)}): suma el producto de la venta y el ahorro de impuestos.
+
+<Resultado etiqueta="Valor de desecho de los dos activos" valor={`$${num(da.total.vd)}`} nota={`Ahorro de impuesto por vender el segundo activo: $${num(da.ahorro)}.`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Utilidad del activo 2', libro: da.libro.a2.utilidad, calculado: da.a2.utilidad },
+		{ que: 'Impuesto del activo 2', libro: da.libro.a2.impuesto, calculado: da.a2.impuesto },
+		{ que: 'Utilidad neta del activo 2', libro: da.libro.a2.utilidadNeta, calculado: da.a2.utilidadNeta },
+		{ que: 'Valor de desecho del activo 2', libro: da.libro.a2.vd, calculado: da.a2.vd },
+		{ que: 'Valor comercial total', libro: da.libro.total.valorComercial, calculado: da.total.valorComercial },
+		{ que: 'Utilidad total', libro: da.libro.total.utilidad, calculado: da.total.utilidad },
+		{ que: 'Impuesto total', libro: da.libro.total.impuesto, calculado: da.total.impuesto },
+		{ que: 'Utilidad neta total', libro: da.libro.total.utilidadNeta, calculado: da.total.utilidadNeta },
+		{ que: 'Valor de desecho total', libro: da.libro.total.vd, calculado: da.total.vd },
+		{ que: 'Ahorro de impuesto', libro: da.libro.ahorro, calculado: da.ahorro },
+	]}
+/>
+
+</Ejemplo>
+
+<DesechoComercial />
+
+<Puente titulo="La venta de activos en el flujo de fondos">
+La cursada no habla de «valor de desecho». La venta de un activo entra en el estado de resultados del flujo como **resultado por venta de activos (VV − VL)**, antes del impuesto a las ganancias; después de impuestos, el valor libro se vuelve a sumar junto con los gastos no desembolsables, porque no es una salida de caja. Es el segundo procedimiento del libro, y el efecto neto es el mismo valor de desecho comercial: $$VV - t\,(VV - VL)$$.
+</Puente>
+
+## Método económico
+
+<Definicion termino="Valor de desecho económico">
+Supone que el proyecto vale lo que es capaz de generar desde el momento en que se evalúa en adelante: valora los flujos netos más allá del horizonte de evaluación explícito. Es una estimación de lo que un comprador estaría dispuesto a pagar por el negocio en ese momento.
+</Definicion>
+
+Se puede pensar como si el propio dueño se «comprara» el proyecto a sí mismo al final del horizonte. El valor es el valor actual de los beneficios netos futuros:
+
+<Formula id="c13-vd-economico" />
+
+El problema es que obliga a estimar, otra vez, un valor de desecho al final de esos *n* períodos. La propuesta de Sapag es estimar un **flujo perpetuo** y calcular su valor actual: se toma un flujo normal y se le resta la depreciación, como forma de incluir las **inversiones de reemplazo** necesarias para mantener la capacidad productiva (y, por lo tanto, el flujo), también como un promedio anual perpetuo.
+
+<Formula id="c13-vd-perpetuidad" />
+
+Como el flujo de caja es la utilidad neta más la depreciación, restar la depreciación deja la **utilidad neta** del año normal valorada como perpetuidad.
+
+<Ejemplo titulo="Flujo normal de $12.000 al 10%">
+
+El flujo neto de caja de un año normal es de ${num(ve.flujo)}, la depreciación de ${num(ve.dep)} y el costo de capital del {pct(ve.i, 0)}.
+
+$$
+VD = \frac{12.000 - 2.000}{0{,}10} = 100.000
+$$
+
+<Resultado etiqueta="Valor de desecho económico" valor={`$${num(ve.vd)}`} />
+
+Los ${num(ve.dep)} que se descuentan cada año compensan las reinversiones que habrá que hacer para reponer activos. Si se exige un 10% y el proyecto se valora en ${num(ve.vd)}, los ${num(ve.flujo - ve.dep)} que quedan disponibles cada año dan exactamente ese 10% (${num(ve.retorno)}). Así, el efecto de las reinversiones no entra como un solo monto, sino repartido en varios períodos según la vida útil contable.
+
+<Verificacion chequeos={[{ que: 'Valor de desecho económico', libro: ve.libro.vd, calculado: ve.vd }]} />
+
+</Ejemplo>
+
+### Con crecimiento: el modelo de Gordon
+
+Si la empresa o el proyecto crece a una tasa orgánica permanente, algunos analistas lo incorporan con el **modelo de Gordon**: la tasa de costo de capital se reduce en la tasa de crecimiento perpetuo. Baja el factor de descuento y sube el valor:
+
+<Formula id="c13-vd-gordon" />
+
+<Nota titulo="Ilustración (no está en el libro)">
+Con los datos del ejemplo anterior y un crecimiento perpetuo del {pct(vg.g, 0)}, el valor de desecho pasaría de ${num(ve.vd)} a $$\tfrac{10.000}{0{,}10 - 0{,}02} =$$ ${num(vg.vd)}.
+</Nota>
+
+Hay que tener cuidado con la depreciación: no necesariamente representa el **capex** que exige ese crecimiento. En ese caso conviene usar una **inversión anual equivalente** que considere las inversiones en mayor capacidad y el momento en que ocurren.
+
+### Valorar una empresa en marcha
+
+Por su simplicidad, el método parece aplicable a cualquier nivel de estudio, pero depende del contexto. Cuando se valora una **empresa en funcionamiento** a partir de sus flujos, es el criterio más recomendable: el objetivo es su valor justo más allá del horizonte, y en una empresa con historia los intangibles (marca, posicionamiento, participación de mercado, conocimiento del negocio, relaciones con clientes y proveedores, experiencia del personal) se reflejan justamente en sus flujos perpetuos. Un criterio basado en activos probablemente no captaría ese valor.
+
+Para el **vendedor**, el momento actual es el valor de desecho de su proyecto y puede analizarlo con los tres criterios. Si el negocio no funcionó bien, puede que el valor comercial supere al económico, y entonces liquidar los activos sea su mejor opción. Para el **comprador**, en cambio, la compra es su inversión inicial, y puede traer su propio plan de desarrollo o modelo de negocio, con flujos esperados muy distintos de los que logra el dueño actual. Ese plan le pertenece: su decisión dependerá de comparar lo que le costaría montar una empresa nueva por su cuenta con compartir con el vendedor parte de los resultados que espera.
+
+## Consideraciones sobre los valores de desecho
+
+Incluir el valor remanente siempre parece mejorar el resultado, pero **no siempre es un beneficio**:
+
+- **Los costos de salida pueden superar al valor de los activos.** Indemnizaciones a los trabajadores por años de servicio, desarme y entrega de las instalaciones, disposición de desechos: en el neto, el valor de desecho puede ser **negativo**.
+- **El modelo de negocio puede impedirlo.** En una concesión tipo BOT (construir, operar y transferir), los activos se transfieren al final del contrato y no hay valor de desecho.
+- **El flujo de capacidad de pago no lo incluye.** Si se quiere medir si la operación alcanza para pagar la inversión o un préstamo, ni el valor de desecho ni la recuperación del capital de trabajo entran, porque no son resultado de la operación.
+
+<Atencion titulo="Recuperación del capital de trabajo y método de valor de desecho">
+Con los métodos **contable** y **comercial**, el capital de trabajo es un activo más del remanente de la inversión y su recuperación **se suma** al flujo al final del horizonte. Con el método **económico** **no se suma**: sin capital de trabajo el proyecto no podría generar los flujos futuros que se están valorando.
+</Atencion>
+
+### Qué método elegir
+
+Ningún método es mejor que los otros en todos los casos, pero hay recomendaciones según la situación:
+
+| Situación | Método recomendado |
+| --- | --- |
+| La vida útil real supera ampliamente el horizonte de evaluación | Económico |
+| El proyecto tiene una vida útil definida y los activos se liquidan al final | Comercial |
+| Hay demasiados activos para proyectar el precio de cada uno | Contable, o agrupar: valor de mercado para los activos de mayor valor y contable para el resto |
+| Reemplazo de un activo cuya vida útil contable y real difieren mucho | No usar el contable, por la distorsión que genera |
+
+En general, conviene ser más conservador que optimista (sin perjuicio de los [análisis de sensibilidad](/riesgo/analisis-de-sensibilidad/) posteriores): por eso el libro recomienda estimar el valor de desecho con métodos basados en **activos** antes que en flujos, salvo cuando se valora una compañía o un proyecto cuyo horizonte real es mucho mayor que el de la evaluación.

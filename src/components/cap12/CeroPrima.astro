@@ -1,0 +1,78 @@
+---
+/** Línea de tiempo: hoy (0), momento listo para operar (0′) y horizonte de evaluación (n). */
+const W = 560;
+const H = 140;
+const x0 = 50;
+const xp = 210;
+const xn = 470;
+const yLinea = 96;
+const r = (v: number) => Math.round(v * 10) / 10;
+/** Llave horizontal sobre un tramo, con el pico hacia arriba */
+const llave = (a: number, b: number, y: number) => {
+	const m = (a + b) / 2;
+	return `M${r(a)},${y + 8}Q${r(a)},${y} ${r(a + 8)},${y}H${r(m - 8)}Q${r(m)},${y} ${r(m)},${y - 8}Q${r(m)},${y} ${r(m + 8)},${y}H${r(b - 8)}Q${r(b)},${y} ${r(b)},${y + 8}`;
+};
+const hitos = [
+	{ x: x0, marca: '0', texto: 'Hoy' },
+	{ x: xp, marca: '0′', texto: 'Listo para operar' },
+	{ x: xn, marca: 'n', texto: 'Horizonte de evaluación' },
+];
+---
+
+<figure class="viz not-content">
+	<svg
+		class="viz-svg"
+		viewBox={`0 0 ${W} ${H}`}
+		role="img"
+		aria-label="Línea de tiempo del proyecto. La inversión ocurre entre hoy (momento 0) y el momento en que el proyecto queda listo para operar (0 prima). La operación va desde 0 prima hasta el horizonte de evaluación n."
+		preserveAspectRatio="xMidYMid meet"
+	>
+		<path class="cp-llave" d={llave(x0 + 4, xp - 4, 46)} />
+		<path class="cp-llave" d={llave(xp + 4, xn - 4, 46)} />
+		<text class="cp-tramo" x={(x0 + xp) / 2} y="28" text-anchor="middle">Inversión</text>
+		<text class="cp-tramo" x={(xp + xn) / 2} y="28" text-anchor="middle">Operación</text>
+		<line class="cp-eje" x1={x0} x2={xn} y1={yLinea} y2={yLinea} />
+		{
+			hitos.map((h) => (
+				<g>
+					<line class="cp-eje" x1={h.x} x2={h.x} y1={yLinea - 7} y2={yLinea + 7} />
+					<text class="cp-marca" x={h.x} y={yLinea - 16} text-anchor="middle">
+						{h.marca}
+					</text>
+					<text class="cp-texto" x={h.x} y={yLinea + 30} text-anchor="middle">
+						{h.texto}
+					</text>
+				</g>
+			))
+		}
+	</svg>
+	<figcaption class="viz-caption">
+		Cuando la etapa de inversión es larga (autopistas, minería, plantaciones que tardan años en dar frutos), 0 y 0′ pueden estar muy separados.
+	</figcaption>
+</figure>
+
+<style>
+	.cp-eje {
+		stroke: var(--text-2);
+		stroke-width: 1.5;
+	}
+	.cp-llave {
+		fill: none;
+		stroke: var(--text-3);
+		stroke-width: 1.5;
+	}
+	.cp-tramo {
+		fill: var(--text-2);
+		font-size: 13px;
+		font-weight: 600;
+	}
+	.cp-marca {
+		fill: var(--sl-color-white);
+		font-size: 15px;
+		font-weight: 700;
+	}
+	.cp-texto {
+		fill: var(--text-2);
+		font-size: 12.5px;
+	}
+</style>
