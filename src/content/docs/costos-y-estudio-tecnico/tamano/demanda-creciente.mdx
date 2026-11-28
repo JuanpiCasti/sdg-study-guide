@@ -1,0 +1,138 @@
+---
+title: Tamaño con mercado creciente
+description: Cómo elegir el tamaño cuando la demanda crece. Capacidad ociosa programada o ampliación por etapas, el ejemplo de tres plantas evaluadas por VAN, el análisis incremental y el papel del horizonte.
+sidebar:
+  label: Mercado creciente
+  order: 3
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import VanHorizonteChart from '../../../../components/cap08/VanHorizonteChart.astro';
+import { crecimiento as c } from '../../../../data/cap08';
+import { num, pct } from '../../../../lib/format';
+
+export const filasPlanta = (p) => p.filas.map((f) => ({ label: `Año ${f.anio} · ${num(f.produccion)} t`, valores: [f.ingresos, -f.cf, -f.cv, f.flujo] }));
+export const colsPlanta = ['Ingresos', 'Costo fijo', 'Costo variable', 'Flujo anual'];
+
+Con un mercado que crece, las economías de escala pesan más, y la elección queda entre dos caminos:
+
+- un **tamaño inicial grande**, capaz de responder al crecimiento futuro. Obliga a trabajar con **capacidad ociosa programada**, que puede compensarse con las economías de escala de operar a mayor tamaño. Si no hay economías de escala, ese exceso de capacidad no se justifica, salvo por una razón estratégica como levantar barreras a la entrada de competidores;
+- un **tamaño menor** que se amplía a medida que lo permitan las escalas de producción. Además de evaluar si conviene hacer el proyecto por etapas, hay que decidir **cuándo** ampliar.
+
+Como la demanda suele crecer a un ritmo distinto del de las ampliaciones posibles, hay que elegir entre **satisfacerla por exceso** (con capacidad ociosa) o **por defecto** (renunciando a parte de los beneficios de atender toda la demanda).
+
+## Tres plantas frente a una demanda que crece
+
+<Ejemplo titulo="Plantas de 3.000, 7.000 y 12.000 toneladas anuales">
+
+La demanda esperada para los próximos cinco años es:
+
+<Tabla primera="Año" columnas={c.demanda.map((_, k) => String(k + 1))} filas={[{ label: 'Demanda (t)', valores: c.demanda }]} />
+
+Cada planta tiene un costo unitario a plena capacidad, que se reparte entre una parte fija y una variable. El precio es de ${num(c.precio)} para cualquier volumen, la vida útil de todas las plantas es de cinco años, sin valor de desecho, y la tasa es de {pct(c.i, 0)}.
+
+<Tabla
+	primera="Concepto"
+	columnas={c.plantas.map((p) => `Planta ${p.id}`)}
+	filas={[
+		{ label: 'Capacidad (t/año)', valores: c.plantas.map((p) => p.capacidad) },
+		{ label: 'Costo unitario a plena capacidad ($)', valores: c.plantas.map((p) => p.costoUnitario) },
+		{ label: 'Parte fija del costo', valores: c.plantas.map((p) => pct(p.pctFijo, 1)) },
+		{ label: 'Parte variable del costo', valores: c.plantas.map((p) => pct(1 - p.pctFijo, 1)) },
+		{ label: 'Costo fijo anual ($)', valores: c.plantas.map((p) => p.cf), tipo: 'subtotal' },
+		{ label: 'Costo variable por tonelada ($)', valores: c.plantas.map((p) => num(p.cvu, 2)) },
+		{ label: 'Inversión ($)', valores: c.plantas.map((p) => p.inversion), tipo: 'total' },
+	]}
+	nota="Costo fijo anual = parte fija × costo unitario × capacidad. Costo variable por tonelada = parte variable × costo unitario."
+/>
+
+Por ejemplo, para la planta A: el costo fijo es $$0{,}355 \times 650 \times 3.000 = 692.250$$ por año, se produzca lo que se produzca, y cada tonelada cuesta $$0{,}645 \times 650 = 419{,}25$$ de costo variable. Cada planta produce lo que pide el mercado hasta su capacidad.
+
+<Nota titulo="Las inversiones siguen la regla de las economías de escala">
+Las inversiones de B y C salen de la de A con un [factor de volumen](/costos-y-estudio-tecnico/estudio-tecnico/) de 0,65: $$1.500.000 \times (7.000/3.000)^{0{,}65}$$ da {num(c.escala.invB)} y $$1.500.000 \times (12.000/3.000)^{0{,}65}$$ da {num(c.escala.invC)}. La planta C cuadruplica la capacidad de A con solo 2,46 veces su inversión.
+</Nota>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Inversión de B con factor 0,65', libro: c.B.inversion, calculado: c.escala.invB },
+		{ que: 'Inversión de C con factor 0,65', libro: c.C.inversion, calculado: c.escala.invC },
+	]}
+/>
+
+<Tabla titulo="Planta A: 3.000 t/año (en $)" primera="Año y producción" columnas={colsPlanta} filas={filasPlanta(c.A)} />
+
+<Resultado etiqueta="VAN de la planta A al 12%" valor={`$${num(c.A.van)}`} nota="Desde el segundo año la planta opera a plena capacidad y deja demanda sin atender." />
+
+<Tabla titulo="Planta B: 7.000 t/año (en $)" primera="Año y producción" columnas={colsPlanta} filas={filasPlanta(c.B)} />
+
+<Resultado etiqueta="VAN de la planta B al 12%" valor={`$${num(c.B.van)}`} nota="El primer año el flujo es negativo: la demanda no alcanza a cubrir el costo fijo." />
+
+<Tabla titulo="Planta C: 12.000 t/año (en $)" primera="Año y producción" columnas={colsPlanta} filas={filasPlanta(c.C)} />
+
+<Resultado etiqueta="VAN de la planta C al 12%" valor={`$${num(c.C.van)}`} nota="Cubre toda la demanda, pero carga mucha capacidad ociosa los primeros años." />
+
+<Verificacion
+	chequeos={[
+		{ que: 'VAN de la planta A', libro: c.libro.van.A, calculado: c.A.van },
+		{ que: 'VAN de la planta B', libro: c.libro.van.B, calculado: c.B.van },
+		{ que: 'VAN de la planta C', libro: c.libro.van.C, calculado: c.C.van },
+		{ que: 'Costo variable de la planta B en el año 1', libro: c.libro.cvB1, calculado: c.B.filas[0].cv },
+		{ que: 'Flujo anual de la planta C en el año 2', libro: c.libro.flujoC2, calculado: c.C.filas[1].flujo },
+	]}
+>
+Los tres VAN del libro son correctos. Las dos celdas son errores de tipeo que no se arrastran: el flujo del año 1 de B ({num(c.B.filas[0].flujo)}) y el VAN de C ya están calculados con los valores correctos ({num(c.B.filas[0].cv)} y {num(c.C.filas[1].flujo)}).
+</Verificacion>
+
+</Ejemplo>
+
+Si la elección fuera solo entre estos tres tamaños, sin repetir ni combinar plantas, convendría **la planta B**, que tiene el mayor VAN.
+
+### El mismo resultado con el análisis incremental
+
+Aplicando el [análisis marginal](/costos-y-estudio-tecnico/tamano/optimizacion/) a estas tres plantas, ordenadas de menor a mayor, se llega a la misma conclusión: se pasa al tamaño siguiente solo si el aumento tiene VAN positivo, es decir, si su TIR marginal supera el 12%.
+
+<Tabla
+	titulo="Flujos diferenciales ($)"
+	primera="Año"
+	columnas={['De A a B', 'De B a C']}
+	filas={[
+		...c.AB.flujo.map((v, k) => ({ label: String(k), valores: [v, c.BC.flujo[k]] })),
+		{ label: 'VAN incremental al 12%', valores: [c.AB.van, c.BC.van], tipo: 'total' },
+		{ label: 'TIR marginal', valores: [pct(c.AB.tir, 1), pct(c.BC.tir, 1)], tipo: 'resultado' },
+	]}
+	nota="Cada columna es el flujo de la planta mayor menos el de la menor. El VAN incremental es la diferencia entre los VAN de ambas plantas."
+/>
+
+Pasar de A a B rinde {pct(c.AB.tir, 1)}, más que el 12%: conviene. Pasar de B a C rinde solo {pct(c.BC.tir, 1)}: la inversión adicional de C se recupera recién en el último año, cuando la demanda llega a 12.000 t. El óptimo entre las tres es B.
+
+## Combinar o repetir plantas
+
+Un análisis completo exige medir también opciones **combinadas**, repitiendo un mismo tamaño o combinando varios. Por ejemplo:
+
+- **solo plantas A**: una los dos primeros años, dos el tercero, tres el cuarto y cuatro el quinto;
+- la misma secuencia, pero con **dos plantas el cuarto año**, dejando sin atender 1.500 t ese año (satisfacer por defecto);
+- **plantas combinadas**: una A los dos primeros años, dos A el tercero y el cuarto, y dos A más una B el quinto.
+
+Cada combinación se evalúa con su propio flujo, incluyendo las inversiones de cada ampliación en el momento en que se hacen.
+
+<Definicion termino="Estrategia óptima de ampliación">
+Frente a una demanda creciente no existe un tamaño óptimo de planta, sino una **estrategia óptima de ampliación**, que puede definirse con anticipación.
+</Definicion>
+
+## El papel del horizonte
+
+La planta C tiene las mayores economías de escala (cuesta $490 por tonelada a plena capacidad, contra $650 de la A) y la menor inversión por unidad de capacidad. Sus primeros años son malos porque le sobra capacidad, pero cuando la demanda la alcanza genera los flujos más altos. Por eso es fácil calcular en qué horizonte iguala a la B.
+
+<VanHorizonteChart />
+
+<Resultado etiqueta="VAN con un horizonte de seis años" valor={`C: ${num(c.van6.C)} · B: ${num(c.van6.B)}`} nota="Suponiendo que el sexto año repite el quinto (demanda de al menos 12.000 t) y que las plantas siguen operando." />
+
+<Atencion titulo="La elección depende de hasta cuándo se mira">
+Con cinco años de horizonte conviene B; **a partir del sexto año**, C maximiza el VAN. Definir bien el horizonte de evaluación es tan importante como estimar bien los flujos.
+</Atencion>

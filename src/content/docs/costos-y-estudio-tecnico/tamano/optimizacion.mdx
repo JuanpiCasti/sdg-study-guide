@@ -1,0 +1,97 @@
+---
+title: La optimización del tamaño
+description: El tamaño óptimo es el de mayor VAN. Las relaciones precio-volumen y costo-volumen, la condición de óptimo, el VAN incremental y la TIR marginal, y por qué los tres criterios llevan al mismo tamaño.
+sidebar:
+  label: Optimización del tamaño
+  order: 2
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import OptimoTamanoChart from '../../../../components/cap08/OptimoTamanoChart.astro';
+import { optimo as o } from '../../../../data/cap08';
+import { num, pct } from '../../../../lib/format';
+
+El punto óptimo de tamaño no es fijo: cambia según dos relaciones que hay que estimar.
+
+<Definicion termino="Relación precio-volumen">
+Cómo cambia el precio al que se puede vender según la cantidad, por la **elasticidad** de la demanda.
+</Definicion>
+
+<Definicion termino="Relación costo-volumen">
+Cómo cambian los costos con el nivel de producción, por las **economías y deseconomías de escala** del proceso productivo.
+</Definicion>
+
+Con esas dos relaciones se estiman los costos y beneficios de cada tamaño posible y se calcula su VAN, para encontrar el que lo **maximiza**.
+
+**Si sobra capacidad**, el estudio de elasticidad dice si conviene bajar el precio para usarla: se elige la combinación de ingreso y costo según el volumen que maximice el beneficio neto actualizado. Con demanda creciente, la capacidad ociosa se va ocupando con el tiempo, así que la baja de precio del primer año puede ser mayor que la de los siguientes.
+
+**Si la capacidad se copa** en una parte o en todo el proceso, se comparan, con sus costos fijos, variables e inversiones, todas las opciones que resuelven el problema: horas extra, turnos dobles, trabajo en feriados, tecnología adicional o de mayor capacidad, tercerizar el requerimiento marginal o subir el precio para reducir la cantidad demandada. Se elige la de mayores beneficios netos.
+
+## El criterio: el VAN máximo
+
+El criterio es el mismo con que se evalúa el proyecto completo. Si se expresa el VAN en función del tamaño:
+
+<Formula id="c08-van-tamano" />
+
+Cuando el tamaño puede variar de forma continua (un oleoducto, cuyo diámetro se fija a voluntad), la inversión y los beneficios se expresan como funciones del tamaño y el óptimo está donde la derivada del VAN se anula:
+
+<Formula id="c08-condicion-optimo" />
+
+## VAN incremental y TIR marginal
+
+El mismo óptimo se encuentra mirando **cuánto agrega cada aumento de tamaño**. Para eso se construye el flujo diferencial entre dos tamaños, aislando la decisión de tamaño del resto del proyecto:
+
+<Formula id="c08-van-incremental" />
+
+<Definicion termino="TIR marginal">
+La tasa que anula el flujo diferencial entre dos tamaños alternativos. Mide la rentabilidad asociada **solo** al aumento de tamaño, separada de la del proyecto en su conjunto.
+</Definicion>
+
+<Formula id="c08-tir-marginal" />
+
+Mientras la TIR marginal supere la tasa de corte, conviene seguir creciendo. El tamaño óptimo es aquel en que el beneficio marginal del último aumento iguala a su costo marginal. Ahí se cumplen, a la vez, tres condiciones:
+
+1. el **VAN es máximo**;
+2. el **VAN incremental es cero** (el ingreso marginal es igual al costo marginal);
+3. la **TIR marginal es igual a la tasa de descuento** exigida al proyecto.
+
+<Ejemplo titulo="Once tamaños posibles (modelo ilustrativo)">
+
+Para ver las tres condiciones juntas se usa un modelo con cifras supuestas, que no es del libro. Hay once tamaños, de 1 a 11 (miles de unidades por año). La inversión tiene economías de escala, $$I(T) = 150.000\, T^{0{,}6}$$, y para vender más hay que bajar el precio, así que el beneficio neto anual crece cada vez menos: $$BN(T) = 1.000\, T\,(40 - 2T) - 10.000$$. Cada planta dura 10 años, sin valor de desecho, y la tasa es de {pct(o.i, 0)}.
+
+<OptimoTamanoChart />
+
+<Tabla
+	primera="Tamaño"
+	columnas={['Inversión', 'BN anual', 'VAN', 'VAN incr.', 'TIR marginal']}
+	filas={o.filas
+		.filter((f) => f.T >= 5)
+		.map((f) => ({
+			label: String(f.T),
+			valores: [f.inversion, f.beneficio, f.van, f.dVan, f.tirMarginal === null ? 'no tiene' : pct(f.tirMarginal, 1)],
+			tipo: f.T === o.optimo.T ? 'resultado' : undefined,
+		}))}
+	nota="Montos en $; BN es el beneficio neto. El VAN incremental y la TIR marginal de cada fila corresponden a pasar desde el tamaño anterior. Se muestran los tamaños desde 5."
+/>
+
+El aumento de {o.optimo.T - 1} a {o.optimo.T} todavía rinde {pct(o.optimo.tirMarginal, 1)}, más que el {pct(o.i, 0)} exigido; el de {o.optimo.T} a {o.optimo.T + 1} rinde {pct(o.siguiente.tirMarginal, 1)} y resta valor. Con tamaños discretos, el óptimo es el último aumento con VAN incremental positivo.
+
+</Ejemplo>
+
+<Atencion titulo="En la práctica, se compara el VAN de cada opción">
+El análisis marginal aclara hacia dónde hay que ir, pero se usa poco: como el número de tamaños posibles suele ser **limitado**, es más simple calcular el VAN de cada uno y quedarse con el mayor. Así se resuelve el [ejemplo de mercado creciente](/costos-y-estudio-tecnico/tamano/demanda-creciente/), donde también se muestra el análisis incremental.
+</Atencion>
+
+<Puente>
+En la cursada esta condición se enuncia como **óptimo marginal: ingreso marginal = costo marginal**. Conviene producir (o crecer) mientras el ingreso de una unidad adicional supere su costo adicional. Es la misma idea que el VAN incremental nulo o la TIR marginal igual a la tasa de corte, aplicada a flujos actualizados.
+</Puente>
+
+<Nota>
+La tasa de descuento para decidir el tamaño es la misma del proyecto. Si la tasa cambia, el óptimo también puede cambiar: a tasas más altas, los aumentos de tamaño que exigen mucha inversión dejan de rendir lo suficiente.
+</Nota>

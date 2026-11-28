@@ -1,0 +1,75 @@
+---
+title: La determinación del tamaño
+description: Por qué el tamaño del proyecto pesa sobre inversiones, costos e ingresos, cuándo hace falta evaluarlo, qué factores lo determinan y por qué vender más no siempre es ganar más.
+sidebar:
+  label: El tamaño del proyecto
+  order: 1
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import CuandoEvaluar from '../../../../components/cap08/CuandoEvaluar.astro';
+import EconomiaTamanoChart from '../../../../components/cap08/EconomiaTamanoChart.astro';
+
+<Definicion termino="Tamaño del proyecto">
+Su capacidad de producción. Determina el nivel de las inversiones y de los costos y, a través del nivel de operación, los ingresos por venta. Por eso incide directamente en la rentabilidad.
+</Definicion>
+
+La decisión de tamaño es distinta de la decisión de **tecnología**. Al elegir tecnología se busca la mejor forma de producir lo que pidió el estudio de mercado, en la cantidad y calidad especificadas; los ingresos son los mismos para todas las opciones y no son relevantes (se elige por [menor valor actual de costos](/costos-y-estudio-tecnico/estudio-tecnico/alternativas-tecnologicas/)). Elegida la tecnología, la decisión de tamaño busca, entre los tamaños posibles de esa tecnología, **el que maximiza la rentabilidad**. Como cada tamaño vende distinto, en esta decisión **los ingresos sí son relevantes**.
+
+## Cuándo evaluar el tamaño
+
+No siempre hay que evaluarlo. Si existe un **solo tamaño** de tecnología, no hay opción; si la demanda es **constante**, basta con elegir el tamaño que mejor se adapte a ella. El verdadero problema aparece con una **demanda creciente** y **varios tamaños** disponibles, porque son muchas las combinaciones que pueden satisfacerla.
+
+<CuandoEvaluar />
+
+## Factores que determinan el tamaño
+
+El tamaño surge de analizar en conjunto muchas variables del proyecto. Las principales:
+
+**La cantidad demandada.** Es probablemente el factor más importante, pero el tamaño no tiene que seguir mecánicamente al mercado: el nivel óptimo de operación no siempre es el que maximiza las ventas. Respecto del mercado hay tres situaciones básicas:
+
+1. la demanda total es claramente **menor** que la menor capacidad que se puede instalar;
+2. la demanda es **igual** a la capacidad mínima instalable;
+3. la demanda es **mayor** que la mayor capacidad instalable.
+
+Para saber en cuál se está, se analizan la función de demanda y sus proyecciones, de modo que el tamaño responda al **largo plazo** y no solo a la situación del momento. El tamaño puede adecuarse después a una demanda creciente, pero esa opción tiene que compararse con la de instalar desde el inicio una **capacidad ociosa** que permita responder a tiempo.
+
+**La distribución geográfica del mercado.** Puede llevar a elegir entre una fábrica grande o varias, iguales o distintas, en diferentes lugares y con distinto número de turnos. Las economías de escala favorecen una planta grande que cubra una zona extensa, pero eso encarece la distribución y la logística, con el efecto contrario. Un caso típico: una gran planta en la capital que abastezca todo el país frente a tres plantas más chicas, cada una para su región.
+
+**La disponibilidad de insumos** humanos, materiales y financieros. Pueden no conseguirse en la cantidad y calidad necesarias, limitar la capacidad o encarecer el abastecimiento, al punto de hacer abandonar el proyecto. Hay que mirar también el futuro: reservas de recursos renovables y no renovables, sustitutos y posibles cambios en los precios reales.
+
+**La localización.** Cuanto más lejos de las fuentes de insumos, más caro el abastecimiento. Eso genera una **deseconomía de escala**: cuanto más se produce, mayor es el costo unitario de los insumos. Una planta con mayor área de cobertura tiene más costo de transporte, pero puede aprovechar economías de escala por comprar más barato, repartir gastos de administración, ventas y producción entre más unidades, especializar el trabajo e integrar procesos.
+
+**La estrategia comercial.** A veces el tamaño se subordina más a la estrategia de crecimiento que a la demanda total: concentrarse en un segmento puede maximizar la rentabilidad. Si el plan prevé abastecer una región primero, otra a los dos años y una tercera a los cuatro, el tamaño óptimo se define mirando la **demanda de largo plazo** de todo el plan, no la de la primera etapa.
+
+**La tecnología.** Algunas permiten ampliar la capacidad en **tramos discretos**; otras impiden crecer de a poco, y entonces puede convenir instalar desde el principio más capacidad de la necesaria si se prevé que después se usará de forma rentable.
+
+<Nota titulo="El óptimo económico no siempre manda">
+En un proyecto de galvanizado había que elegir entre una tina de 7 metros y una de 12. Con la demanda proyectada, el óptimo económico era la de 12 metros, pero los inversionistas eligieron la de 7: en un negocio con tanta incertidumbre, empezar con menos inversión les pareció menos riesgoso.
+</Nota>
+
+**La elasticidad-precio de la demanda.** Al elegir tecnología se exige que cumpla los requerimientos del mercado, aunque pueda producir más. Esa **capacidad ociosa** podría usarse **bajando el precio**, según la elasticidad. Comparar el ingreso con el costo para cada volumen dice si la baja de precio mejora o empeora los flujos. Si la demanda crece, la baja necesaria el primer año no es la misma que el segundo.
+
+**Qué hacer cuando la capacidad se copa.** Puede coparse una parte del proceso o, en un proceso continuo, la planta entera. Las opciones se evalúan con sus flujos de caja relevantes y se elige la de mayor VAN: ampliar la planta, agregar turnos o pagar horas extra, trabajar feriados, encargar la producción adicional a un tercero o incluso **subir el precio** para reducir la cantidad demandada, si la elasticidad lo permite. El mismo análisis sirve para empresas en marcha cuya capacidad ya no alcanza.
+
+## La economía del tamaño
+
+Casi todos los proyectos muestran una **desproporción entre tamaño, costo e inversión**: al duplicar el tamaño, los costos y las inversiones no se duplican. Es el efecto de las economías y deseconomías de escala. Pero tan importante como ellas es poder **vender** lo que se produce: lo que define el tamaño óptimo es el **máximo VAN** entre las opciones posibles.
+
+Cubrir más demanda con un producto de margen de contribución positivo no siempre aumenta la rentabilidad. Los costos fijos son constantes solo dentro de ciertos límites; pasado un nivel, algunos costos bajan por las economías de escala y otros suben. Y para vender más puede haber que bajar el precio, con lo que el ingreso crece cada vez menos.
+
+<EconomiaTamanoChart />
+
+El gráfico muestra un error frecuente: medir la rentabilidad del tamaño que cubre toda la demanda estimada y, si es positiva, recomendarlo. Puede haber tamaños **menores**, que atiendan menos demanda, con más rentabilidad, menos inversión y menos riesgo, porque el resultado depende de cubrir una parte menor del mercado.
+
+<Atencion titulo="Dejar demanda insatisfecha tiene un costo estratégico">
+Un tamaño menor deja espacio para que entren competidores. A veces conviene recomendar un tamaño menos rentable que no reduzca las **barreras de entrada**.
+</Atencion>
+
+## Lo que sigue en el capítulo
+
+- [La optimización del tamaño](/costos-y-estudio-tecnico/tamano/optimizacion/): el criterio del VAN máximo y sus equivalentes, el VAN incremental y la TIR marginal.
+- [Tamaño con mercado creciente](/costos-y-estudio-tecnico/tamano/demanda-creciente/): el ejemplo de tres plantas frente a una demanda que crece cinco años.
+- [Tamaño con demanda constante](/costos-y-estudio-tecnico/tamano/demanda-constante/): por qué alcanza con buscar el menor costo medio.

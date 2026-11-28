@@ -1,0 +1,106 @@
+---
+/**
+ * Interactivo: cómo crece la inversión con la capacidad según el factor de
+ * volumen f. Se elige una industria de referencia o se mueve f con el control.
+ */
+import { lineChartSVG } from '../../lib/chart';
+import { escalaSpec, escalaDatos, INDUSTRIAS_ESCALA } from '../../lib/cap07';
+import { num, pct } from '../../lib/format';
+
+const f0 = 0.5;
+const svg = lineChartSVG(escalaSpec(f0));
+const d = escalaDatos(f0);
+---
+
+<escala-volumen class="viz not-content" data-f0={f0} data-industrias={JSON.stringify(INDUSTRIAS_ESCALA)}>
+	<div class="viz-controls">
+		<label>
+			Industria
+			<select data-industria>
+				{
+					INDUSTRIAS_ESCALA.map((x) => (
+						<option value={x.id} selected={x.f === f0}>
+							{x.label} (f = {num(x.f, 2)})
+						</option>
+					))
+				}
+				<option value="otro">Otro valor</option>
+			</select>
+		</label>
+		<label>
+			Factor de volumen
+			<input type="range" data-f min="0.3" max="1" step="0.05" value={f0} aria-valuetext={num(f0, 2)} />
+			<output data-f-out class="num">{num(f0, 2)}</output>
+		</label>
+	</div>
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>Inversión total (I₂/I₁)</li>
+		<li><span class="viz-key s-2"></span>Inversión por unidad de capacidad</li>
+		<li><span class="viz-key s-muted"></span>Crecimiento proporcional (f = 1)</li>
+	</ul>
+	<div class="viz-plot" data-plot set:html={svg} />
+	<dl class="viz-readout">
+		<div><dt>Al duplicar la capacidad, la inversión sube</dt><dd data-aumento>{pct(d.aumento, 1)}</dd></div>
+		<div><dt>La inversión por unidad de capacidad cambia</dt><dd data-unidad>{pct(d.porUnidad, 1)}</dd></div>
+	</dl>
+	<p class="viz-caption">
+		Las curvas muestran cuántas veces la inversión inicial cuesta una planta de mayor capacidad. Mientras f sea menor
+		que 1, cada unidad de capacidad adicional sale más barata que la anterior.
+	</p>
+</escala-volumen>
+
+<script>
+	import { lineChartSVG } from '../../lib/chart';
+	import { escalaSpec, escalaDatos } from '../../lib/cap07';
+	import { num, pct } from '../../lib/format';
+
+	class EscalaVolumen extends HTMLElement {
+		f = 0.5;
+		width = 560;
+		connectedCallback() {
+			this.f = Number(this.dataset.f0);
+			const industrias: { id: string; f: number }[] = JSON.parse(this.dataset.industrias!);
+			const plot = this.querySelector<HTMLElement>('[data-plot]')!;
+			const range = this.querySelector<HTMLInputElement>('[data-f]')!;
+			const select = this.querySelector<HTMLSelectElement>('[data-industria]')!;
+			range.addEventListener('input', () => {
+				this.f = Number(range.value);
+				const match = industrias.find((x) => Math.abs(x.f - this.f) < 1e-9);
+				select.value = match ? match.id : 'otro';
+				this.render();
+			});
+			select.addEventListener('change', () => {
+				const match = industrias.find((x) => x.id === select.value);
+				if (!match) return;
+				this.f = match.f;
+				range.value = String(this.f);
+				this.render();
+			});
+			new ResizeObserver(() => {
+				const w = Math.round(Math.min(720, Math.max(320, plot.clientWidth)));
+				if (Math.abs(w - this.width) > 8) {
+					this.width = w;
+					this.render();
+				}
+			}).observe(plot);
+		}
+		render() {
+			this.querySelector<HTMLElement>('[data-plot]')!.innerHTML = lineChartSVG(escalaSpec(this.f, this.width));
+			const d = escalaDatos(this.f);
+			this.querySelector('[data-f-out]')!.textContent = num(this.f, 2);
+			this.querySelector<HTMLInputElement>('[data-f]')!.setAttribute('aria-valuetext', num(this.f, 2));
+			this.querySelector('[data-aumento]')!.textContent = pct(d.aumento, 1);
+			this.querySelector('[data-unidad]')!.textContent = pct(d.porUnidad, 1);
+		}
+	}
+	customElements.define('escala-volumen', EscalaVolumen);
+</script>
+
+<style>
+	escala-volumen {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+</style>

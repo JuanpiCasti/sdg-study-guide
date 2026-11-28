@@ -1,0 +1,44 @@
+---
+/** VAN acumulado de cada planta según el año en que termina el horizonte de evaluación. */
+import { lineChartSVG } from '../../lib/chart';
+import { num } from '../../lib/format';
+import { crecimiento as c } from '../../data/cap08';
+
+const pts = (p: (typeof c.plantas)[number]) => p.horizonte.map((h) => [h.n, h.van] as [number, number]);
+const svg = lineChartSVG({
+	title: 'VAN de cada planta según el horizonte de evaluación',
+	height: 320,
+	margin: { left: 84, right: 76 },
+	xDomain: [1, 6],
+	yDomain: [-5000000, 5000000],
+	xTicks: [1, 2, 3, 4, 5, 6],
+	yTicks: [-5000000, -2500000, 0, 2500000, 5000000],
+	xFormat: (v) => `${v} años`,
+	yFormat: (v) => num(v),
+	yLabel: 'VAN al 12% ($)',
+	series: [
+		{ id: 'A', label: 'Planta A', cls: 's-muted', points: pts(c.A) },
+		{ id: 'B', label: 'Planta B', cls: 's-1', points: pts(c.B) },
+		{ id: 'C', label: 'Planta C', cls: 's-2', points: pts(c.C) },
+	],
+	vlines: [{ x: 5, cls: 's-muted' }],
+	dots: [
+		{ x: 5, y: c.B.van, cls: 's-1', label: num(c.B.van), anchor: 'end', dx: -8, dy: -10 },
+		{ x: 5, y: c.C.van, cls: 's-2', label: num(c.C.van), anchor: 'start', dx: 8, dy: 18 },
+	],
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-muted"></span>Planta A (3.000 t)</li>
+		<li><span class="viz-key s-1"></span>Planta B (7.000 t)</li>
+		<li><span class="viz-key s-2"></span>Planta C (12.000 t)</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Cada punto es el VAN si el horizonte terminara ese año. Con cinco años gana B; si el negocio siguiera un sexto año con
+		la demanda en 12.000 t (más allá de la vida útil supuesta), C pasaría a tener el
+		mayor VAN: {num(c.van6.C)} contra {num(c.van6.B)}.
+	</figcaption>
+</figure>
