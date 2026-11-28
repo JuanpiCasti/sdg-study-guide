@@ -1,0 +1,194 @@
+---
+title: Flujo de la deuda y VAN ajustado
+description: El flujo del inversionista obtenido como suma del flujo del proyecto puro y el flujo de la deuda, el VAN ajustado, el endeudamiento óptimo y el leasing.
+sidebar:
+  label: Flujo de la deuda y VAN ajustado
+  order: 4
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import FlujosComparados from '../../../../components/cap14/FlujosComparados.astro';
+import EndeudamientoOptimo from '../../../../components/cap14/EndeudamientoOptimo.astro';
+import { ajustado as a } from '../../../../data/cap14';
+import { num, pct } from '../../../../lib/format';
+
+La otra manera de llegar al flujo del inversionista es calcular los dos efectos **por separado**: el flujo del proyecto sin financiamiento por un lado y el flujo de la deuda por otro. Después, el flujo del proyecto se ajusta con el efecto neto de la deuda. Ese efecto neto es, sobre todo, el **ahorro tributario** de los intereses: al ser un gasto, bajan la utilidad contable y el impuesto a pagar.
+
+Como cada flujo se descuenta a su propia tasa, los dos VAN se pueden sumar. El resultado es el **VAN ajustado**, cuyo fundamento está en [VAN y TIR ajustados](/evaluacion/criterios/van-y-tir-ajustados/).
+
+<Formula id="van-ajustado" />
+
+## El ejemplo paso a paso
+
+<Ejemplo titulo="Proyecto financiado en un 40% con deuda">
+
+**Paso 1. El flujo del proyecto puro**
+
+<Definicion termino="Proyecto puro">
+El proyecto evaluado sin financiamiento, también llamado proyecto económico o flujo de los activos. Se descuenta a la tasa exigida a los activos.
+</Definicion>
+
+Datos: ingresos de explotación de $62.000 el primer año, que crecen un 10% anual; costos de explotación del 65% de los ingresos; gastos de administración de $10.000 por año; inversión en activos de $40.000, que se deprecian en cinco años; valor de desecho de los activos de $10.000 al final; impuesto del 20%. La tasa exigida al proyecto es **13%**.
+
+<Tabla
+	titulo="Flujo de caja del proyecto puro"
+	primera="Concepto"
+	columnas={a.cols}
+	separarCero
+	filas={a.filasActivos}
+/>
+
+<Resultado etiqueta={`VAN de los activos al ${pct(a.kActivos, 0)}`} valor={num(a.vanActivos)} />
+<Resultado etiqueta="TIR de los activos" valor={pct(a.tirActivos, 1)} />
+
+<Verificacion
+	chequeos={[
+		...a.libro.activos.map((v, t) => ({ que: `Flujo neto de los activos, año ${t}`, libro: v, calculado: a.activos[t] })),
+		{ que: 'VAN de los activos', libro: a.libro.vanActivos, calculado: a.vanActivos },
+		{ que: 'TIR de los activos', libro: a.libro.tirActivos, calculado: a.tirActivos, decimales: 1, formato: 'pct' },
+	]}
+/>
+
+Sin deuda, la rentabilidad de los activos es la misma que la del patrimonio.
+
+**Paso 2. La tabla de desarrollo de la deuda**
+
+El inversionista solo dispone del 60% de la inversión, así que se endeuda por el **40%**: {num(a.p)}, a cinco años, al **5,5%** anual, en cuotas iguales. La cuota es {num(a.cuota)}. Como los gastos financieros se deducen del impuesto, hay que separar cada cuota en interés y amortización.
+
+<Tabla
+	titulo="Desarrollo de la deuda"
+	primera="Año"
+	columnas={['Gasto financiero', 'Amortización', 'Cuota', 'Saldo', 'Ahorro tributario', 'Costo efectivo']}
+	filas={a.tabla.map((f, k) => ({
+		label: String(f.periodo),
+		valores: [-f.interes, -f.amortizacion, -f.cuota, f.saldoFinal, a.ahorro[k + 1], a.costoEfectivo[k + 1]],
+	}))}
+/>
+
+El ahorro tributario es el 20% del interés de cada año y el costo efectivo, el interés menos ese ahorro.
+
+<Verificacion
+	chequeos={[
+		{ que: 'Cuota', libro: a.libro.cuota, calculado: a.cuota },
+		...a.tabla.flatMap((f, k) => [
+			{ que: `Gasto financiero del año ${f.periodo}`, libro: a.libro.interes[k], calculado: f.interes },
+			{ que: `Amortización del año ${f.periodo}`, libro: a.libro.amortizacion[k], calculado: f.amortizacion },
+			{ que: `Saldo del año ${f.periodo}`, libro: a.libro.saldo[k], calculado: f.saldoFinal },
+			{ que: `Ahorro tributario del año ${f.periodo}`, libro: a.libro.ahorro[k], calculado: a.ahorro[k + 1] },
+		]),
+	]}
+/>
+
+**Paso 3. El flujo de la deuda**
+
+Con la tabla se arma el flujo de la deuda, totalmente independiente del flujo del proyecto:
+
+<Formula id="c14-flujo-deuda" />
+
+<Tabla
+	titulo="Flujo de caja de la deuda"
+	primera="Concepto"
+	columnas={a.cols}
+	separarCero
+	filas={a.filasDeuda}
+/>
+
+Este flujo se descuenta a la **tasa de la deuda**, 5,5%, y no a la del proyecto:
+
+<Resultado etiqueta="VAN de la deuda al 5,5%" valor={num(a.vanDeuda)} nota={`Es igual al valor actual del ahorro tributario (${num(a.vaAhorro)}).`} />
+
+¿Por qué el VAN de la deuda es exactamente el valor actual del ahorro tributario? Porque los intereses y las amortizaciones se calcularon con la misma tasa con la que se descuentan: el préstamo, los intereses y la devolución del capital se neutralizan entre sí y solo queda el ahorro de impuesto.
+
+<Verificacion
+	chequeos={[
+		...a.libro.deuda.map((v, t) => ({ que: `Flujo neto de la deuda, año ${t}`, libro: v, calculado: a.deuda[t] })),
+		{ que: 'VAN de la deuda', libro: a.libro.vanDeuda, calculado: a.vanDeuda },
+	]}
+/>
+
+**Paso 4. El flujo del inversionista**
+
+<Formula id="c14-flujo-inversionista-suma" />
+
+<Tabla
+	titulo="Flujo de caja del inversionista"
+	primera="Concepto"
+	columnas={a.cols}
+	separarCero
+	filas={[
+		{ label: 'Flujo neto de los activos', valores: a.activos },
+		{ label: 'Flujo neto de la deuda', valores: a.deuda },
+		{ label: 'Flujo neto del inversionista', valores: a.inversionista, tipo: 'total' },
+	]}
+/>
+
+<FlujosComparados
+	titulo="Flujo de los activos, de la deuda y del inversionista"
+	categorias={a.cols}
+	series={[
+		{ label: 'Activos', cls: 's-1', valores: a.activos },
+		{ label: 'Deuda', cls: 's-muted', valores: a.deuda },
+		{ label: 'Inversionista', cls: 's-2', valores: a.inversionista },
+	]}
+	alto={280}
+	caption="La deuda aporta 16.000 en el momento cero y resta su servicio después; el inversionista pone 24.000 y recibe el resto."
+/>
+
+<Resultado etiqueta="VAN ajustado" valor={num(a.vanAjustado)} nota={`VAN de los activos (${num(a.vanActivos)}) más VAN de la deuda (${num(a.vanDeuda)}).`} />
+<Resultado etiqueta="TIR del patrimonio" valor={pct(a.tirPatrimonio, 1)} nota="TIR del flujo neto del inversionista." />
+
+<Verificacion
+	chequeos={[
+		...a.libro.inversionista.map((v, t) => ({ que: `Flujo neto del inversionista, año ${t}`, libro: v, calculado: a.inversionista[t] })),
+		{ que: 'VAN ajustado', libro: a.libro.vanAjustado, calculado: a.vanAjustado },
+		{ que: 'TIR del patrimonio', libro: a.libro.tirPatrimonio, calculado: a.tirPatrimonio, decimales: 1, formato: 'pct' },
+	]}
+/>
+
+**Comprobación.** Armado de una sola vez con la estructura del flujo del inversionista (intereses antes del impuesto, crédito y amortizaciones después), el resultado es el mismo:
+
+<Tabla
+	primera="Concepto"
+	columnas={a.cols}
+	separarCero
+	filas={a.filasDirecto}
+/>
+
+</Ejemplo>
+
+<Atencion titulo="TIR del patrimonio, TIR ajustada y VAN ajustado">
+El VAN ajustado ajusta el VAN de los activos por el efecto económico de la deuda, que es el valor presente del ahorro tributario. No es el VAN del flujo del inversionista descontado a alguna tasa: ese flujo se descuenta a la tasa exigida al patrimonio. Y la **TIR del patrimonio** ({pct(a.tirPatrimonio, 1)}) no es la **TIR ajustada** que se calcula en [VAN y TIR ajustados](/evaluacion/criterios/van-y-tir-ajustados/), que es la rentabilidad de los activos corregida por el ahorro tributario.
+</Atencion>
+
+## Hasta dónde conviene endeudarse
+
+Con el ejemplo a la vista, parecería que cuanta más deuda, mayor el VAN ajustado. Matemáticamente es así, pero no conceptualmente: con más deuda aumentan la probabilidad de **quiebra** (o de _default_) y sus costos, y eso termina afectando el propio flujo de los activos.
+
+<Definicion termino="Angustia financiera">
+Situación en la que una deuda elevada genera señales adversas: los clientes dudan en comprar, los proveedores en abastecer, los bancos en financiar, los trabajadores en quedarse y los canales en distribuir. En inglés, _financial distress_.
+</Definicion>
+
+Para que la deuda agregue valor tiene que ser **libre de riesgo**: la relación entre la capacidad operacional y los compromisos financieros debe dejar tanta holgura que la empresa pueda pagar incluso en una contracción económica. Cuando aparecen la probabilidad y los costos de quiebra, la deuda sigue agregando valor, pero solo hasta cierto límite:
+
+<EndeudamientoOptimo />
+
+El valor crece con el endeudamiento, a tasas decrecientes, hasta el punto en que el beneficio marginal de la deuda se iguala con su costo marginal. Ese punto es el **endeudamiento óptimo**. No sale de aplicar una razón deuda/activos predeterminada: depende de cuánto pueden servir la deuda los flujos de la operación. Cuanto mayor la diferencia entre el flujo operacional y el flujo de la deuda, más espacio hay para apalancarse.
+
+## Leasing
+
+El **leasing** es otra forma de financiar las inversiones: permite usar ciertos activos antes de pagarlos. Su tratamiento tributario depende de cada país. En Chile, por ejemplo, la cuota completa se deduce del impuesto, como si fuera un arriendo (eso vale para el impuesto; en el balance el activo se registra por su valor total y se deprecia).
+
+Tratado como arriendo, el leasing cambia el flujo así:
+
+- En el **momento cero** se anota solo la parte de la inversión que no se financia con leasing, porque la compra se paga en forma diferida durante el contrato.
+- La **cuota completa** se resta antes del impuesto.
+- La **depreciación** se calcula solo sobre los activos que se compran, para no duplicar el efecto tributario de los que se pagan con las cuotas.
+
+Es el mismo efecto que en el flujo del inversionista: baja el aporte inicial y aparece un gasto deducible en los años siguientes.

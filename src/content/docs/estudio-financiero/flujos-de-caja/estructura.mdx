@@ -1,0 +1,277 @@
+---
+title: Estructura del flujo de caja
+description: El ordenamiento general del flujo de caja del proyecto, partida por partida, y un ejemplo completo a diez años con depreciaciones, capital de trabajo, reemplazo, ampliación y valor de desecho.
+sidebar:
+  label: Estructura del flujo
+  order: 2
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Nota from '../../../../components/content/Nota.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import FlujoDiagrama from '../../../../components/charts/FlujoDiagrama.astro';
+import EsquemaFlujo from '../../../../components/cap14/EsquemaFlujo.astro';
+import PuenteEstructura from '../../../../components/cap14/PuenteEstructura.astro';
+import { proyecto as p, datosProyecto as d, periodos } from '../../../../data/cap14';
+import { num, pct } from '../../../../lib/format';
+
+export const anios = periodos(10).slice(1);
+export const op = (s) => s.slice(1);
+
+El flujo de caja puede armarse con una **estructura general** que sirve para cualquier finalidad del estudio. Esta página la presenta para el caso de medir la **rentabilidad de toda la inversión** (el flujo del proyecto). Las variantes para el inversionista y para empresas en marcha agregan o quitan partidas sobre esta misma base.
+
+## El ordenamiento general
+
+<EsquemaFlujo
+	titulo="Estructura del flujo de caja del proyecto"
+	lineas={[
+		{ op: '+', texto: 'Ingresos afectos a impuestos' },
+		{ op: '−', texto: 'Egresos afectos a impuestos' },
+		{ op: '=', texto: 'EBITDA' },
+		{ op: '−', texto: 'Gastos no desembolsables', nota: 'Depreciación, amortización de intangibles, valor libro de activos vendidos' },
+		{ op: '=', texto: 'Resultado antes de impuesto' },
+		{ op: '−', texto: 'Impuesto' },
+		{ op: '=', texto: 'Resultado después de impuesto' },
+		{ op: '+', texto: 'Ajustes por gastos no desembolsables' },
+		{ op: '=', texto: 'Resultado operacional neto' },
+		{ op: '−', texto: 'Egresos no afectos a impuestos', nota: 'Inversiones en activos y en capital de trabajo' },
+		{ op: '+', texto: 'Beneficios no afectos a impuestos', nota: 'Valor de desecho, recuperación del capital de trabajo' },
+		{ op: '=', texto: 'Flujo de caja' },
+	]}
+/>
+
+Cada grupo de partidas tiene un tratamiento distinto según si afecta o no el impuesto y si es o no una salida de caja:
+
+- **Ingresos y egresos afectos a impuesto**: los que aumentan o disminuyen la utilidad contable. Ingresos de explotación, venta de activos, costos directos, gastos de administración y ventas.
+- **Egresos no afectos a impuesto**: las inversiones. Comprar un activo no aumenta ni disminuye la riqueza contable de la empresa, así que no se descuenta del impuesto (lo que se descuenta es su depreciación, año a año).
+- **Beneficios no afectos a impuesto**: ingresos que no provienen de la operación del negocio, como el valor de desecho del proyecto y la recuperación del capital de trabajo cuando corresponde.
+
+<Definicion termino="Gastos no desembolsables">
+Gastos deducibles de impuesto que no son salidas de caja: depreciación, amortización de intangibles y valor libro del activo que se vende. Se **restan** antes del impuesto, para aprovechar su descuento tributario, y se **suman** después en los ajustes. Así el flujo recoge solo su efecto en el impuesto.
+</Definicion>
+
+El **EBITDA** (sigla en inglés de resultado antes de intereses, impuestos, depreciaciones y amortizaciones) es el primer subtotal: ingresos menos egresos desembolsables. Se analiza en su propia [página](/estudio-financiero/flujos-de-caja/ebitda/).
+
+Escrita como fórmula, la estructura es:
+
+<Formula id="c14-flujo-proyecto" />
+
+Si se distribuye el factor $$(1 - t_c)$$, aparece de dónde viene el aporte de los gastos no desembolsables: el flujo no los incluye como gasto, solo recibe el **impuesto que ahorran**.
+
+<Formula id="c14-flujo-escudo" />
+
+<Atencion titulo="Capital de trabajo y valor de desecho económico">
+Si el valor de desecho se calcula por el **método económico**, la recuperación del capital de trabajo **no** se suma al final: ese valor ya representa el negocio funcionando, con su capital de trabajo incluido. Durante la operación pueden producirse recuperaciones anticipadas (porque baja la demanda, se abaratan los insumos o los proveedores dan más plazo); forman parte del patrimonio invertido en el negocio, pero el libro aclara que no se tratan como ingresos disponibles.
+</Atencion>
+
+Los aumentos de capital de trabajo se anotan **un período antes** de que se necesiten, porque tienen que estar disponibles cuando arranca el nivel de operación que los requiere. Cuando se calcula como una cantidad de meses de costo desembolsable:
+
+<Formula id="c14-capital-trabajo" />
+
+## Ejemplo completo: un proyecto nuevo a diez años
+
+<Ejemplo titulo="Producción de 50.000 unidades anuales, con ampliación en el año 6">
+
+Todas las cifras están en **miles de pesos**, salvo los precios y los costos unitarios, que están en pesos.
+
+**Datos del proyecto**
+
+- Se venden **50.000 unidades por año**, a $500 cada una los dos primeros años y a **$600 desde el tercero**, cuando el producto ya se consolidó. Desde el **sexto año** las ventas crecen un **20%** (60.000 unidades).
+- **Reemplazo:** una de las máquinas, de $10.000, se reemplaza cada **ocho años** por otra igual; la usada se vende en $2.500.
+- **Ampliación:** para producir más desde el año 6 hay que invertir $12.000 en obras físicas y $8.000 en maquinarias. Los costos fijos de fabricación suben $200.
+- **Costos fijos de fabricación:** $2.000 por año, sin depreciación. **Gastos de administración y ventas:** $800 por año durante los cinco primeros años y $820 cuando sube el nivel de operación. **Comisiones de venta:** 2% de las ventas.
+- **Depreciación:** obras físicas en 20 años y máquinas en 10. Los **intangibles** se amortizan en 5 años: son gastos de puesta en marcha por $2.000, que incluyen el estudio de viabilidad, de $800.
+- **Capital de trabajo:** seis meses de costo total desembolsable. **Impuesto:** 20%. **Rentabilidad exigida:** 12%.
+
+<Tabla
+	titulo="Inversiones para 50.000 unidades"
+	primera="Activo"
+	columnas={['Monto']}
+	filas={[
+		{ label: 'Terrenos', valores: [d.inversiones.terrenos] },
+		{ label: 'Obras físicas', valores: [d.inversiones.obras] },
+		{ label: 'Maquinarias', valores: [d.inversiones.maquinarias] },
+	]}
+/>
+
+<Tabla
+	titulo="Costo de fabricación por unidad ($)"
+	primera="Concepto"
+	columnas={['Hasta 55.000 u.', 'Más de 55.000 u.']}
+	filas={[
+		{ label: 'Mano de obra', valores: [d.costoUnitario.manoObra, d.costoUnitario.manoObra] },
+		{ label: 'Materiales', valores: [d.costoUnitario.materiales, d.costoUnitario.materialesImportados] },
+		{ label: 'Costos indirectos', valores: [d.costoUnitario.indirectos, d.costoUnitario.indirectos] },
+		{
+			label: 'Costo variable unitario',
+			valores: [
+				d.costoUnitario.manoObra + d.costoUnitario.materiales + d.costoUnitario.indirectos,
+				d.costoUnitario.manoObra + d.costoUnitario.materialesImportados + d.costoUnitario.indirectos,
+			],
+			tipo: 'subtotal',
+		},
+	]}
+	nota="Por encima de 55.000 unidades anuales conviene importar los materiales directamente, a $32 la unidad."
+/>
+
+**Paso 1. Ingresos y costos de operación**
+
+Los ingresos son unidades por precio. Con la ampliación se producen 60.000 unidades, más de 55.000, así que desde el año 6 el material se importa y el costo variable unitario baja a $57.
+
+<Tabla
+	titulo="Ingresos y costos desembolsables"
+	primera="Año"
+	columnas={anios}
+	filas={[
+		{ label: 'Unidades vendidas', valores: op(p.unidades), tipo: 'tenue' },
+		{ label: 'Precio ($)', valores: op(p.precio), tipo: 'tenue' },
+		{ label: 'Ingresos', valores: op(p.ingresos), tipo: 'subtotal' },
+		{ label: 'Costo variable unitario ($)', valores: op(p.costoUnitario), tipo: 'tenue' },
+		{ label: 'Costos variables', valores: op(p.variables) },
+		{ label: 'Costos fijos de fabricación', valores: op(p.fijos) },
+		{ label: 'Comisiones de venta (2%)', valores: op(p.comisiones) },
+		{ label: 'Gastos de administración y ventas', valores: op(p.gav) },
+		{ label: 'Costo total desembolsable', valores: op(p.costoDesembolsable).map((c) => -c), tipo: 'subtotal' },
+	]}
+/>
+
+**Paso 2. Depreciación, amortización y valor libro**
+
+Cada activo se deprecia en línea recta desde el año siguiente a su compra. La maquinaria inicial se separa en dos partes: la máquina de $10.000 que se reemplaza en el año 8, marcada (b), y el resto (a), de $38.000.
+
+<Tabla
+	titulo="Depreciación anual por activo"
+	primera="Activo"
+	columnas={anios}
+	filas={[
+		...p.depFilas.map((f) => ({ label: f.label, valores: op(f.valores).map((v) => v || null) })),
+		{ label: 'Depreciación total', valores: op(p.depreciacion), tipo: 'subtotal' },
+	]}
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Depreciación de los años 1 a 5', libro: p.libro.depreciacion[0], calculado: p.depreciacion[1] },
+		{ que: 'Depreciación de los años 6 a 10', libro: p.libro.depreciacion[1], calculado: p.depreciacion[6] },
+	]}
+/>
+
+- **Amortización de intangibles:** 20% anual de todos los intangibles que se pueden contabilizar, **incluido el estudio**: $$2.000 / 5 = 400$$ por año, durante los años 1 a 5.
+- **Valor libro:** la máquina que se vende al final del año 8 costó $10.000 y se depreció $1.000 por año, así que su saldo por depreciar es $$10.000 - 8 \cdot 1.000 = 2.000$$.
+
+<Atencion titulo="El estudio de viabilidad se amortiza, pero no se invierte">
+El estudio, de $800, ya está pagado cuando se decide: no es un desembolso que dependa de la decisión, así que **no** entra en la inversión inicial. Pero como se trata de una empresa nueva, es un activo intangible que se puede contabilizar y amortizar, y su amortización **sí** ahorra impuestos. Por eso la amortización se calcula sobre $2.000 y la inversión en intangibles es de solo $1.200.
+</Atencion>
+
+<Tabla
+	titulo="Inversión inicial"
+	primera="Concepto"
+	columnas={['Monto']}
+	filas={[
+		{ label: 'Terrenos', valores: [d.inversiones.terrenos] },
+		{ label: 'Obras físicas', valores: [d.inversiones.obras] },
+		{ label: 'Maquinarias', valores: [d.inversiones.maquinarias] },
+		{ label: 'Gastos de puesta en marcha, sin el estudio ya pagado', valores: [d.puestaEnMarcha - d.estudio] },
+		{ label: 'Inversión inicial', valores: [p.inversionInicial], tipo: 'subtotal' },
+	]}
+/>
+
+<Verificacion chequeos={[{ que: 'Inversión inicial', libro: p.libro.inversionInicial, calculado: p.inversionInicial }]} />
+
+**Paso 3. Capital de trabajo**
+
+Se necesita el equivalente a medio año (50%) del costo anual desembolsable. El monto del primer año se invierte en el momento cero y cada aumento se anota un período antes del año que lo necesita: el alza de comisiones del año 3 se financia en el momento 2 y la ampliación del año 6, en el momento 5.
+
+<Tabla
+	titulo="Inversión en capital de trabajo"
+	primera="Período"
+	columnas={periodos(10)}
+	separarCero
+	filas={[
+		{ label: 'Costo anual desembolsable', valores: p.costoDesembolsable.map((c) => c || null) },
+		{ label: 'Capital de trabajo necesario (50%)', valores: p.ktRequerido.map((c) => c || null) },
+		{ label: 'Inversión en capital de trabajo', valores: p.inversionKT.map((c) => (Math.abs(c) > 0 ? c : null)), tipo: 'subtotal' },
+	]}
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'Capital de trabajo inicial', libro: p.libro.kt[0], calculado: -p.inversionKT[0] },
+		{ que: 'Aumento del momento 2', libro: p.libro.kt[1], calculado: -p.inversionKT[2] },
+		{ que: 'Aumento del momento 5', libro: p.libro.kt[2], calculado: -p.inversionKT[5] },
+	]}
+/>
+
+**Paso 4. Inversiones durante la operación**
+
+- **Ampliación**, al final del año 5: $$12.000 + 8.000 = 20.000$$, para producir más desde el año 6.
+- **Reemplazo**, en el momento 8: $10.000 para reponer la máquina vendida. Siguiendo la convención del reemplazo, en ese mismo momento se anota la venta de la usada ($2.500, como ingreso afecto) y su valor libro ($2.000, como gasto no desembolsable). La utilidad contable de $500 paga impuesto.
+
+**Paso 5. Valor de desecho**
+
+Se calcula por el método económico (ver [Beneficios del proyecto](/estudio-financiero/beneficios/)): el flujo del año 10 sin valor de desecho, menos la depreciación de ese año como aproximación de la reinversión necesaria para mantener la capacidad, dividido por la tasa exigida.
+
+$$
+VD = \frac{FC_{10} - Dep_{10}}{k} = \frac{24.912 - 9.200}{0{,}12} = 130.933
+$$
+
+Como el valor de desecho es económico, el capital de trabajo **no** se recupera al final.
+
+**Paso 6. El flujo de caja completo**
+
+<Tabla
+	titulo="Flujo de caja del proyecto (miles de pesos)"
+	primera="Concepto"
+	columnas={periodos(10)}
+	separarCero
+	filas={p.filas}
+/>
+
+<FlujoDiagrama
+	flujos={p.flujo.map((v) => Math.round(v))}
+	titulo="Flujo de caja del proyecto"
+	ancho={720}
+	alto={250}
+	caption="El año 5 casi no deja caja: el resultado operacional de 20.520 se va en la ampliación y en el capital de trabajo. En el año 8 pasa algo parecido con el reemplazo de la máquina."
+/>
+
+<Resultado etiqueta={`VAN al ${pct(d.k, 0)}`} valor={`${num(p.van)} (miles de pesos)`} nota="El libro no informa el VAN de este ejemplo; se calcula aquí con la tasa exigida del enunciado." />
+<Resultado etiqueta="TIR del proyecto" valor={pct(p.tir, 2)} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Valor de desecho', libro: p.libro.vd, calculado: p.vd },
+		{ que: 'Flujo de caja del año 10', libro: p.libro.flujo[10], calculado: p.flujo[10] },
+		{ que: 'TIR del proyecto', libro: p.libro.tir, calculado: p.tir, decimales: 2, formato: 'pct' },
+	]}
+>
+Las tres cifras del libro corresponden al ejemplo calculado con un impuesto del **15%**, no con el 20% del enunciado, que es el que usa el resto de la tabla. Con 15%, el resultado después de impuesto del año 10 es $$19.640 \times 0{,}85 = 16.694$$ y el valor de desecho, $$16.694 / 0{,}12 = 139.117$$; la TIR del flujo completo resulta {pct(p.con15.tir, 2)}, exactamente la del libro.
+</Verificacion>
+
+</Ejemplo>
+
+### Cómo leer el resultado
+
+- El EBITDA del año 8 (31.340) es mayor que el de los años vecinos porque incluye los $2.500 de la venta de la máquina, que es un ingreso afecto a impuesto.
+- El impuesto se paga sobre el resultado **después** de restar depreciación, amortización y valor libro. Esos gastos se suman de nuevo en los ajustes, así que su único efecto en la caja es el impuesto que ahorran: en el año 1, $$8.200 \times 0{,}20 = 1.640$$.
+- Las inversiones de ampliación y reemplazo no afectan el impuesto del año en que se hacen: lo afectan después, a través de su depreciación.
+
+<Puente titulo="Puente con la cursada: la misma estructura con otros nombres">
+La cursada arma el **flujo de fondos** con el orden EBITDA, EBIT, utilidad antes de impuestos (ADI), impuesto a las ganancias (IIGG), utilidad después de impuestos (DDI) y gastos no desembolsables (GND). Las partidas son las mismas que en el libro y el resultado final coincide:
+
+<PuenteEstructura />
+
+En este ejemplo, las diferencias de presentación serían tres:
+
+- **Venta de activos.** El libro suma el precio de venta dentro del EBITDA y resta el valor libro como gasto no desembolsable. La cursada deja el EBITDA solo operativo (28.840 en el año 8) y muestra una línea de **resultado por venta de activos**, $$VV - VL = 2.500 - 2.000 = 500$$, debajo del EBIT. Después suma el valor libro como GND. La base imponible es la misma.
+- **Valor de desecho.** La cursada no usa ese nombre: al final del horizonte vende los activos (otra vez VV − VL) y recupera el capital de trabajo. El libro, en cambio, valora aquí el negocio funcionando con el método económico, y por eso no recupera el capital de trabajo.
+- **Capital de trabajo.** La cursada lo calcula por el **déficit máximo acumulado**, y no como meses de costo. Coincide con el libro en el momento: cada aumento se invierte un período antes y el total se recupera al final (salvo con valor de desecho económico, como aquí).
+
+Con impuestos argentinos, los **Ingresos Brutos** se descuentan de las ventas netas y el **IVA** de las compras se trata como crédito fiscal. El flujo con préstamo, que es el que se arma habitualmente en la cursada, está en [Flujo del inversionista](/estudio-financiero/flujos-de-caja/flujo-del-inversionista/).
+</Puente>

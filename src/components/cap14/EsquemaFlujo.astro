@@ -1,0 +1,122 @@
+---
+/**
+ * Esquema de la estructura de un flujo: una línea por partida con su signo.
+ * Las líneas «=» son resultados intermedios; las marcadas como `nueva`
+ * se destacan (por ejemplo, lo que agrega el financiamiento).
+ */
+interface Linea {
+	op: '+' | '−' | '=' | '±';
+	texto: string;
+	/** aclaración breve, en gris */
+	nota?: string;
+	nueva?: boolean;
+}
+interface Props {
+	titulo: string;
+	lineas: Linea[];
+	/** texto de la marca de las líneas nuevas */
+	marca?: string;
+	caption?: string;
+}
+const { titulo, lineas, marca, caption } = Astro.props;
+const ultima = lineas.length - 1;
+---
+
+<figure class="esquema not-content">
+	<figcaption class="esquema-titulo">{titulo}</figcaption>
+	<ol class="esquema-lista">
+		{
+			lineas.map((l, k) => (
+				<li class:list={{ igual: l.op === '=', final: k === ultima, nueva: l.nueva }}>
+					<span class="op" aria-hidden="true">{l.op}</span>
+					<span class="texto">
+						{l.op === '−' && <span class="sr-only">menos </span>}
+						{l.op === '=' && <span class="sr-only">igual a </span>}
+						{l.texto}
+						{l.nota && <span class="nota">{l.nota}</span>}
+					</span>
+					{l.nueva && marca && <span class="marca">{marca}</span>}
+				</li>
+			))
+		}
+	</ol>
+	{caption && <p class="viz-caption">{caption}</p>}
+</figure>
+
+<style>
+	.esquema {
+		margin: 1.25rem auto;
+		max-width: 32rem;
+	}
+	.esquema-titulo {
+		font-size: 0.875rem;
+		font-weight: 650;
+		color: var(--text-2);
+		margin-bottom: 0.4rem;
+	}
+	.esquema-lista {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		overflow: hidden;
+	}
+	li {
+		display: flex;
+		align-items: baseline;
+		gap: 0.6rem;
+		margin: 0 !important;
+		padding: 0.38rem 0.8rem;
+		font-size: 0.9375rem;
+		color: var(--sl-color-text);
+	}
+	li + li {
+		border-top: 1px solid var(--sl-color-hairline-light);
+	}
+	.op {
+		flex: 0 0 1rem;
+		text-align: center;
+		font-weight: 700;
+		color: var(--text-2);
+		font-variant-numeric: tabular-nums;
+	}
+	.texto {
+		flex: 1 1 auto;
+	}
+	.nota {
+		display: block;
+		font-size: 0.8125rem;
+		color: var(--text-2);
+	}
+	li.igual {
+		font-weight: 650;
+		color: var(--sl-color-white);
+		border-top: 1px solid var(--text-3);
+	}
+	li.final {
+		background: var(--surface-2);
+		font-weight: 700;
+		border-top: 2px solid var(--sl-color-white);
+	}
+	li.nueva {
+		background: var(--highlight-bg);
+		color: var(--sl-color-white);
+	}
+	.marca {
+		flex: 0 0 auto;
+		font-size: 0.75rem;
+		font-weight: 650;
+		color: var(--sl-color-text-accent);
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+	}
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+</style>

@@ -1,0 +1,66 @@
+---
+/**
+ * Valor del proyecto o de la empresa según el nivel de deuda (esquema conceptual).
+ * Sube por el ahorro tributario de los intereses, cada vez más lento, hasta que los
+ * costos esperados de quiebra pesan más que el ahorro.
+ */
+import { linear } from '../../lib/chart';
+
+const W = 560;
+const H = 290;
+const m = { top: 24, right: 24, bottom: 40, left: 56 };
+const x = linear([0, 1], [m.left, W - m.right]);
+const y = linear([0, 1.3], [H - m.bottom, m.top]);
+const r = (v: number) => Math.round(v * 10) / 10;
+
+// Formas ilustrativas, sin escala: valor sin deuda 0,2; ahorro tributario lineal; costos de quiebra cuadráticos.
+const v0 = 0.2;
+const ahorro = (d: number) => v0 + 1.2 * d;
+const valor = (d: number) => v0 + 1.2 * d - 1.6 * d * d;
+const dOpt = 1.2 / (2 * 1.6);
+const vMax = valor(dOpt);
+const puntos = (f: (d: number) => number, hasta: number) =>
+	Array.from({ length: 81 }, (_, k) => (k / 80) * hasta)
+		.map((d, k) => `${k ? 'L' : 'M'}${r(x(d))},${r(y(f(d)))}`)
+		.join('');
+const hasta = 0.85;
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>Valor del proyecto o de la empresa</li>
+		<li><span class="viz-key s-muted"></span>Solo el ahorro tributario, sin costos de quiebra</li>
+	</ul>
+	<svg
+		class="viz-svg"
+		viewBox={`0 0 ${W} ${H}`}
+		role="img"
+		aria-label="Esquema: el valor crece con la deuda a tasa decreciente hasta un máximo, el endeudamiento óptimo, y después cae porque aumentan la probabilidad y los costos de quiebra."
+	>
+		<line class="viz-axis" x1={m.left} x2={W - m.right} y1={H - m.bottom} y2={H - m.bottom}></line>
+		<line class="viz-axis" x1={m.left} x2={m.left} y1={m.top} y2={H - m.bottom}></line>
+		<path class="viz-line s-muted dash" d={puntos(ahorro, hasta)}></path>
+		<path class="viz-line s-1" d={puntos(valor, hasta)}></path>
+		<line class="viz-ref s-muted dash" x1={m.left} x2={r(x(dOpt))} y1={r(y(vMax))} y2={r(y(vMax))}></line>
+		<line class="viz-ref s-muted dash" x1={r(x(dOpt))} x2={r(x(dOpt))} y1={r(y(vMax))} y2={H - m.bottom}></line>
+		<circle class="viz-dot s-ink" cx={r(x(dOpt))} cy={r(y(vMax))} r="5"></circle>
+		<text class="viz-dot-label" x={r(x(dOpt))} y={r(y(vMax) - 12)} text-anchor="middle">Endeudamiento óptimo</text>
+		<text class="viz-tick" x={m.left - 8} y={r(y(vMax))} text-anchor="end" dominant-baseline="middle">Máximo</text>
+		<text class="viz-tick" x={m.left - 8} y={r(y(v0))} text-anchor="end" dominant-baseline="middle">Sin deuda</text>
+		<text class="viz-ref-label" x={r(x(0.8))} y={r(y(ahorro(0.8)) - 8)} text-anchor="end">ahorro tributario</text>
+		<text class="viz-ref-label" x={r(x(0.72) - 6)} y={r(y((ahorro(0.72) + valor(0.72)) / 2))} text-anchor="end" dominant-baseline="middle">costos de quiebra</text>
+		<line class="viz-ref s-muted" x1={r(x(0.72))} x2={r(x(0.72))} y1={r(y(ahorro(0.72)) + 4)} y2={r(y(valor(0.72)) - 4)}></line>
+		<text class="viz-axis-label" x={W - m.right} y={H - 12} text-anchor="end">Deuda / activos</text>
+		<text class="viz-axis-label" x={m.left} y={m.top - 10}>Valor</text>
+	</svg>
+	<figcaption class="viz-caption">
+		Esquema sin escala. La distancia entre las dos curvas es el costo esperado de la angustia financiera: crece con la
+		deuda y termina por superar el beneficio marginal del ahorro tributario.
+	</figcaption>
+</figure>
+
+<style>
+	.dash {
+		stroke-dasharray: 5 4;
+	}
+</style>

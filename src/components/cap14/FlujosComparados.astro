@@ -1,0 +1,94 @@
+---
+/**
+ * Columnas agrupadas por período, con valores positivos y negativos.
+ * Sirve para comparar dos o tres flujos (proyecto e inversionista, EBITDA y flujo…).
+ */
+import { esc, linear, niceDomain, niceTicks } from '../../lib/chart';
+import { num } from '../../lib/format';
+
+interface SerieGrafico {
+	label: string;
+	/** clase de color: s-1, s-2, s-muted… */
+	cls: string;
+	valores: number[];
+}
+interface Props {
+	titulo: string;
+	categorias: string[];
+	series: SerieGrafico[];
+	alto?: number;
+	ancho?: number;
+	yLabel?: string;
+	caption?: string;
+}
+
+const { titulo, categorias, series, alto = 300, ancho = 600, yLabel, caption } = Astro.props;
+const m = { top: 22, right: 12, bottom: 34, left: 66 };
+const todos = series.flatMap((s) => s.valores);
+const [y0, y1] = niceDomain(Math.min(0, ...todos), Math.max(0, ...todos), 5);
+const y = linear([y0, y1], [alto - m.bottom, m.top]);
+const ticks = niceTicks(y0, y1, 5);
+const band = (ancho - m.left - m.right) / categorias.length;
+const gap = 2;
+const barW = Math.min(18, (band * 0.78 - gap * (series.length - 1)) / series.length);
+const r = (v: number) => Math.round(v * 10) / 10;
+
+const barras = categorias.flatMap((c, k) => {
+	const grupoW = barW * series.length + gap * (series.length - 1);
+	const x0 = m.left + band * k + (band - grupoW) / 2;
+	return series.map((s, j) => {
+		const v = s.valores[k] ?? 0;
+		const ya = y(Math.max(v, 0));
+		const yb = y(Math.min(v, 0));
+		return {
+			cls: s.cls,
+			x: r(x0 + j * (barW + gap)),
+			y: r(ya),
+			h: r(Math.max(v === 0 ? 0 : 1, yb - ya)),
+			title: `${s.label}, ${c}: ${num(v)}`,
+		};
+	});
+});
+const aria = `${titulo}. ` + series.map((s) => `${s.label}: ${s.valores.map((v) => num(v)).join('; ')}`).join('. ');
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		{
+			series.map((s) => (
+				<li>
+					<span class:list={['viz-key', s.cls]} />
+					{s.label}
+				</li>
+			))
+		}
+	</ul>
+	<svg class="viz-svg" viewBox={`0 0 ${ancho} ${alto}`} role="img" aria-label={aria} preserveAspectRatio="xMidYMid meet">
+		{
+			ticks.map((t) => (
+				<g>
+					<line class:list={['viz-grid', { 'viz-zero': t === 0 }]} x1={m.left} x2={ancho - m.right} y1={r(y(t))} y2={r(y(t))} />
+					<text class="viz-tick" x={m.left - 8} y={r(y(t))} text-anchor="end" dominant-baseline="middle">
+						{num(t)}
+					</text>
+				</g>
+			))
+		}
+		{
+			barras.map((b) => (
+				<rect class:list={['viz-col', b.cls]} x={b.x} y={b.y} width={r(barW)} height={b.h} rx="2">
+					<title>{b.title}</title>
+				</rect>
+			))
+		}
+		{
+			categorias.map((c, k) => (
+				<text class="viz-tick" x={r(m.left + band * (k + 0.5))} y={alto - m.bottom + 18} text-anchor="middle">
+					{c}
+				</text>
+			))
+		}
+		{yLabel && <text class="viz-axis-label" x={m.left} y={m.top - 8} set:html={esc(yLabel)} />}
+	</svg>
+	{caption && <figcaption class="viz-caption">{caption}</figcaption>}
+</figure>

@@ -1,0 +1,90 @@
+---
+title: EBITDA
+description: Qué mide el EBITDA, en qué se diferencia del estado de resultados y del flujo neto de caja, para qué se usa y por qué confundirlo con el flujo lleva a decisiones equivocadas.
+sidebar:
+  label: EBITDA
+  order: 6
+---
+
+import Definicion from '../../../../components/content/Definicion.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import Tabla from '../../../../components/content/Tabla.astro';
+import Verificacion from '../../../../components/content/Verificacion.astro';
+import Atencion from '../../../../components/content/Atencion.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import FlujosComparados from '../../../../components/cap14/FlujosComparados.astro';
+import { ebitda as e, proyecto as p, periodos } from '../../../../data/cap14';
+import { num } from '../../../../lib/format';
+
+El **EBITDA** (_earnings before interest, taxes, depreciation and amortization_) empezó a usarse hacia 1980 para comprar compañías pequeñas muy endeudadas: hacía falta saber si podían pagar la deuda. Con el tiempo se extendió a operaciones de empresas más grandes, y hoy muchas compañías e inversionistas lo usan para comparar la rentabilidad entre empresas e industrias, porque elimina los efectos de la estructura de financiamiento y de los procedimientos contables.
+
+<Definicion termino="EBITDA">
+Un indicador del rendimiento operacional puro: ingresos de explotación menos gastos, **sin** incluir los intereses de la deuda, los impuestos a las utilidades, las depreciaciones de los activos ni las amortizaciones de los intangibles.
+</Definicion>
+
+<Formula id="c14-ebitda" />
+
+Al prescindir de los aspectos financieros, tributarios y contables, se usa como medida **complementaria** de resultados, por ejemplo dividido por la inversión o por las ventas del período. Pero no mide la rentabilidad de un proyecto, como sí lo hacen el flujo de caja y su TIR, y **no es un flujo neto de caja ni un estado de resultados**.
+
+## EBITDA, estado de resultados y flujo neto
+
+<Ejemplo titulo="Las tres medidas en un mismo período">
+
+<Tabla
+	primera="Concepto"
+	columnas={['Período', 'Medida']}
+	filas={e.filas}
+/>
+
+El libro no indica la tasa de impuesto; el resultado después de impuesto (1.750 sobre 2.500) implica un 30%.
+
+<Resultado etiqueta="EBITDA / estado de resultados / flujo neto" valor={`${num(e.r.ebitda[0])} / ${num(e.r.rai[0])} / ${num(e.r.flujo[0])}`} />
+
+<Verificacion
+	chequeos={[
+		{ que: 'Impuesto', libro: e.libro.impuesto, calculado: e.r.impuesto[0] },
+		{ que: 'Resultado después de impuesto', libro: e.libro.rdi, calculado: e.r.rdi[0] },
+		{ que: 'Flujo neto de caja', libro: e.libro.flujo, calculado: e.r.flujo[0] },
+	]}
+>
+Es un error de tipeo: el resultado después de impuesto que imprime la misma tabla, 1.750, solo cierra con un impuesto de 750.
+</Verificacion>
+
+</Ejemplo>
+
+<Formula id="c14-ebitda-a-flujo" />
+
+Cada una de las tres medidas responde una pregunta distinta:
+
+- El **estado de resultados** (el resultado antes de impuesto) es la **base imponible** contable con la que se calcula el impuesto a las utilidades. No refleja la utilidad del proyecto o de la empresa.
+- El **flujo neto de caja** (la última línea) mide cuánto puede generar la empresa o el proyecto para repartir entre sus dueños: cuantifica los dividendos potenciales.
+- El **EBITDA** se usa sobre todo como base para **valorar empresas**, multiplicado por un múltiplo. Un EBITDA mayor en relación con las ventas o la inversión se lee como mayor eficacia operativa.
+
+<Formula id="c14-multiplo-ebitda" />
+
+## El EBITDA no es el flujo de caja
+
+<Atencion titulo="Una confusión frecuente">
+El EBITDA mide la capacidad de generar ganancias, pero **omite el efectivo** que se usa, por ejemplo, para financiar el capital de trabajo o para reemplazar una máquina, que puede ser significativo. Tampoco considera las inversiones, los beneficios tributarios, el costo de capital ni el horizonte de evaluación. Tomarlo como flujo de caja puede llevar a decisiones equivocadas.
+</Atencion>
+
+El ejemplo completo de la [estructura del flujo](/estudio-financiero/flujos-de-caja/estructura/) lo muestra con claridad:
+
+<FlujosComparados
+	titulo="EBITDA y flujo de caja del proyecto de diez años"
+	categorias={periodos(9).slice(1)}
+	series={[
+		{ label: 'EBITDA', cls: 's-1', valores: p.r.ebitda.slice(1, 10) },
+		{ label: 'Flujo de caja', cls: 's-2', valores: p.flujo.slice(1, 10) },
+	]}
+	yLabel="Miles de pesos"
+	caption={`En el año 5 el EBITDA es ${num(p.r.ebitda[5])}, pero el flujo de caja es apenas ${num(p.flujo[5])}: la ampliación y el capital de trabajo se llevan casi todo. En el año 8 el EBITDA sube por la venta de la máquina (${num(p.r.ebitda[8])}) mientras el flujo baja por su reemplazo (${num(p.flujo[8])}). El año 10 no se muestra porque su flujo incluye el valor de desecho.`}
+/>
+
+El EBITDA es un parámetro más para valorar y comparar empresas; su uso es apropiado según lo que se quiera analizar.
+
+<Puente>
+En la cursada, al EBITDA se le restan las depreciaciones y amortizaciones para llegar al **EBIT**, el resultado operativo antes de intereses e impuestos. El libro no usa ese subtotal: resta juntos los intereses y los gastos no desembolsables para llegar al resultado antes de impuesto. La comparación completa de las dos estructuras está en la página de la [estructura del flujo](/estudio-financiero/flujos-de-caja/estructura/).
+</Puente>

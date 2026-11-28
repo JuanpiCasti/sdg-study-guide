@@ -1,0 +1,98 @@
+---
+/**
+ * Comparación, renglón por renglón, de la estructura del flujo del libro con
+ * la del flujo de fondos de la cursada. Va dentro de un <Puente>.
+ */
+interface Renglon {
+	libro: string;
+	cursada: string;
+	/** el renglón es un resultado (=) */
+	igual?: boolean;
+}
+
+const renglones: Renglon[] = [
+	{ libro: '+ Ingresos afectos a impuestos (incluye el precio de venta de activos)', cursada: '+ Ventas netas (con descuentos y menos IIBB)' },
+	{ libro: '− Egresos afectos a impuestos', cursada: '− Costos variables y fijos' },
+	{ libro: '= EBITDA', cursada: '= EBITDA (solo operativo)', igual: true },
+	{ libro: '− Intereses del préstamo *', cursada: '' },
+	{ libro: '− Depreciación y amortización de intangibles', cursada: '− Depreciaciones y amortizaciones' },
+	{ libro: '', cursada: '= EBIT', igual: true },
+	{ libro: '− Valor libro de los activos vendidos', cursada: '± Resultado por venta de activos (VV − VL)' },
+	{ libro: '', cursada: '− Intereses *' },
+	{ libro: '= Resultado antes de impuesto', cursada: '= Utilidad ADI', igual: true },
+	{ libro: '− Impuesto', cursada: '− IIGG' },
+	{ libro: '= Resultado después de impuesto', cursada: '= Utilidad DDI', igual: true },
+	{ libro: '+ Ajustes por gastos no desembolsables', cursada: '+ GND (depreciaciones, amortizaciones y VL)' },
+	{ libro: '= Resultado operacional neto', cursada: '', igual: true },
+	{ libro: '− Egresos no afectos (inversiones, capital de trabajo)', cursada: '− Inversiones; ± variación de KT' },
+	{ libro: '+ Beneficios no afectos (valor de desecho, recuperación de KT)', cursada: '+ Recupero de KT (los activos se venden arriba, por VV − VL)' },
+	{ libro: '+ Préstamo', cursada: '+ Préstamo' },
+	{ libro: '− Amortización de la deuda', cursada: '− Amortización de la deuda' },
+	{ libro: '= Flujo de caja', cursada: '= Flujo de fondos', igual: true },
+];
+---
+
+<div class="comparacion not-content">
+	<table>
+		<thead>
+			<tr>
+				<th scope="col">Libro</th>
+				<th scope="col">Cursada</th>
+			</tr>
+		</thead>
+		<tbody>
+			{
+				renglones.map((r) => (
+					<tr class:list={{ igual: r.igual }}>
+						<td class:list={{ vacio: !r.libro }}>{r.libro || '—'}</td>
+						<td class:list={{ vacio: !r.cursada }}>{r.cursada || '—'}</td>
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+	<p class="pie">
+		* Los intereses aparecen en otro lugar, pero el resultado antes de impuesto es el mismo. Préstamo, intereses y
+		amortización solo están en el flujo del inversionista.
+	</p>
+</div>
+
+<style>
+	.comparacion {
+		margin: 0.75rem 0;
+		overflow-x: auto;
+	}
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.875rem;
+		line-height: 1.35;
+	}
+	th {
+		text-align: left;
+		font-weight: 650;
+		color: var(--text-2);
+		padding: 0.35rem 0.5rem;
+		border-bottom: 1px solid var(--rule);
+	}
+	td {
+		padding: 0.3rem 0.5rem;
+		vertical-align: top;
+		width: 50%;
+		color: var(--sl-color-text);
+		border-top: 1px solid var(--sl-color-hairline-light);
+	}
+	tr.igual td {
+		font-weight: 650;
+		color: var(--sl-color-white);
+	}
+	tr td.vacio {
+		color: var(--text-3);
+		font-weight: 400;
+	}
+	.pie {
+		margin: 0.4rem 0 0;
+		font-size: 0.8125rem;
+		color: var(--text-2);
+	}
+</style>
