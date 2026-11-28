@@ -1,0 +1,294 @@
+---
+title: Efectos económicos de los aspectos organizacionales
+description: Cómo la estructura organizativa, la tercerización, las remuneraciones, las tecnologías de información y los gastos de puesta en marcha se traducen en inversiones y costos del proyecto, con el ejemplo de internalizar o externalizar la logística.
+sidebar:
+  label: Aspectos organizacionales
+---
+
+import Definicion from '../../../components/content/Definicion.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import Nota from '../../../components/content/Nota.astro';
+import Puente from '../../../components/content/Puente.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Resultado from '../../../components/content/Resultado.astro';
+import Verificacion from '../../../components/content/Verificacion.astro';
+import EfectosOrganizacion from '../../../components/cap10/EfectosOrganizacion.astro';
+import { logistica as lg, recursosHumanos as rh } from '../../../data/cap10';
+import { num, pct, money } from '../../../lib/format';
+
+export const anios = ['Año 0', 'Año 1', 'Año 2', 'Año 3', 'Año 4', 'Año 5'];
+export const op = (xs) => [null, ...xs];
+
+El estudio organizacional suele hacerse con poco análisis, y eso lleva a cuantificar mal las inversiones y los costos de administrar el proyecto una vez implementado. Como en los demás estudios, la clave es **simular el proyecto funcionando**: proyectar las oficinas y su equipamiento para calcular la construcción y la decoración, definir los cargos ejecutivos para calcular las remuneraciones y diseñar los procedimientos administrativos para calcular los gastos indirectos.
+
+## Qué define el estudio organizacional
+
+Los factores organizacionales que más pesan en la preparación del proyecto se agrupan en cinco áreas de decisión:
+
+| Área de decisión | Qué se define | Efecto económico |
+| --- | --- | --- |
+| Participación de unidades externas | Qué actividades harán terceros: logística, seguridad, contabilidad, alimentación del personal, aseo, mantenimiento | Cuanto más se terceriza, más chica la estructura propia y menores sus espacios e inversiones; aparece el costo del servicio |
+| Tamaño de la estructura organizativa | Cuántos cargos, niveles y divisiones tendrá | Espacios físicos para el personal: inversión en infraestructura o gasto en arriendo |
+| Tecnología administrativa | Sistemas informáticos, _software_ y procedimientos | Inversión en tecnologías de información, licencias y reposiciones |
+| Complejidad de las tareas administrativas | Competencias, experiencia, formación, localización y responsabilidad de cada cargo | Nivel de las remuneraciones |
+| Gastos de puesta en marcha | Los desembolsos previos al inicio de la operación | Inversión en activos intangibles, que se amortiza |
+
+El estudio organizacional define **requerimientos** (por ejemplo, cuántos metros de oficina hacen falta); la cuantificación de la inversión en esos espacios es tarea del [estudio técnico](/costos-y-estudio-tecnico/estudio-tecnico/).
+
+<Definicion termino="Gastos de puesta en marcha (GPM)">
+Todos los desembolsos que hay que hacer antes de que el proyecto empiece a operar, también llamados gastos de _start up_: la constitución de la sociedad, los honorarios de abogados, los viajes para negociar una licencia, la contratación de empresas de reclutamiento, las convocatorias a licitación.
+</Definicion>
+
+La importancia del estudio es relativa. Un proyecto dentro de una empresa en marcha (una ampliación o un producto nuevo) quizás pueda administrarse con la estructura y el _back office_ existentes, tanto en personas como en sistemas, y entonces el estudio organizacional podría omitirse. Lo mismo vale para un proyecto poco intensivo en mano de obra que no requiere sistemas específicos.
+
+<Definicion termino="Back office">
+La parte de la empresa que gestiona a la propia empresa y con la que el cliente no tiene contacto: informática y comunicaciones, recursos humanos, contabilidad.
+</Definicion>
+
+## La estructura organizacional
+
+Es la forma en que se organizan las actividades. Las áreas pueden estructurarse por funciones, por producto, por mercado o de forma matricial. Pero el comportamiento de una organización depende de dos elementos que se retroalimentan, la **estructura** y la **cultura**, y en ambos pesa la estrategia competitiva: si se apuesta por un alto enfoque al cliente, la estructura se arma según las necesidades de cada segmento.
+
+<Definicion termino="Clientegrama">
+Diseño organizacional en el que las áreas se dividen por categoría de clientes (por ejemplo, institucional, familiar, _retail_ y mayoristas). Es la tendencia actual, que adapta la organización a la situación particular de cada proyecto.
+</Definicion>
+
+Autores como Henry Fayol, Max Weber y Peter Drucker formularon teorías para diseñar la estructura. En cualquier caso, el componente administrativo tiene que integrar tres variables: las **unidades organizativas**, los **recursos** (humanos, materiales y financieros) y los **planes de trabajo**. Todas las actividades de implementación y operación deben programarse, coordinarse y controlarse desde alguna instancia, y esa estructura importa tanto por su aptitud para lograr los objetivos como por sus **repercusiones económicas**.
+
+Las estructuras son relaciones relativamente fijas entre los puestos, y resultan de cuatro procesos: la división del trabajo, la departamentalización, las esferas de control y la delegación.
+
+<Definicion termino="Departamentalización">
+Agrupa los puestos especializados que surgen de la división del trabajo. Puede hacerse por funciones, territorios, productos, clientes o de forma mixta, y define en gran parte la estructura y, con ella, las inversiones y los costos.
+</Definicion>
+
+<Definicion termino="Esfera de control">
+El número adecuado de subordinados a cargo de un supervisor en cada nivel. Depende de la similitud de las funciones, la cercanía geográfica de los subordinados, la complejidad de las tareas y cuánta dirección y control necesitan.
+</Definicion>
+
+Para la **delegación** se propusieron fórmulas que distribuyen la autoridad y descentralizan las decisiones, pero en definitiva manda la situación de cada proyecto.
+
+<Atencion titulo="Una estructura aproximada alcanza">
+La estructura definitiva la configura quien va a ejecutar el proyecto, que rara vez es quien lo estudia, y su estilo de dirección la modifica (sobre todo el ámbito de control de cada cargo). Lo que se prevé en el estudio difícilmente se concrete tal cual. Aun así, los criterios de racionalización administrativa dan una aproximación confiable, y como el objetivo es decidir si conviene invertir, no se justifica una exactitud exagerada.
+</Atencion>
+
+El estudio organizacional no es una unidad aislada: sus resultados dependen de los demás estudios y viceversa, como se vio en [el proceso de preparación y evaluación](/fundamentos/proceso-de-preparacion-y-evaluacion/).
+
+## Efectos económicos de la organización
+
+Diseñar la estructura exige definir la naturaleza y el contenido de cada puesto: las características del trabajo y las habilidades necesarias. Con eso se estima el costo de las remuneraciones administrativas. La organización influye en la evaluación de dos maneras:
+
+<EfectosOrganizacion />
+
+El efecto directo también depende de decisiones como si el proyecto es **permanente o transitorio**, o si se implementa con **recursos propios o externos**.
+
+Las decisiones organizacionales y las de los demás estudios son **simultáneas** más que secuenciales. Las conclusiones del estudio de mercado sobre canales, fuerza de ventas o sucursales dan base a definiciones administrativas; la localización y el tamaño se optimizan considerando el costo de administrarlos, y a su vez la organización toma como dato esos resultados.
+
+- **Tamaño.** Es el factor que más influye: está positivamente correlacionado con el número de niveles jerárquicos y de divisiones funcionales. Pero hay **economías de escala**, porque el personal de administración crece en menor proporción que la organización.
+- **Tecnología administrativa.** De los procedimientos que se incorporen se derivan los recursos humanos y materiales necesarios.
+- **Complejidad.** Más diversidad de tareas exige más comunicación vertical y más niveles jerárquicos.
+- **Etapas.** La estructura durante la implementación puede ser distinta de la de operación, con costos distintos.
+
+Como no se pueden proyectar sus cambios, el evaluador suele suponer que la estructura se mantiene estable, aunque debe ser flexible. La excepción es un cambio previsto: si en una segunda etapa se va a exportar, hay que sumar las inversiones y los costos de las unidades de apoyo a la gestión exportadora.
+
+## Participación de unidades externas
+
+Consiste en definir qué actividades operativas pueden hacer terceros (_outsourcing_). Esa decisión define los espacios físicos: un tercero puede trabajar en sus propias instalaciones y reducir las inversiones del proyecto, aunque algunas tareas externalizadas pueden hacerse dentro de las oficinas del proyecto. La decisión repercute en el tamaño de la estructura, en la tecnología y en las tareas administrativas, y todo eso termina en los costos de administración del flujo. Las alternativas pueden ordenarse con cuadros de **balance**, como en el estudio técnico.
+
+<Ejemplo titulo="¿Internalizar o externalizar la logística?">
+
+Se comparan solo los flujos **relevantes** de cada opción, a cinco años, con una tasa de impuesto del {pct(lg.t, 0)} y una tasa de descuento del {pct(lg.i, 0)}. Hacerlo internamente exige comprar vehículos por $50.000 (y reponerlos en el año 3), pagar al chofer, el mantenimiento, los seguros y el combustible, y una indemnización al final. Contratar el servicio cuesta $72.000 por año.
+
+<Tabla
+	titulo="Internalización"
+	columnas={anios}
+	separarCero
+	filas={[
+		{ label: 'Remuneración chofer', valores: op(lg.int.chofer) },
+		{ label: 'Mantenimiento vehículos', valores: op(lg.int.mantencion) },
+		{ label: 'Seguros vehículos', valores: op(lg.int.seguros) },
+		{ label: 'Combustible', valores: op(lg.int.combustible) },
+		{ label: 'Indemnizaciones', valores: op(lg.int.indemnizaciones.map((v) => (v === 0 ? null : v))) },
+		{ label: 'Depreciación vehículos', valores: op(lg.int.depreciacion) },
+		{ label: 'Resultado antes de impuestos', valores: op(lg.int.rai), tipo: 'subtotal' },
+		{ label: `Ahorro tributario ${pct(lg.t, 0)}`, valores: op(lg.int.ahorro) },
+		{ label: 'Resultado después de impuestos', valores: op(lg.int.rdi), tipo: 'subtotal' },
+		{ label: 'Depreciación vehículos', valores: op(lg.int.depreciacion.map((v) => -v)) },
+		{ label: 'Inversión vehículos', valores: lg.int.inversion.map((v) => (v === 0 ? null : v)) },
+		{ label: 'Valor de desecho vehículos', valores: lg.int.desecho.map((v) => (v === 0 ? null : v)) },
+		{ label: 'Flujo neto', valores: lg.int.flujo, tipo: 'total' },
+	]}
+/>
+
+<Tabla
+	titulo="Externalización"
+	columnas={anios}
+	separarCero
+	filas={[
+		{ label: 'Costo del servicio', valores: op(lg.ext.servicio) },
+		{ label: 'Resultado antes de impuestos', valores: op(lg.ext.rai), tipo: 'subtotal' },
+		{ label: `Ahorro tributario ${pct(lg.t, 0)}`, valores: op(lg.ext.ahorro) },
+		{ label: 'Resultado después de impuestos', valores: op(lg.ext.rdi), tipo: 'subtotal' },
+		{ label: 'Flujo neto', valores: lg.ext.flujo, tipo: 'total' },
+	]}
+/>
+
+Como son flujos de costos, se comparan por su **valor actual de costos** (VAC) o por su costo anual equivalente:
+
+<Formula id="cae" />
+
+<Tabla
+	columnas={['Internalizar', 'Externalizar']}
+	filas={[
+		{ label: `VAC al ${pct(lg.i, 0)}`, valores: [lg.int.vac, lg.ext.vac] },
+		{ label: 'Costo anual equivalente', valores: [lg.int.cae, lg.ext.cae], tipo: 'resultado' },
+	]}
+/>
+
+<Resultado
+	etiqueta="Ventaja de externalizar"
+	valor={`${money(lg.difVA)} en valor actual (${money(lg.difCAE)} por año)`}
+	nota="Externalizar es más barato: tiene un menor valor actual de costos y, por lo tanto, un menor costo anual equivalente."
+/>
+
+<Verificacion
+	chequeos={[
+		{ que: 'VAC de internalizar', libro: lg.libro.vacInt, calculado: lg.int.vac },
+		{ que: 'Costo anual equivalente de internalizar', libro: lg.libro.caeInt, calculado: lg.int.cae },
+		{ que: 'VAC de externalizar', libro: lg.libro.vacExt, calculado: lg.ext.vac },
+		{ que: 'Costo anual equivalente de externalizar', libro: lg.libro.caeExt, calculado: lg.ext.cae },
+		{ que: 'Diferencia en valor presente a favor de externalizar', libro: lg.libro.difVA, calculado: lg.difVA },
+	]}
+>
+Los cuadros del libro están bien; el error está en el texto que los comenta, que presenta {num(lg.libro.difVA)} como diferencia "en valor presente". Esa cifra es la diferencia entre los costos anuales equivalentes ({num(-lg.libro.caeInt)} − {num(-lg.libro.caeExt)}); en valor presente la diferencia es {num(-lg.libro.vacInt)} − {num(-lg.libro.vacExt)} = {num(lg.difVA)}. La conclusión no cambia: conviene externalizar.
+</Verificacion>
+
+</Ejemplo>
+
+<Nota titulo="El valor de desecho en el ejemplo">
+El ejemplo toma el valor de desecho de los vehículos ($12.500 en los años 3 y 5) como un monto dado, sin calcular el efecto tributario de su venta. Cómo se estima el valor de desecho y cómo se tributa la venta de activos se ve en [las inversiones del proyecto](/estudio-financiero/inversiones/) y en [la construcción de flujos de caja](/estudio-financiero/flujos-de-caja/).
+</Nota>
+
+La decisión no es solo económica, también es **estratégica**:
+
+| Ventajas de externalizar | Desventajas de externalizar |
+| --- | --- |
+| Concentrarse en el negocio base (_core business_) y administrar mejor | Pérdida de control sobre la actividad, y de experiencia y conocimiento |
+| Compartir con el proveedor el riesgo de la inversión inicial | Dependencia de un tercero que puede ganar poder negociador |
+| Más flexibilidad y menores costos de salida si el proyecto se disuelve o se readapta | Dependencia de las prioridades del proveedor, que puede relegar a un cliente chico |
+| Más eficiencia: el tercero es especialista y tiene economías de escala | El proveedor conoce volúmenes, clientes y movimientos de la empresa |
+| | Mayores costos de administración para controlar al proveedor |
+
+También puede pasar lo contrario: que el proyecto tenga escala para **vender servicios** de administración a terceros, y entonces deben estudiarse esos ingresos. Si un mismo inversionista tiene varias empresas y una le presta servicios (contabilidad, cobranzas) a otra, el proyecto debe incluir el **pago** por ese servicio en su flujo; si es el proyecto el que vende el servicio a otra empresa del grupo, debe incluir el **ingreso**.
+
+Casi todos los proyectos tienen dos tipos de relación con entidades externas:
+
+- las **relaciones operativas** con proveedores y clientes, que existen siempre y requieren una unidad diseñada según los procedimientos de esos terceros;
+- las que nacen de **decisiones internas** de usar servicios externos (auditorías externas, contratistas de obras, servicios contables, desarrollo y mantenimiento de sistemas), que obligan a tener unidades que coordinen y controlen, pero permiten operar con una estructura fija menor.
+
+## Inversiones organizacionales
+
+Salen directamente de la estructura diseñada: su tamaño y las funciones de cada unidad determinan las inversiones en **obra física**, **equipamiento** y **capital de trabajo**.
+
+<Atencion titulo="Quién cuantifica">
+Calcular estas inversiones no es tarea del estudio organizacional. Los especialistas en administración no tienen la base técnica para decidir sobre las edificaciones: proveen la información para que lo calcule el estudio técnico.
+</Atencion>
+
+<Definicion termino="Programa de recinto">
+Una primera aproximación a la cantidad y el tamaño de las oficinas y a las instalaciones anexas que necesita el proyecto.
+</Definicion>
+
+Para dimensionar los espacios administrativos hace falta conocer los flujos de personal, la atención de clientes y proveedores, cuántas personas trabajan en cada oficina, las bodegas de materiales y repuestos, el sistema de comunicaciones y de información, el archivo y la frecuencia de uso de la información, y los locales de venta. Un estudio de **imagen corporativa** define además la solución estética del exterior y del interior.
+
+La inversión en obra física cambia según cómo se consigan las oficinas:
+
+| Opción | Inversión que se considera |
+| --- | --- |
+| Construir | Terreno y edificación (con cotizaciones de constructoras) |
+| Comprar | Precio de compra más remodelación y acondicionamiento |
+| Arrendar | Solo el acondicionamiento y otros gastos de iniciación |
+
+- Como en el estudio técnico, hay que prever las **inversiones durante la operación**, para mantener o ampliar la estructura inicial.
+- El **acondicionamiento** no se improvisa: las oficinas que atienden clientes y público siguen un criterio estético; las demás, uno funcional.
+- El **equipamiento de oficinas** depende de la funcionalidad de los procedimientos de cada unidad. Sus **reinversiones** no siguen solo criterios técnicos: por razones estéticas, los muebles y equipos suelen reemplazarse antes de quedar obsoletos o deteriorados. Un cuadro de balance como el de los equipos de fábrica sirve para llevar esta información a la evaluación; la diferencia está en la vida útil.
+- Otras inversiones: vehículos para ejecutivos, gastos de organización y puesta en marcha, sistemas de comunicaciones y de procesamiento de datos.
+
+## Costos de las remuneraciones
+
+La mayoría de los costos de operación que salen del análisis organizacional vienen de los procedimientos administrativos, pero la estructura en sí determina el más directo: las **remuneraciones** del personal ejecutivo, administrativo y de servicio (en algunos proyectos, también el arriendo o las comunicaciones).
+
+El diseño de la estructura divide las actividades según los procedimientos, el ámbito de control y la complejidad. Eso define las funciones de cada unidad y el **perfil** de quien ocupará cada cargo; a partir del perfil se fijan los requisitos y una renta acorde a las responsabilidades, las funciones y la experiencia.
+
+- Hay que investigar las **rentas de mercado** de esos perfiles y su disponibilidad o escasez, para fijar un sueldo que permita atraerlos.
+- Conviene definir una estructura **fija y variable** que alinee a las personas con los objetivos: la fuerza de ventas, con un porcentaje de la facturación; la gerencia, con la utilidad operacional neta.
+- La **localización** influye en todos los niveles: la escasez de personal en la región puede exigir incentivos, incluso no monetarios.
+- Hay que separar lo que **recibe el trabajador** de lo que **paga el proyecto**, que incluye las cargas sociales, impuestos, aportes a fondos de pensiones y seguros de salud y desempleo, además de los costos indirectos de beneficios y servicios de bienestar.
+
+<Puente>
+En los ejercicios de la cursada, el costo anual de un sueldo se arma con el **SAC** (aguinaldo): sueldo mensual × 13, más las **cargas sociales**. Las **comisiones** de los vendedores se calculan como un porcentaje de las ventas.
+</Puente>
+
+## Costos de las tecnologías de información
+
+Las tecnologías de información (TI) son clave en casi todos los proyectos, aunque menos en un emprendimiento chico como una panadería. Pero la tecnología no resuelve los problemas sola: la **estrategia de TI debe subordinarse a la estrategia organizacional**, que a su vez responde a los objetivos. Implementar un sistema sin analizar antes qué se necesita es una vía rápida al fracaso.
+
+Hoy la tecnología no es solo una herramienta de control, también facilita la venta: aplicaciones para teléfonos, plataformas para que los clientes hagan pedidos, sigan sus productos o vean en tiempo real el estado de fabricación. Todo eso requiere planificar el alcance de la tecnología para cada _stakeholder_ (usuarios, trabajadores, proveedores, clientes, fiscalizadores) y diseñar sistemas de control basados en indicadores.
+
+<Definicion termino="KPI">
+_Key performance indicators_: indicadores de gestión diseñados para controlar el desempeño de las variables críticas de un negocio.
+</Definicion>
+
+De ahí se deriva el diseño de _hardware_ y _software_ (compatibles, confiables y seguros), que puede requerir inversiones importantes en desarrollo propio o en adaptar programas de gestión como SAP, además del pago de **licencias**, que a veces es un costo relevante. La inversión en tecnología necesita un **plan de reposiciones** (capex): cuanto más rápida la obsolescencia, más cortos los intervalos de reemplazo.
+
+## Gastos de puesta en marcha
+
+Son los desembolsos de la etapa de inversión necesarios para transformar la idea en un proyecto real, por encima de las inversiones en activos tangibles. Ejecutar un proyecto exige planificar el **EPCM** (_engineering, procurement, construction and management_: ingeniería, adquisiciones, construcción y administración). Aunque eso es parte de la gestión de la implementación, para la evaluación hay que estimar sus gastos como inversión: viajes para obtener una licencia, capacitación, arriendo de oficinas durante la implementación, reclutamiento anticipado, servicios legales, permisos, gastos de representación, constitución de la sociedad.
+
+<Atencion titulo="Inversión, no gasto de operación">
+Los gastos de puesta en marcha no afectan el estado de resultados de la operación: son **inversiones intangibles** o nominales que se **amortizan**, es decir, se descuentan de la base imponible igual que la depreciación de los activos tangibles.
+</Atencion>
+
+<Puente>
+En el flujo de fondos de la cursada, la amortización de estos activos intangibles se trata igual que las depreciaciones: se resta antes de calcular el impuesto y se vuelve a sumar como **gasto no desembolsable** (GND).
+</Puente>
+
+## Otros costos organizacionales
+
+Los servicios prestados por terceros pueden pesar mucho en los resultados: arriendos, mantenimiento de equipos de oficina, suscripciones, licencias de _software_, seguros, telefonía e internet, alojamiento web, electricidad, comisiones, viáticos, patentes y permisos de circulación.
+
+Algunos especialistas calculan el costo de los procedimientos administrativos como un **porcentaje del costo total** del proyecto, suponiendo que cualquier alternativa costará lo mismo en términos relativos. Solo es aceptable en estudios de **perfil o prefactibilidad**, y puede distorsionar mucho: la tecnología cambia los procedimientos todo el tiempo. En niveles más profundos hay que analizar cualitativa y cuantitativamente las alternativas, que aun cumpliendo los mismos objetivos pueden costar muy distinto.
+
+## Los procedimientos administrativos condicionan el proyecto
+
+En la construcción de un edificio, el evaluador puede elegir entre dos esquemas muy distintos:
+
+| Tarea | Procedimiento con terceros | Procedimiento propio |
+| --- | --- | --- |
+| Construcción | Una constructora, elegida por licitación, entrega el edificio terminado | Comprar materiales, contratar y seleccionar al personal |
+| Diseño y supervisión de obra | Un estudio de arquitectura | Arquitectos e ingenieros contratados a sueldo |
+| Publicidad de la venta | Una agencia de publicidad | Un área propia |
+| Venta | Corredores que muestran, cierran, escrituran, cobran y tramitan créditos | Un equipo de ventas propio |
+| Contratos | Un estudio de abogados | Abogados propios |
+
+El procedimiento propio exige una estructura administrativa capaz de resolver todos esos problemas, además de los sistemas de bodega, cobranza y facturación que también hay que costear.
+
+## El impacto sobre la estructura existente
+
+En los proyectos de empresas en funcionamiento aparece la tensión entre los costos directos y los costos que la contabilidad **asigna** a cada unidad. Al evaluar una ampliación hay que identificar qué cambia realmente en la administración central y evaluar sobre **bases incrementales**, sin importar lo que diga la asignación contable. Reasignar costos fijos que no cambian (sueldos de gerencia, contabilidad, sistemas) entre más unidades no es un costo del proyecto; lo que importa son los [costos relevantes](/costos-y-estudio-tecnico/estimacion-de-costos/).
+
+- Hay **beneficios indirectos** difíciles de atribuir: una ampliación puede permitir economías de escala en el abastecimiento de oficinas, o la compra de más computadoras puede hacer conveniente cambiar el sistema de mantenimiento de toda la empresa.
+- Y hay **impactos negativos**: si {rh.profesionales} profesionales de recursos humanos atienden a {rh.funcionarios} funcionarios ({rh.porProfesional} por profesional) y el proyecto suma solo {rh.adicionales} funcionarios, pero eso obliga a contratar a un profesional más, **todo** su costo se asigna al proyecto.
+- Los cambios de escala, la externalización, el reemplazo de tecnología, la internalización o el abandono de una línea pueden mover los costos administrativos de forma no proporcional, en cualquier sentido.
+
+## Ideas clave
+
+- La organización afecta la evaluación por dos vías: un efecto directo en inversiones y costos según el tamaño, y un efecto indirecto en los costos de los procedimientos administrativos.
+- Cinco áreas de decisión: participación de unidades externas, tamaño de la estructura, tecnología administrativa, complejidad de las tareas y gastos de puesta en marcha.
+- El estudio organizacional define requerimientos; el técnico cuantifica las inversiones físicas.
+- Tercerizar se decide comparando los flujos relevantes (por VAC o costo anual equivalente) y también con criterios estratégicos.
+- La forma de conseguir las oficinas (construir, comprar o arrendar) cambia la inversión; los equipos de oficina se reponen por criterios estéticos antes que técnicos.
+- Las remuneraciones se calculan con lo que paga el proyecto, no con lo que recibe el trabajador, y pueden combinar una parte fija y una variable.
+- La estrategia de TI se subordina a la organizacional; las licencias y las reposiciones pueden pesar mucho.
+- Los gastos de puesta en marcha son inversión intangible amortizable, no gasto de operación.
+- En empresas en marcha, solo cuentan los cambios incrementales en la estructura administrativa, no las asignaciones contables.

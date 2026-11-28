@@ -1,0 +1,414 @@
+---
+title: El estudio de mercado
+description: Los submercados del proyecto, las etapas del estudio, la estrategia comercial (producto, precio, distribución y promoción), el análisis del medio y la demanda, siempre mirando qué inversiones, costos e ingresos aportan al flujo de caja.
+---
+
+import Definicion from '../../../components/content/Definicion.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import Nota from '../../../components/content/Nota.astro';
+import Errata from '../../../components/content/Errata.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Pasos from '../../../components/cap02/Pasos.astro';
+import Radial from '../../../components/cap02/Radial.astro';
+import Submercados from '../../../components/cap04/Submercados.astro';
+import EtapasMercado from '../../../components/cap04/EtapasMercado.astro';
+import CicloVidaProducto from '../../../components/cap04/CicloVidaProducto.astro';
+import ProgresionValor from '../../../components/cap04/ProgresionValor.astro';
+import { markUp as mu } from '../../../data/cap04';
+import { num, pct, money } from '../../../lib/format';
+
+Este capítulo mira el mercado desde el punto de vista de quien prepara el proyecto: no interesan tanto las técnicas de comercialización como los **aspectos económicos que terminan en el flujo de caja**. Definir la demanda, la estrategia de precios, los canales y los costos de comercialización, promoción y publicidad exige un análisis integral del mercado.
+
+A diferencia del estudio de mercado que puede hacerse para [elegir la idea de proyecto](/fundamentos/oportunidades-de-negocio/), aquí la idea ya está definida. El objetivo es cuantificar los efectos económicos de las estrategias que hay que diseñar para evaluarla: la **competitiva**, la **comercial**, la **de negocio** y la **de implementación**. Por eso el estudio no se limita al precio y la demanda: abarca a todos los agentes cuya conducta afectará el desempeño financiero del proyecto.
+
+Sus objetivos específicos son:
+
+- ratificar que el producto o servicio realmente puede colocarse en el mercado;
+- conocer los canales de comercialización que se usan o podrían usarse;
+- determinar la magnitud de la demanda esperable;
+- conocer la composición, las características y la ubicación de los consumidores potenciales.
+
+La proyección de las variables del mercado es tan importante que se trata aparte, en [Técnicas de proyección del mercado](/mercado/proyeccion-del-mercado/).
+
+## El mercado del proyecto
+
+El mercado de un proyecto se compone de cuatro **submercados**: proveedor, competidor, distribuidor y consumidor. El mercado externo no hace falta tratarlo aparte: sus variables se incluyen en cada uno de los cuatro.
+
+<Submercados />
+
+Cada proyecto tiene sus propios agentes, así que conviene dibujar el **diagrama de los agentes del mercado** del proyecto: define la trazabilidad del estudio y, para cada agente, qué información hace falta y con qué método se va a obtener. Este es el que se armó para el estudio de un nuevo zoológico en Santiago de Chile:
+
+<Radial
+	centro="Operador del parque"
+	label="Agentes de mercado de un parque zoológico: auspiciadores, consumidores, concesionarios, competidores, stakeholders y proveedores"
+	nodos={[
+		{ t: 'Auspiciadores', sub: ['publicidad e imagen de marca'] },
+		{ t: 'Consumidores', sub: ['colegios', 'instituciones', 'público general'] },
+		{ t: 'Concesionarios', sub: ['gastronomía', 'juegos infantiles'] },
+		{ t: 'Competidores' },
+		{ t: 'Stakeholders', sub: ['vecinos, ecologistas,', 'defensores de animales'] },
+		{ t: 'Proveedores', sub: ['insumos y servicios'] },
+	]}
+	caption="Todos los agentes que interactúan con el proyecto, directa o indirectamente, generan efectos económicos en él."
+/>
+
+- Los **auspiciadores** ayudan a financiar la operación con lo que aportan por publicidad e imagen de marca.
+- Los **consumidores** forman tres segmentos con necesidades distintas, y cada uno pide su propia estrategia comercial.
+- Con los **competidores** no suele haber una relación directa (salvo una alianza), pero hay que estudiar su estrategia para definir la propuesta de valor diferencial.
+- Los **concesionarios** son parte de la experiencia del visitante, pero hacen actividades distintas que terceros especializados operan con más eficiencia.
+- Los **proveedores** de insumos y servicios (medicamentos, alimentación) generan costos.
+- Los **stakeholders** externos pueden volverse detractores si no se toman en cuenta sus intereses.
+
+Considerar a todos los actores no solo mejora la propuesta de valor: define el **modelo de negocio**, es decir, cómo se relaciona comercialmente el proyecto con cada uno.
+
+### El mercado consumidor
+
+La estrategia comercial afecta directamente los ingresos y egresos, y depende primero del consumidor y después del competidor. Como no se pueden conocer los gustos de cada persona, los consumidores se agrupan según algún criterio lógico, que depende del tipo de consumidor:
+
+| | Consumidor institucional | Consumidor individual |
+| --- | --- | --- |
+| Cómo decide | De forma racional | De forma más emocional |
+| Qué pesa | Características técnicas, calidad, precio, oportunidad de entrega, repuestos | Moda, exclusividad, prestigio de la marca, imagen, diseño |
+| Estimar su demanda | Más simple: basta definir qué ventajas ofrece el proyecto frente a las otras opciones y contar a quiénes favorecen | Más complejo: hay que entender conductas y motivos que no siempre son objetivos |
+
+<Definicion termino="Consumidor institucional e individual">
+El **institucional** decide de manera racional, según variables técnicas, calidad, precio, plazos de entrega y disponibilidad de repuestos. El **individual** decide por consideraciones más emocionales, como la moda, la exclusividad o el prestigio de la marca.
+</Definicion>
+
+A veces hay que estudiar a los dos. Quien vende a través de grandes tiendas tiene una relación con una empresa (**B2B**, _business to business_), pero diseña y promociona el producto para el consumidor final (**B2C**, _business to consumer_). El canal decide con criterios objetivos (condiciones y plazos de pago, precios, descuentos por volumen) y el consumidor final con criterios subjetivos (valores de marca, imagen, diseño). El éxito necesita entender a ambos.
+
+El consumidor individual es poco racional. Alguien puede decir que va al gimnasio por salud cuando el motivo real es una inseguridad que busca compensar. Por eso los estudios usan cada vez más técnicas **etnográficas**: observar la conducta en su contexto, porque importa lo que la gente hace, no lo que dice que hace. Más del 95% de las decisiones humanas se toman de forma inconsciente.
+
+Para caracterizar al consumidor, conviene identificar a **quien toma la decisión de compra**, que no siempre es quien consume: la ropa de niños la eligen los padres. Hay que investigar:
+
+- **quién compra**;
+- **cómo compra**: al contado o a crédito, a diario o por mes, en el supermercado o por internet, en tamaño individual o familiar;
+- **por qué compra**: los motivos para elegir una marca, un envase o un sustituto.
+
+Si el producto compite con otros ya establecidos, también hay que medir la lealtad a la marca o al lugar de venta, el efecto de la promoción y la publicidad de la competencia y la sensibilidad de la demanda al precio y a las condiciones de crédito. Cada categoría de consumidores necesita un estudio a fondo y su propia propuesta de valor.
+
+<Definicion termino="Segmentación del mercado">
+El proceso de dividir un mercado en grupos más pequeños y homogéneos, con características y necesidades parecidas, que probablemente respondan de forma similar a una misma estrategia comercial.
+</Definicion>
+
+- El mercado **institucional** se segmenta por rubro, región geográfica, tamaño y volumen medio de consumo.
+- El mercado **individual** se segmenta por variables geográficas y, sobre todo, **demográficas** (edad, sexo, tamaño del grupo familiar, ocupación, profesión, religión), **socioeconómicas** (nivel y distribución del ingreso, patrones de gasto) y **psicosociológicas** (clase social, estilo de vida, forma de vestir, redes a las que se pertenece, lugares que se frecuentan, intereses). Las redes sociales permiten segmentar y cuantificar intereses de forma rápida y barata.
+
+Los patrones de gasto cambian con el ingreso: cuando el ingreso familiar sube, baja la proporción que se gasta en alimentación y sube la demanda de atención médica.
+
+La segmentación condiciona el tamaño del mercado. Antes hay que definir la **unidad** que consume: hay productos para hogares (hornos de microondas, muebles, viviendas), para empresas (centrales telefónicas) y para personas (una bebida energética, la ropa, los alimentos). En los primeros conviene proyectar el número de hogares, no la población total.
+
+### El mercado proveedor
+
+Tiene tres categorías: proveedores de **materias primas e insumos**, de **servicios** (aseo, seguridad, logística, almacenaje) y de **tecnología** (que se ve en el estudio técnico). Puede ser tanto o más crítico que el mercado consumidor: un proyecto de reciclaje depende de que la población recolecte y clasifique la basura, lo que exige concientizarla.
+
+Hay que estudiar todas las alternativas de abastecimiento: costos, condiciones de compra, sustitutos, durabilidad, infraestructura de almacenaje, plazos y demoras de entrega, disponibilidad, seguridad de recepción e integración de los sistemas de información. Y no basta con la situación actual: importa la **proyección**. En un proyecto de pectinas, la disponibilidad de materia prima dejó de ser confiable ante los cambios esperados en el precio internacional del limón.
+
+<Atencion titulo="El precio de los insumos, en sentido amplio">
+Incluye las condiciones de pago, el crédito y los descuentos del proveedor, porque afectan los costos y la inversión en capital de trabajo. En un boletín informativo diario, el plazo de 60 días que daba la imprenta fue decisivo: si se hubiera supuesto pago al contado, el capital de trabajo necesario podría haber dado un resultado negativo.
+</Atencion>
+
+La disponibilidad de insumos también define cómo se calcula el costo de abastecimiento, en particular el **stock mínimo de seguridad**.
+
+### El mercado competidor
+
+Hay que identificar **toda** la competencia: no solo a quienes venden algo similar al mismo segmento, sino el abanico de opciones que el consumidor tiene cuando aparece la necesidad. Para una bebida cola, la pregunta no es solo qué hacen las otras colas, sino qué hace alguien cuando tiene sed: agua mineral, jugos, bebidas isotónicas, helados. La competencia también puede darse por otros recursos: una fábrica de mantequilla en una zona poco industrializada puede competir por las cámaras de frío con pescadores y agricultores, y en otros casos por las materias primas o por el transporte.
+
+<Definicion termino="Mercado competidor directo">
+Las empresas que elaboran y venden productos similares a los del proyecto.
+</Definicion>
+
+De la competencia directa interesa su estrategia comercial (precios, condiciones y costo del crédito, descuentos por volumen y pronto pago, promoción, publicidad, canales, situación financiera) y factores estratégicos como su integración vertical, sus alianzas o el grupo al que pertenecen. Pero más que su estrategia importa **qué tan efectiva fue**: su posición actual y sus resultados pasados.
+
+Lo que vende el proyecto no siempre es lo que compra el cliente. Un puerto para exportar fruta no podía igualar las tarifas de otros puertos, pero su cercanía a los productores le permitía cobrar más: el cliente comparaba la tarifa con el ahorro en fletes. El proyecto vendía servicio portuario; el cliente compraba servicio portuario más un flete menor. Del mismo modo, si los competidores venden más gracias a algún complemento (un envase reutilizable, un regalo, muchos tamaños), el proyecto probablemente deba prever desembolsos para igualarlos.
+
+### El mercado distribuidor
+
+Es clave cuando el producto necesita alta cobertura geográfica o la empresa tiene una cartera dirigida a segmentos dispersos. Ahí hace falta llegar a través de canales o grandes cadenas de _retail_ (supermercados, farmacias, tiendas departamentales), cuya posición dominante empeora las condiciones para quien los abastece: cuotas de incorporación, pago de la publicidad del canal, entrega gratuita de productos, cobro por las mejores ubicaciones, premios por metas de venta, plazos de pago más largos, restricciones al _factoring_ con terceros. Todo eso afecta la rentabilidad y se detalla más abajo, en la estrategia de distribución.
+
+### El mercado externo
+
+Atraviesa a los otros cuatro y puede estudiarse por separado o dentro de cada uno. Importar materias primas exige estudios propios: la demora en la entrega puede no compensar el ahorro, la calidad puede compensar un precio interno menor, y el tipo de cambio o los aranceles pueden subir y volver inconveniente la importación.
+
+Ningún mercado se analiza solo con lo que ya existe: puede haber proveedores que la competencia no usa, competidores potenciales, sistemas de distribución nuevos o consumidores todavía no atendidos. Las redes de pesca fabricadas en Chile costaban más que las importadas de Corea, pero la cercanía permitía a las pesqueras tener menos inventario y, con eso, **menos capital de trabajo**.
+
+## Para qué sirve el estudio: de las estrategias al flujo de caja
+
+El objetivo del estudio es establecer los **efectos económicos** de las estrategias, que se diseñan en este orden:
+
+<Pasos
+	label="Estrategias que se definen con el estudio de mercado"
+	pasos={[
+		{ t: 'Competitiva', d: 'Con el estudio del consumidor y del competidor se define la propuesta de valor.' },
+		{ t: 'Comercial', d: 'La aterriza: experiencia del usuario, precio, promoción y publicidad, y distribución (que exige estudiar al distribuidor).' },
+		{ t: 'De negocio', d: 'Cómo se relaciona el proyecto con canales y proveedores.' },
+		{ t: 'De implementación', d: 'Las etapas de implementación y desarrollo, y sus efectos económicos.' },
+	]}
+/>
+
+Para preparar el proyecto no hace falta el detalle que pediría implementarlo: **cada actividad del estudio se justifica si aporta información para calcular una inversión, un costo de operación o un ingreso**. Por ejemplo, una vez definida la estrategia de promoción, basta con pedir una cotización a una agencia especializada para conocer el monto de la inversión; el programa promocional detallado solo hace falta para operar.
+
+| Ítem del flujo | Qué aporta el estudio de mercado |
+| --- | --- |
+| Inversiones (todo desembolso previo a la puesta en marcha) | La **promoción** de lanzamiento; locales de venta, mobiliario, letreros y terminaciones que hacen a la imagen; oficinas de atención al público; vehículos de reparto; diseño del sitio web y de las redes sociales |
+| Costos de operación | La **publicidad**; las materias primas y sus condiciones de pago; la distribución; las comisiones de los vendedores |
+| Ingresos | La demanda real en precio, volumen y periodicidad, en un lugar y un tiempo determinados, y las condiciones de crédito con las que el consumidor está dispuesto a comprar |
+
+<Atencion titulo="Promoción no es lo mismo que publicidad">
+La **promoción** de lanzamiento es una inversión. La **publicidad**, que tiene un carácter más permanente y de recordatorio, es un gasto de operación.
+</Atencion>
+
+Donde el estudio pesa más es en los **ingresos**: el mercado consumidor es el que decide, en definitiva, si compra el producto.
+
+## Las etapas del estudio
+
+La forma más simple de ordenar el estudio es cronológica: **análisis histórico**, de la **situación vigente** y de la **situación proyectada**. Además, el análisis es **transversal**: se aplica a los submercados, a los _stakeholders_ externos, al contexto local y al contexto mundial, de lo micro a lo macro (los mismos ejes del [diagnóstico de oportunidades](/fundamentos/oportunidades-de-negocio/)).
+
+<EtapasMercado />
+
+**Análisis histórico.** Reúne la información cuantitativa para las proyecciones estadísticas y, sobre todo, busca **relaciones de causa y efecto**: la experiencia de otros permite evitar sus errores e imitar sus aciertos. Si muchas empresas fracasaron en el negocio, hay que saber por qué: medidas del gobierno, estrategias comerciales, lealtad de los consumidores, cambios de hábitos. Interesa la participación que tuvieron las empresas, la evolución de la oferta de productos similares y sustitutos y la composición y evolución de la demanda.
+
+**Situación vigente.** Es la base de cualquier predicción, aunque puede cambiar mucho hasta que el proyecto se implemente. En estudios de perfil o prefactibilidad se suele usar la información actual como constante a futuro, porque refinar la proyección cuesta más de lo que mejora la información.
+
+**Situación proyectada.** Es la más importante para evaluar, pero lo histórico y lo vigente proyectan un orden de cosas que el propio proyecto va a modificar. Hay que distinguir la **situación futura sin proyecto** de la **situación con proyecto**:
+
+- Un hotel nuevo puede no quitarles huéspedes a los demás: su estrategia puede apuntar a atraer más turismo y aumentar la demanda total.
+- Un gran centro comercial en una zona donde la demanda superaba a la oferta se abandonó al descubrir que ya se habían otorgado tantos permisos municipales que, al terminarse la obra, la competencia lo volvería poco atractivo.
+
+La participación que logre el proyecto depende sobre todo de la reacción del consumidor y de la estrategia comercial.
+
+## La estrategia comercial
+
+Se basa en cuatro decisiones interdependientes: **producto, precio, promoción y distribución**. El precio, la promoción y los canales dependen de las características del producto, y cada una condiciona a las demás. La estrategia comercial es la forma de **hacer tangible la estrategia competitiva**: define cómo alcanzar la propuesta de valor. Se define para cada segmento; en el zoológico, colegios, empresas y público general tienen precios y subestrategias distintas.
+
+A diferencia del estudio técnico, el de mercado define **todos los atributos** del producto, no solo sus especificaciones: tamaño, diseño, marca, posicionamiento, envase.
+
+### El producto y su ciclo de vida
+
+Las ventas esperadas son una de las variables más importantes del flujo, y pocas veces un producto nuevo vende desde el principio a su nivel de régimen. El **ciclo de vida del producto** (CVP) ayuda a anticipar ese comportamiento y obliga a estimar una **velocidad de penetración**: cuánto tarda el producto en llegar a su madurez.
+
+<CicloVidaProducto />
+
+En la introducción las ventas crecen despacio, mientras el producto se da a conocer o la marca gana prestigio; si se acepta, crecen rápido; en la madurez se estabilizan, y en la declinación caen. Las ventas afectan directamente el momento en que entran los ingresos e indirectamente los egresos, porque el programa de producción tiene que acompañar lo que realmente se puede vender. El ciclo es difícil de estimar, pero puede aproximarse con la evolución de productos de la industria o de artículos similares en otras regiones o países.
+
+<Atencion titulo="Ciclo del producto o ciclo del proyecto">
+No es lo mismo. Una nueva marca de pastas es una marca nueva en un mercado **maduro**; solo en un producto innovador el ciclo del proyecto coincide con el del producto. Cuando se habla de la introducción del CVP se habla del producto, no del proyecto.
+</Atencion>
+
+La estrategia comercial es dinámica: si el horizonte de evaluación abarca más de una etapa del ciclo, habrá tantos cambios de estrategia como etapas, y puede que la evaluación use **más de un precio** para el mismo producto. El concepto puede criticarse por la enorme variedad de productos y entornos, pero es útil aunque sea para **castigar la estimación inicial de ventas**, reconocer la lentitud de la introducción y no sobrevaluar el proyecto.
+
+Otros atributos del producto requieren estudios propios:
+
+- **Marca**: un nombre, signo o logotipo difícil de pronunciar, o que no transmite ninguna cualidad, cuesta recordarlo. Más que el nombre importa el **_branding_**: los atributos con los que la marca se asocia y se posiciona. Al evaluador le interesa el **costo** de diseñarla y de aplicarla en todos los soportes (carteles, papelería), y el de la campaña de introducción, que es una decisión de promoción.
+- **Envase**: además de proteger, hoy cumple una función promocional (forma, color, mensaje, tamaño, uso posterior). Cada tamaño que se agrega para llegar a otro segmento, como en las gaseosas, debe costearse para ver si conviene.
+
+### El producto como experiencia
+
+Definir el producto es más que fijar sus atributos tangibles: es detallar la **experiencia** que se quiere entregar, pensada para los cinco sentidos (diseño, decoración, iluminación, música), con una coherencia que la vuelva única. Con el nivel de competencia actual, la diferenciación se logra así, y la estrategia de producto es la que hace tangible la propuesta de valor. De esa definición salen costos de inversión y de operación.
+
+<ProgresionValor />
+
+### Precio
+
+Junto con la demanda, el precio define el nivel de los ingresos. Debe analizarse **en sentido amplio**: condiciones de crédito, proporción al contado, plazo, monto de las cuotas, tasa de interés implícita, descuentos por pronto pago o por volumen. Una sola de esas variables puede hacer rentable un proyecto: si el segmento compra cuando las cuotas son bajas y no le importa la tasa, la rentabilidad puede estar en el **negocio financiero del crédito** más que en la venta, al punto de desincentivar el pago al contado.
+
+El precio debe conciliar tres referencias: la demanda a distintos niveles de precio, los precios de la competencia para productos iguales y sustitutos, y los costos.
+
+**Precio basado en costos (_mark-up_).** La forma más simple es sumar un porcentaje al costo unitario total. El margen puede calcularse sobre el precio o sobre el costo:
+
+<Formula id="c04-markup-precio" />
+
+<Formula id="c04-markup-costo" />
+
+<Formula id="c04-equivalencia-margenes" />
+
+<Ejemplo titulo={`Un margen del ${pct(mu.margen, 0)} con un costo unitario de ${money(mu.cu)}`}>
+
+<Tabla
+	columnas={['Sobre el precio', 'Sobre el costo']}
+	decimales={0}
+	contable={false}
+	filas={[
+		{ label: 'Costo unitario', valores: [mu.cu, mu.cu] },
+		{ label: 'Precio de venta', valores: [mu.pvPrecio, mu.pvCosto], tipo: 'resultado' },
+		{ label: 'Ganancia por unidad', valores: [mu.gananciaPrecio, mu.gananciaCosto] },
+		{ label: 'Ganancia como % del precio', valores: [pct(mu.gananciaPrecio / mu.pvPrecio, 1), pct(mu.gananciaCosto / mu.pvCosto, 1)] },
+		{ label: 'Ganancia como % del costo', valores: [pct(mu.gananciaPrecio / mu.cu, 1), pct(mu.gananciaCosto / mu.cu, 1)] },
+	]}
+	nota="Ejemplo ilustrativo, no del libro."
+/>
+
+$$
+P_v = \frac{80}{1 - 0{,}20} = 100 \qquad\qquad P_v = 80 \times (1 + 0{,}20) = 96
+$$
+
+El mismo 20% da precios distintos. Un margen del 20% sobre el precio equivale a uno del {pct(mu.hEquivalente, 0)} sobre el costo; uno del 20% sobre el costo equivale a uno del {pct(mu.jEquivalente, 1)} sobre el precio.
+
+</Ejemplo>
+
+<Errata titulo="Una expresión fuera de lugar">
+Después de las fórmulas del _mark-up_, el libro imprime una expresión suelta, $$\tfrac{dU}{dP} = 210\,000 - 2{,}00P$$, que no se explica ni tiene relación con el tema. Es un resto de edición y puede ignorarse.
+</Errata>
+
+Un modelo de precios basado solo en costos, que suma el costo del capital del inversionista y la recuperación de la inversión, se ve en el [estudio técnico](/costos-y-estudio-tecnico/estudio-tecnico/).
+
+**Precio basado en el valor percibido.** En lugar de partir del costo, parte de cuánto valora el producto el usuario.
+
+- **Descremado**: si el producto resuelve un problema muy valorado, puede lanzarse a un precio alto que pagan los compradores impacientes por tenerlo. Así llegaron los primeros teléfonos móviles a fines de los años ochenta, a más de 3.500 dólares.
+- **Penetración**: si el valor percibido es bajo pero la promesa de valor es alta, se entra con un precio bajo y se lo sube a medida que el producto cumple las expectativas.
+
+Con productos poco diferenciados (_commodities_), el precio de la competencia es la referencia; cuanto más se diferencia la propuesta de valor, más pesa el valor percibido.
+
+**Precios regulados.** En mercados como el sanitario o la distribución de energía, el precio no lo decide el evaluador: está regulado.
+
+<Definicion termino="Tarificación a VAN cero">
+Técnica de fijación de tarifas reguladas, también llamada tarificación a costo marginal de largo plazo. La tarifa resultante cubre exactamente los costos de operación, recupera la inversión y paga la rentabilidad exigida según el riesgo: el VAN del negocio queda en cero.
+</Definicion>
+
+Como tarificar a VAN cero incentiva la ineficiencia (cuantos más costos se cargan, más alta la tarifa), lo que se tarifica es una **empresa modelo**: una empresa simulada que opera en condiciones de competencia perfecta.
+
+**Factores que determinan el precio.** Ninguno es excluyente; se complementan:
+
+<Radial
+	centro="Precio"
+	label="Ocho factores que determinan el precio"
+	flechas="entrada"
+	nodos={[
+		{ t: 'Ambiente competitivo' },
+		{ t: 'Lista de marcas de los clientes' },
+		{ t: 'Costos marginales' },
+		{ t: 'Aspectos psicológicos' },
+		{ t: 'Volumen de ventas' },
+		{ t: 'Preferencia de marca' },
+		{ t: 'Necesidades de los clientes' },
+		{ t: 'Segmentación de mercado' },
+	]}
+/>
+
+| Factor | Cómo influye |
+| --- | --- |
+| Ambiente competitivo | Cuantos más competidores, menos espacio para mejores precios |
+| Lista de marcas de los clientes | Las marcas mejor posicionadas generan más confianza y admiten precios más altos |
+| Costos marginales | Cuanto mayores los costos de inversión, operación y capital, mayor el precio que los compensa |
+| Aspectos psicológicos | Si el _branding_ asocia el producto con los valores y motivaciones del segmento, hay espacio para precios más altos |
+| Volumen de ventas | Más volumen baja el costo unitario (economías de escala) y deja margen para bajar precios; más oferta reduce la escasez y la valoración del consumidor |
+| Preferencia de marca | Si la relación con el cliente se basa en calidad, seguridad, respaldo y confianza, admite precios más altos |
+| Necesidades de los clientes | Cuanto mejor se adapta la propuesta a ellas, más alto el precio posible |
+| Segmentación de mercado | Productos diferenciados para cada segmento satisfacen mejor sus necesidades y permiten mejores precios |
+
+### Distribución
+
+Los canales determinan en buena medida **hasta dónde llega la demanda**. Con alta cobertura geográfica y segmentos dispersos son casi indispensables, y la concentración del _retail_ aumentó su poder frente a quien lo abastece. Algunas prácticas que reducen la rentabilidad del proveedor:
+
+- cuotas de incorporación al canal;
+- **rebate**: premios por cumplir metas de venta;
+- costos logísticos que se trasladan al proveedor;
+- participación obligatoria en los catálogos promocionales del canal;
+- pago de los reponedores de mercadería;
+- plazos de pago más largos;
+- costos por devolución de productos, cobro por almacenaje y promociones del propio canal.
+
+Por eso muchas empresas usan **estrategias de distribución mixtas**: complementan el _retail_ con clientes institucionales, plataformas de comercio electrónico o tiendas propias. Esa combinación es la estrategia de distribución.
+
+<Atencion titulo="Canales paralelos, proyectos paralelos">
+Si un proyecto vende a grandes tiendas y a la vez por tiendas propias o comercio electrónico, conviene tratarlos como negocios distintos de un mismo grupo y evaluarlos como **proyectos paralelos**, respetando los precios de transferencia entre el negocio mayorista y el minorista.
+</Atencion>
+
+### Promoción y publicidad
+
+Para el evaluador, la promoción suele resolverse con una cotización de una empresa especializada. Pero para pedirla hay que tener definida, al menos preliminarmente, la estructura de la estrategia: quién emite el mensaje, su contenido, la estrategia de medios (televisión, revistas, diarios, internet, vía pública) y la audiencia objetivo. Si el estudio lo hace el propio equipo, el objetivo sigue siendo **cuantificar el costo**, no diseñar el sistema.
+
+| | Inversión publicitaria | Gasto publicitario |
+| --- | --- | --- |
+| Qué es | La gestión inicial para dar a conocer y posicionar el producto y la marca | La gestión permanente para recordarlos y mantener la posición alcanzada |
+| En el flujo | Activo amortizable, previo a la puesta en marcha | Egreso de operación permanente |
+
+Cada alternativa de promoción tiene costos y beneficios distintos que hay que comparar. Estimar el gasto en publicidad es más fácil que la inversión en promoción, porque existen indicadores por industria; en prefactibilidad es común definirlo como un **porcentaje de las ventas esperadas**.
+
+## El análisis del medio
+
+Las estrategias del proyecto requieren dos análisis complementarios: el de sus mercados y el de las **variables externas** que influyen sobre ellos. Son, en general, incontrolables para la empresa. Bien evaluados, seis factores permiten detectar **amenazas**, **oportunidades** y **aliados**: económicos, socioculturales, tecnológicos, ambientales, regulatorios y político-legales. Como evolucionan de forma independiente y son difíciles de pronosticar, aquí cobra importancia el [análisis de sensibilidad](/riesgo/analisis-de-sensibilidad/).
+
+- **Económico.** Las decisiones de política económica afectan todas las estrategias. Un tipo de cambio bajo abarata las materias primas y los bienes de capital importados, pero también estimula la importación de productos competidores y desalienta la exportación. Un arancel más alto puede volver rentables a empresas que no lo eran, porque sube el precio de los productos importados, pero también encarece los insumos importados. El problema es pronosticar esas decisiones, que siguen una dirección política; aun así deben considerarse, porque definen el entorno de mediano plazo.
+- **Sociocultural.** La forma en que una sociedad hace, ve, usa y juzga las cosas, que hoy cambia mucho más rápido. El nivel cultural determina hábitos y motivaciones de compra, y una campaña solo funciona si está a la altura del nivel cultural del segmento. La composición de clases sociales y sus estilos de vida influyen en el producto, la experiencia, la promoción y el precio.
+- **Tecnológico.** Puede ser un apoyo, si el proyecto puede aprovecharlo, o una amenaza, si un sustituto mejor, más barato o de mayor rendimiento deja obsoleto al producto. Es difícil de predecir porque la investigación tecnológica se hace con mucha confidencialidad.
+- **Político-legal.** Condiciona a todo el sistema, desde lo económico hasta lo social, a través de la confianza y las expectativas. Ante la expectativa de un cambio político, la inversión cae hasta conocer el resultado; en países con cambios profundos (como los de la Primavera Árabe) la incertidumbre es mayor, mientras que en economías estables un cambio de partido no altera mucho las inversiones.
+- **Ambiental y regulatorio**: ver el [contexto local](/fundamentos/oportunidades-de-negocio/) en la identificación de oportunidades.
+
+### El aporte al FODA
+
+<Definicion termino="Amenazas, oportunidades y aliados del medio">
+Las **amenazas** son variables del entorno externo que pueden afectar negativamente al proyecto. Las **oportunidades**, los elementos favorables. Los **aliados**, los agentes que podrían estar interesados en que el proyecto se haga por las ventajas indirectas que les traería.
+</Definicion>
+
+| | Ejemplos |
+| --- | --- |
+| Amenazas | Recesión, crecimiento de la competencia, apertura comercial que anticipe importaciones baratas, incertidumbre política. Condicionan el riesgo del proyecto y su exposición a él |
+| Oportunidades | Una política de desarrollo hacia adentro, demanda insatisfecha, incentivos del gobierno, ventajas comparativas frente a la industria, experiencia en proyectos similares |
+| Aliados | Proveedores y distribuidores que verían crecer su negocio, autoridades municipales interesadas en el desarrollo de la comuna |
+
+## La demanda
+
+El análisis de la demanda es central por su peso en los resultados del negocio. Hay que distinguir dos conceptos:
+
+- la **demanda del mercado**: las cantidades que un conjunto de consumidores de un área geográfica demanda en un período;
+- la **demanda del proyecto**: cuántas de esas unidades proveerá el proyecto. De ahí surge la **participación de mercado**, que no se logra de inmediato sino con una estrategia comercial y una **velocidad de penetración**.
+
+### Cómo se estima
+
+<Pasos
+	label="Pasos para estimar la demanda de un proyecto"
+	columnas={5}
+	pasos={[
+		{ t: 'Alcance geográfico', d: 'Una zona, varias regiones, el país, la exportación; según las etapas de desarrollo.' },
+		{ t: 'Tamaño del mercado', d: 'Número de personas, hogares o empresas de esa zona.' },
+		{ t: 'Segmentación', d: 'Por hábitos, deseos, usos y motivos de compra.' },
+		{ t: 'Participación', d: 'Qué parte del segmento valora la propuesta y estaría dispuesta a cambiarse.' },
+		{ t: 'Curva de penetración', d: 'Cuánto tarda el producto en llegar a régimen.' },
+	]}
+/>
+
+El alcance geográfico depende de la [estrategia de implementación](/fundamentos/oportunidades-de-negocio/): el producto puede empezar en la zona central, extenderse dos años después al norte y luego a todo el país y al exterior. La experiencia muestra que suele trabajarse por etapas, que pueden tratarse como proyectos independientes. Para estimar la participación se combinan técnicas como la etnografía, las encuestas de intención de compra y los _focus groups_, que se ven en [Técnicas de proyección del mercado](/mercado/proyeccion-del-mercado/).
+
+### Qué mueve la demanda
+
+Según la teoría de la demanda, la cantidad demandada de un bien depende de su precio, del ingreso de los consumidores, del precio de los bienes sustitutos y complementarios y de las preferencias.
+
+| Si… | La cantidad demandada… |
+| --- | --- |
+| baja el precio del producto | sube |
+| sube el precio de los sustitutos | sube |
+| baja el precio de los complementarios | sube |
+| aumenta el ingreso del consumidor | sube |
+| aumenta la preferencia por el producto | sube |
+
+La relación entre precio y cantidad es **inversa** en la gran mayoría de los bienes ("normales"). Puede ser directa en los bienes de lujo o cuando el consumidor no distingue la calidad y piensa que "lo barato sale caro".
+
+<Definicion termino="Elasticidad-precio de la demanda">
+El cambio porcentual de la cantidad demandada que provoca un cambio porcentual en el precio, con todas las demás variables de la demanda constantes.
+</Definicion>
+
+<Formula id="c04-elasticidad-precio" />
+
+También importa la **elasticidad-ingreso**, sobre todo en economías emergentes donde el ingreso crece rápido. El efecto de la elasticidad sobre el flujo se estudia en el [análisis de sensibilidad](/riesgo/analisis-de-sensibilidad/).
+
+Otros factores a vigilar:
+
+- Un cambio de **gustos** desplaza la curva de demanda: si aumenta la preferencia, se compra más a cada precio.
+- Hay demandas **pasajeras**, de moda, y productos de **alta rotación** por el avance tecnológico. El evaluador debe prever cuánto va a durar la demanda que usa.
+- Los **cambios seculares** de los gustos desplazan la curva lenta pero continuamente; conviene que el producto tenga cierta flexibilidad para adaptarse.
+- En un país que crece, sube el ingreso y cambia su **distribución**, lo que también modifica la demanda.
+
+## Ideas clave
+
+- El estudio de mercado no busca describir el mercado sino cuantificar inversiones, costos e ingresos: cada actividad se justifica si aporta a algún ítem del flujo.
+- El mercado del proyecto tiene cuatro submercados (proveedor, competidor, distribuidor y consumidor); el externo entra en cada uno. Conviene dibujar el diagrama de agentes de cada proyecto.
+- El consumidor institucional decide racionalmente y el individual emocionalmente; la segmentación define el tamaño del mercado y la unidad de consumo (personas, hogares o empresas).
+- La competencia es todo aquello que el consumidor considera para satisfacer su necesidad.
+- El estudio es histórico, vigente y proyectado; la proyección debe distinguir la situación sin y con proyecto.
+- La estrategia comercial combina producto, precio, promoción y distribución, y cambia a lo largo del ciclo de vida del producto.
+- El precio se analiza en sentido amplio y se fija según costos (_mark-up_), valor percibido o regulación (VAN cero, con empresa modelo).
+- La promoción de lanzamiento es inversión; la publicidad permanente, gasto de operación.
+- La demanda del proyecto es una participación de la demanda del mercado, que se alcanza con una velocidad de penetración.

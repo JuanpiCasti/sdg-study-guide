@@ -1,0 +1,97 @@
+---
+/**
+ * Estructura del estudio de viabilidad económica: qué estudios alimentan la
+ * formulación y preparación, dónde se arma el flujo de caja y qué es la evaluación.
+ * El estudio de impacto ambiental atraviesa todo el proceso.
+ */
+---
+
+<figure class="viab not-content" aria-label="Estructura del estudio de viabilidad económica">
+	<div class="grilla">
+		<div class="c etapa fp">Formulación y preparación</div>
+		<div class="c etapa ev">Evaluación</div>
+		<div class="c sub obt">Obtención y creación de información</div>
+		<div class="c sub flu">Sistematización: flujo de caja</div>
+		<div class="c sub eva">Evaluación y sensibilización</div>
+		<div class="c est mer">Estudio de mercado</div>
+		<div class="c est tec">Estudio técnico</div>
+		<div class="c est org">Estudio organizacional y legal</div>
+		<div class="c est fin">Estudio financiero</div>
+		<div class="c amb">Estudio de impacto ambiental</div>
+	</div>
+	<figcaption class="viz-caption">
+		Los estudios de mercado, técnico, organizacional y legal reúnen la información; el estudio financiero la ordena en un flujo de caja
+		y lo evalúa. Las exigencias ambientales afectan a todos.
+	</figcaption>
+</figure>
+
+<style>
+	.viab {
+		margin: 1.25rem 0;
+	}
+	.grilla {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		grid-template-areas:
+			'fp fp fp fp ev'
+			'obt obt obt flu eva'
+			'mer tec org fin fin'
+			'amb amb amb amb amb';
+		gap: 0.35rem;
+	}
+	.c {
+		display: grid;
+		place-items: center;
+		text-align: center;
+		padding: 0.55rem 0.5rem;
+		border-radius: var(--radius);
+		font-size: 0.875rem;
+		line-height: 1.3;
+		color: var(--sl-color-white);
+		border: 1px solid var(--rule);
+		hyphens: auto;
+	}
+	.etapa {
+		background: var(--sl-color-accent);
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-black);
+		font-weight: 700;
+	}
+	.sub {
+		background: var(--surface-2);
+		font-weight: 600;
+	}
+	.est {
+		font-weight: 500;
+	}
+	.amb {
+		background: var(--sl-color-accent-low);
+		border-color: var(--sl-color-accent);
+		font-weight: 600;
+	}
+	.fp { grid-area: fp; }
+	.ev { grid-area: ev; }
+	.obt { grid-area: obt; }
+	.flu { grid-area: flu; }
+	.eva { grid-area: eva; }
+	.mer { grid-area: mer; }
+	.tec { grid-area: tec; }
+	.org { grid-area: org; }
+	.fin { grid-area: fin; }
+	.amb { grid-area: amb; }
+	@media (max-width: 40rem) {
+		.grilla {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-areas:
+				'fp fp'
+				'obt obt'
+				'mer tec'
+				'org org'
+				'flu flu'
+				'fin fin'
+				'ev ev'
+				'eva eva'
+				'amb amb';
+		}
+	}
+</style>

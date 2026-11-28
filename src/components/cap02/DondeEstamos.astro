@@ -1,0 +1,151 @@
+---
+/**
+ * Diagnóstico de “dónde estamos”: los cinco ejes del análisis, anidados de lo
+ * macro (el mundo) a lo micro (la propia empresa).
+ */
+const ejes = [
+	{
+		t: 'Contexto internacional',
+		d: 'Las fuerzas que mueven el mundo',
+		items: ['Finanzas globales y crisis', 'Desafío ambiental y energía', 'Envejecimiento de la población', 'Consumo natural y sustentable', 'Redes sociales', 'Credibilidad de las instituciones'],
+	},
+	{
+		t: 'Contexto local',
+		d: 'La idiosincrasia y la realidad del país o la región',
+		items: ['Político', 'Económico', 'Social y cultural', 'Regulatorio', 'Ambiental', 'Tecnológico'],
+	},
+	{
+		t: 'Stakeholders externos',
+		d: 'Los grupos afectados por la actividad de la empresa',
+		items: ['Organizaciones estudiantiles', 'Organizaciones ambientales', 'Comunidades vecinales', 'Autoridades políticas y municipios', 'Comunidades religiosas'],
+	},
+	{
+		t: 'Submercados',
+		d: 'Los agentes con los que se va a interactuar',
+		items: ['Segmentos de consumidores', 'Proveedores', 'Competidores', 'Auspiciadores', 'Canales de distribución'],
+	},
+	{
+		t: 'La empresa',
+		d: 'Su cadena de valor: actividades primarias y de apoyo',
+		items: ['Diseño y fabricación', 'Comercialización', 'Pre y posventa', 'Logística interna y externa', 'Abastecimiento', 'Infraestructura', 'Recursos humanos', 'Tecnología e I+D'],
+	},
+];
+
+type Eje = (typeof ejes)[number];
+---
+
+<figure class="donde not-content" aria-label="Los cinco ejes del diagnóstico de dónde estamos, de lo macro a lo micro">
+	{
+		(() => {
+			const capa = (k: number): any => {
+				const e: Eje = ejes[k];
+				return (
+					<div class:list={['capa', `nivel-${k}`]}>
+						<p class="capa-t">
+							<span class="n">{k + 1}</span>
+							{e.t}
+							<span class="capa-d">{e.d}</span>
+						</p>
+						<ul>
+							{e.items.map((it) => (
+								<li>{it}</li>
+							))}
+						</ul>
+						{k + 1 < ejes.length ? capa(k + 1) : <p class="centro">¿Dónde estoy?</p>}
+					</div>
+				);
+			};
+			return capa(0);
+		})()
+	}
+	<figcaption class="viz-caption">
+		El análisis va de afuera hacia adentro, pero sin perder las relaciones de causa y efecto entre los niveles: lo que pasa en el mundo
+		cambia el contexto local, que a su vez mueve a los grupos de interés, a los submercados y a la propia empresa.
+	</figcaption>
+</figure>
+
+<style>
+	.donde {
+		margin: 1.25rem 0;
+	}
+	.capa {
+		border: 1px solid var(--rule);
+		border-radius: calc(var(--radius) * 2);
+		padding: 0.7rem 0.8rem 0.8rem;
+		margin-top: 0.6rem;
+	}
+	.nivel-0 {
+		margin-top: 0;
+		background: var(--surface-2);
+	}
+	.nivel-1 {
+		background: var(--sl-color-black);
+	}
+	.nivel-2 {
+		background: var(--surface-2);
+	}
+	.nivel-3 {
+		background: var(--sl-color-black);
+	}
+	.nivel-4 {
+		background: var(--sl-color-accent-low);
+		border-color: var(--sl-color-accent);
+	}
+	.capa-t {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.1rem 0.5rem;
+		margin: 0;
+		font-weight: 700;
+		color: var(--sl-color-white);
+	}
+	.capa-d {
+		font-weight: 400;
+		font-size: 0.8125rem;
+		color: var(--text-2);
+	}
+	.n {
+		display: inline-grid;
+		place-items: center;
+		width: 1.35rem;
+		height: 1.35rem;
+		border-radius: 50%;
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+		font-size: 0.75rem;
+		font-weight: 700;
+		align-self: center;
+	}
+	ul {
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+		margin: 0.5rem 0 0;
+		padding: 0;
+	}
+	li {
+		margin: 0 !important;
+		padding: 0.1rem 0.5rem;
+		border: 1px solid var(--rule);
+		border-radius: 1rem;
+		font-size: 0.8125rem;
+		color: var(--sl-color-text);
+	}
+	.centro {
+		margin: 0.7rem auto 0;
+		width: fit-content;
+		padding: 0.3rem 0.9rem;
+		border-radius: 1rem;
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+		font-weight: 700;
+		font-size: 0.9375rem;
+	}
+	@media (max-width: 40rem) {
+		.capa {
+			padding: 0.6rem 0.5rem 0.6rem;
+		}
+	}
+</style>

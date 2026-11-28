@@ -1,0 +1,129 @@
+---
+/**
+ * Secuencia de etapas numeradas unidas por un conector (genérico).
+ * Se usa en los caps. 2, 3 y 11. `columnas` permite partir una secuencia larga
+ * en filas; `vertical` la muestra siempre en una sola columna.
+ */
+interface Paso {
+	t: string;
+	d?: string;
+}
+interface Props {
+	pasos: Paso[];
+	label: string;
+	columnas?: number;
+	vertical?: boolean;
+	numerar?: boolean;
+}
+
+const { pasos, label, vertical = false, numerar = true } = Astro.props;
+const columnas = vertical ? 1 : Math.min(Astro.props.columnas ?? pasos.length, pasos.length);
+---
+
+<ol class:list={['pasos not-content', { vertical, apilado: columnas >= 5 }]} aria-label={label} style={`--cols: ${columnas}`}>
+	{
+		pasos.map((p, k) => (
+			<li class:list={{ inicio: k % columnas === 0 }}>
+				<span class="cab">
+					{numerar && <span class="n">{k + 1}</span>}
+					<strong>{p.t}</strong>
+				</span>
+				{p.d && <span class="d">{p.d}</span>}
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.pasos {
+		list-style: none;
+		padding: 0;
+		margin: 1.25rem 0;
+		display: grid;
+		grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+	.pasos li {
+		position: relative;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 0.7rem 0.85rem 0.85rem;
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+	.pasos li:not(.inicio)::before {
+		content: '';
+		position: absolute;
+		left: -0.75rem;
+		top: 1.3rem;
+		width: 0.75rem;
+		height: 2px;
+		background: var(--sl-color-accent);
+	}
+	.cab {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem 0.5rem;
+	}
+	.n {
+		flex-shrink: 0;
+		display: inline-grid;
+		place-items: center;
+		width: 1.6rem;
+		height: 1.6rem;
+		border-radius: 50%;
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+		font-weight: 700;
+		font-size: 0.875rem;
+	}
+	strong {
+		color: var(--sl-color-white);
+		font-size: 0.975rem;
+		line-height: 1.3;
+	}
+	/* Muchas columnas: número arriba del título, y el título puede cortarse con guion */
+	.apilado .cab {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.apilado strong {
+		max-width: 100%;
+		font-size: 0.9rem;
+		hyphens: auto;
+		overflow-wrap: break-word;
+	}
+	.d {
+		font-size: 0.875rem;
+		color: var(--sl-color-text);
+		line-height: 1.5;
+	}
+	/* Conector vertical: modo vertical y pantallas angostas */
+	.vertical li + li::before {
+		content: '';
+		position: absolute;
+		background: var(--sl-color-accent);
+		left: 1.55rem;
+		top: -0.75rem;
+		width: 2px;
+		height: 0.75rem;
+	}
+	@media (max-width: 40rem) {
+		.pasos {
+			grid-template-columns: 1fr;
+		}
+		.pasos li:not(.inicio)::before,
+		.pasos li + li::before {
+			content: '';
+			position: absolute;
+			background: var(--sl-color-accent);
+			left: 1.55rem;
+			top: -0.75rem;
+			width: 2px;
+			height: 0.75rem;
+		}
+	}
+</style>
