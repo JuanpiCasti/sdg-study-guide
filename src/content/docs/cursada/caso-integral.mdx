@@ -1,0 +1,332 @@
+---
+title: Caso integral resuelto
+description: Un ejercicio integral con el formato de los de la guía, resuelto paso a paso desde el precio con IVA hasta el VAN puro, el VAN del accionista y el payback, con una lista para leer enunciados.
+sidebar:
+  label: Caso integral
+---
+
+import Nota from '../../../components/content/Nota.astro';
+import Definicion from '../../../components/content/Definicion.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Resultado from '../../../components/content/Resultado.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import Puente from '../../../components/content/Puente.astro';
+import FlujoDiagrama from '../../../components/charts/FlujoDiagrama.astro';
+import { caso as c, datos as d, periodos } from '../../../data/cursada-practica';
+import { num, pct, money } from '../../../lib/format';
+
+export const anios = periodos.slice(1);
+export const op = (s) => s.slice(1);
+export const vacio = (s) => s.map((v) => (Math.abs(v) < 0.5 ? null : v));
+export const pb = (x) => `${num(x, 2)} años`;
+export const acumPuro = c.puro.acumulado;
+export const actualizadoAcum = c.puro.actualizado.reduce((a, f, t) => [...a, (a[t - 1] ?? 0) + f], []);
+
+<Nota titulo="Complemento de la cursada">
+Esta página no resume un capítulo del libro: resuelve un caso integral con el formato de los ejercicios de la guía de la cátedra. Los datos son propios, pero reúnen las situaciones que más aparecen en los parciales. Al final hay una lista para leer cualquier enunciado sin olvidar nada.
+</Nota>
+
+## El enunciado
+
+Una empresa que fabrica artículos de cocina evalúa lanzar una línea de **botellas térmicas de acero**. El horizonte de evaluación es de **{d.n} años**.
+
+- **Mercado.** El precio de venta al público es de **${num(d.precioConIva)} por unidad, IVA (21%) incluido**. La demanda estimada es de {d.demanda.slice(1, 5).map((q) => num(q)).join(', ')} y {num(d.demanda[5])} unidades para los años 1 a 5. Se paga un {pct(d.iibb, 0)} de Ingresos Brutos sobre la venta neta.
+- **Producción.** Cada botella lleva {num(d.acero.netoKg, 2)} kg de acero inoxidable, y en el corte se pierde el {pct(d.acero.merma, 0)} del acero que entra a la línea. El acero cuesta ${num(d.acero.precioKg)} el kilo; la tapa con el aislante, ${num(d.tapa)} por unidad; la caja impresa, ${num(d.caja)}. Todos sin IVA.
+- **Personal.** Un supervisor, con un sueldo bruto de ${num(d.supervisor)} por mes, y {d.operarios[1]} operarios de ${num(d.operario)} cada uno. Cobran a mes vencido, con SAC, y las cargas sociales son del {pct(d.cargas, 0)}.
+- **Otros costos.** Servicios y seguros por ${num(d.serviciosMes)} mensuales; administración y comercialización por ${num(d.adminMes)} mensuales. La planta se instala en un **galpón propio** que hoy se alquila a terceros en ${num(d.galponMes)} por mes. En el año 1 se hace una campaña de lanzamiento de ${num(d.lanzamiento)}. El **estudio de mercado**, ya realizado y pagado, costó ${num(d.estudio)}.
+- **Inversiones.** La línea de producción cuesta **${num(d.linea.conIva)} con IVA incluido**, más un {pct(d.linea.instalacion, 0)} del valor neto por flete e instalación. Produce hasta {num(d.capacidadLinea)} unidades por año, se deprecia en {d.linea.vida} años y al final de su vida útil podría venderse en el {pct(d.linea.reventaFinVida, 0)} de su valor de origen. Si la demanda supera la capacidad, se agrega un **módulo** de ${num(d.modulo.neto)} sin IVA, más {pct(d.modulo.instalacion, 0)} de instalación, que suma {num(d.capacidadModulo)} unidades por año y requiere {d.operarios[3] - d.operarios[1]} operarios más. Se compra **a comienzo del año** en que hace falta, se deprecia en {d.modulo.vida} años y no tiene valor de reventa.
+- **Condiciones comerciales.** Se cobra el {pct(d.kt.cobro[0], 0)} al contado, el {pct(d.kt.cobro[1], 0)} a 30 días y el {pct(d.kt.cobro[2], 0)} a 60 días. Los materiales se pagan a 30 días y se compra **un mes de stock** antes de empezar a vender. Ingresos Brutos se paga el mes siguiente; servicios y administración, a 30 días.
+- **Financiamiento.** El {pct(d.prestamo.porcentaje, 0)} de la inversión en la línea (con la instalación) se financia con un **préstamo francés** a {d.prestamo.cuotas} años, en cuotas anuales, con una **TNA del {pct(d.prestamo.tna, 0)} capitalizable trimestralmente**.
+- **Impuestos y tasa.** Impuesto a las ganancias del {pct(d.t, 0)}. La empresa **proyecta quebranto para el año 1** y utilidades para los siguientes. La tasa de corte es del {pct(d.k, 0)} anual.
+
+Se pide: el VAN puro y el VAN del accionista, si hay apalancamiento financiero, la TIR y el payback simple y descontado.
+
+## Paso 1. Precio, demanda y capacidad
+
+El flujo se arma **sin IVA**: el IVA que se cobra en la venta no es un ingreso de la empresa, sino un impuesto que se traslada al fisco.
+
+<Formula id="cu-pr-precio-neto" />
+
+$$
+P = \frac{1.815}{1{,}21} = 1.500
+$$
+
+Las ventas son el **mínimo entre la demanda y la capacidad**. Con la línea sola se pueden producir {num(d.capacidadLinea)} unidades, así que la demanda del año 3 ({num(d.demanda[3])}) ya no se cubre: el módulo tiene que estar funcionando al empezar el año 3. Se compra **a comienzo del año 3, que en el flujo es el momento {c.momentoModulo}**, y se deprecia desde el año 3.
+
+<Tabla
+	titulo="Demanda, capacidad y ventas"
+	primera="Año"
+	columnas={anios}
+	filas={[
+		{ label: 'Demanda (unidades)', valores: op(d.demanda), tipo: 'tenue' },
+		{ label: 'Capacidad (unidades)', valores: op(c.capacidad), tipo: 'tenue' },
+		{ label: 'Unidades vendidas', valores: op(c.unidades) },
+		{ label: 'Ventas netas ($)', valores: op(c.ventas), tipo: 'subtotal' },
+	]}
+/>
+
+## Paso 2. Costos variables con merma
+
+Si se pierde el {pct(d.acero.merma, 0)} del acero que **entra** a la línea, para que queden {num(d.acero.netoKg, 2)} kg en cada botella hay que comprar más:
+
+<Formula id="cu-pr-merma" />
+
+$$
+Q = \frac{0{,}45}{1 - 0{,}10} = 0{,}50 \text{ kg} \qquad 0{,}50 \cdot 900 = 450
+$$
+
+<Tabla
+	titulo="Costo variable por unidad ($)"
+	primera="Insumo"
+	columnas={['Costo']}
+	filas={[
+		{ label: `Acero (${num(c.aceroBrutoKg, 2)} kg a $${num(d.acero.precioKg)})`, valores: [c.costoAcero] },
+		{ label: 'Tapa y aislante', valores: [d.tapa] },
+		{ label: 'Caja impresa', valores: [d.caja] },
+		{ label: 'Costo variable unitario', valores: [c.cvu], tipo: 'subtotal' },
+	]}
+/>
+
+Ingresos Brutos también es variable: el {pct(d.iibb, 0)} de la venta neta, ${num(c.precio * d.iibb)} por unidad.
+
+## Paso 3. Personal y costos fijos
+
+El costo de un sueldo en el año son **13 sueldos** (doce más el SAC, que se paga en dos mitades, en junio y en diciembre), con las cargas sociales sobre el total:
+
+<Formula id="cu-pr-costo-laboral" />
+
+Los sueldos brutos suman ${num(c.sueldosMes[1])} por mes con {d.operarios[1]} operarios y ${num(c.sueldosMes[3])} desde el año 3, cuando se suman los {d.operarios[3] - d.operarios[1]} operarios del módulo:
+
+$$
+360.000 \cdot 13 \cdot 1{,}40 = 6.552.000 \qquad 520.000 \cdot 13 \cdot 1{,}40 = 9.464.000
+$$
+
+Para los demás costos hay que separar lo que **entra** de lo que **no entra**:
+
+- **El galpón propio sí entra**, aunque no se pague alquiler: al usarlo se dejan de cobrar ${num(d.galponMes)} por mes. Es un **costo de oportunidad** de ${num(12 * d.galponMes)} por año. Se anota como egreso afecto porque el alquiler perdido habría pagado impuesto.
+- **El estudio de mercado no entra.** Ya se pagó y no cambia con la decisión: es un **costo hundido**.
+- **La campaña de lanzamiento entra** en el año 1 como egreso afecto: es un gasto, no una inversión.
+
+<Tabla
+	titulo="Costos desembolsables y de oportunidad"
+	primera="Año"
+	columnas={anios}
+	filas={[
+		{ label: 'Materiales', valores: op(c.materiales) },
+		{ label: 'Ingresos Brutos', valores: op(c.iibb) },
+		{ label: 'Personal (con SAC y cargas)', valores: op(c.personal) },
+		{ label: 'Galpón propio (costo de oportunidad)', valores: op(c.galpon) },
+		{ label: 'Servicios y seguros', valores: op(c.servicios) },
+		{ label: 'Administración y comercialización', valores: op(c.admin) },
+		{ label: 'Campaña de lanzamiento', valores: op(vacio(c.lanzamiento)) },
+	]}
+/>
+
+## Paso 4. Inversiones y depreciaciones
+
+La línea se informa **con IVA incluido**. El IVA de la compra, ${num(c.ivaLinea)}, es un **crédito fiscal**: se descuenta del IVA de las ventas de los meses siguientes, así que no es un costo del proyecto. La inversión se toma neta, y la instalación se suma al valor del activo porque también se deprecia.
+
+<Tabla
+	titulo="Valor de origen y depreciación"
+	primera="Activo"
+	columnas={['Neto de IVA', 'Instalación', 'Valor de origen', 'Depreciación anual']}
+	filas={[
+		{ label: 'Línea de producción (momento 0)', valores: [c.lineaNeta, c.lineaOrigen - c.lineaNeta, c.lineaOrigen, c.depLinea] },
+		{ label: `Módulo (momento ${c.momentoModulo})`, valores: [d.modulo.neto, c.moduloOrigen - d.modulo.neto, c.moduloOrigen, c.depModulo] },
+	]}
+	nota="Depreciación lineal en 10 años, desde el año siguiente a la compra: la línea, del año 1 al 5; el módulo, del año 3 al 5."
+/>
+
+## Paso 5. Capital de trabajo
+
+El capital de trabajo (KT) sale de las condiciones comerciales con la **tabla mensual del déficit máximo**. Se arma con los valores del año 1: ventas de ${num(c.kt1.ventasAnio / 12)} y materiales de ${num(c.materiales[1] / -12)} por mes, sueldos con cargas de ${num(c.sueldosMes[1] * (1 + d.cargas))} por mes y medio sueldo con cargas en junio y diciembre. El galpón no entra en la tabla: es un costo de oportunidad, no un pago.
+
+<Tabla
+	titulo="Capital de trabajo del año 1 (déficit máximo)"
+	primera="Mes"
+	columnas={c.ktTabla.columnas}
+	filas={c.ktTabla.filas}
+/>
+
+- En el **mes 0** se compra el stock del primer mes, que recién se paga en el mes 1. Desde ahí, cada mes se repone lo que se vende.
+- En el **mes 1** se cobra solo el contado (10%) y se paga ese stock.
+- En el **mes 2** empiezan a pagarse los sueldos (mes vencido), Ingresos Brutos y los servicios, mientras la cobranza todavía no llega a su nivel normal.
+- Desde el **mes 3** se cobra la venta completa de cada mes y el saldo mensual es positivo.
+
+<Resultado etiqueta="Capital de trabajo del año 1" valor={`$${num(c.kt1.maximo)}`} nota={`Déficit acumulado máximo, en el mes ${c.kt1.mesMax}. Se invierte en el momento 0.`} />
+
+Para los años siguientes se mantiene la relación entre el KT y las ventas, $$\tfrac{1.272.750}{22.500.000} = 5{,}66\%$$. Cada **aumento se invierte un período antes** del año que lo necesita, y el total se **recupera al final** del horizonte.
+
+<Tabla
+	titulo="Capital de trabajo por año"
+	primera="Período"
+	columnas={periodos}
+	separarCero
+	filas={[
+		{ label: 'Ventas', valores: vacio(c.ventas), tipo: 'tenue' },
+		{ label: `KT necesario (${pct(c.ktRatio, 2)} de las ventas)`, valores: vacio(c.ktRequerido) },
+		{ label: 'Inversión en KT', valores: vacio(c.ktInversion), tipo: 'subtotal' },
+		{ label: 'Recupero del KT', valores: vacio(c.ktRecupero) },
+	]}
+/>
+
+Las otras formas en que la guía pide el capital de trabajo, y un interactivo con estas mismas condiciones comerciales, están en [Capital de trabajo en la cursada](/cursada/capital-de-trabajo/).
+
+## Paso 6. El préstamo
+
+La tasa es **nominal**: primero se pasa a la efectiva del período de la cuota, que es anual.
+
+$$
+TEA = \left(1 + \frac{0{,}20}{4}\right)^{4} - 1 = 21{,}55\%
+$$
+
+El préstamo es el {pct(d.prestamo.porcentaje, 0)} de ${num(c.lineaOrigen)}, es decir **${num(c.montoPrestamo)}**. Con la cuota del sistema francés (ver [Créditos](/cursada/creditos/)):
+
+<Tabla
+	titulo="Préstamo francés"
+	primera="Año"
+	columnas={['Saldo inicial', 'Cuota', 'Interés', 'Amortización', 'Saldo final']}
+	filas={c.tablaDeuda.map((f) => ({ label: String(f.periodo), valores: [f.saldoInicial, f.cuota, f.interes, f.amortizacion, f.saldoFinal] }))}
+/>
+
+## Paso 7. El flujo puro y el quebranto del año 1
+
+El flujo puro no tiene préstamo. Se arma con la estructura de las respuestas de la guía: ingresos y egresos afectos, gastos no desembolsables, utilidad antes de impuestos, impuesto, utilidad neta, ajuste por gastos no desembolsables y, por último, las partidas no afectas.
+
+<Tabla titulo="Flujo de fondos puro" primera="Concepto" columnas={periodos} separarCero filas={c.puro.filas} />
+
+### Qué pasa con el impuesto del año 1
+
+En el año 1 las ventas ni siquiera cubren los egresos afectos (el EBITDA es de {num(c.puro.r.ebitda[1])}), porque todavía son bajas y se paga la campaña de lanzamiento. Con la depreciación, la utilidad antes de impuestos es **{num(c.puro.r.uai[1])}**. Lo que se hace con esa pérdida depende de lo que diga el enunciado sobre la empresa:
+
+<Formula id="cu-pr-quebranto" />
+
+| Si el enunciado dice… | Impuesto del año de la pérdida | Qué pasa después |
+| --- | --- | --- |
+| «La empresa proyecta utilidades» | Negativo: es un **ahorro**, porque la pérdida del proyecto baja el impuesto que la empresa paga por sus otros negocios | Nada: la pérdida ya se usó |
+| «Proyecta quebranto» en ese año, o es una empresa nueva | **Cero**: no hay contra qué compensar | La pérdida se acumula y se **descuenta de las utilidades siguientes** |
+| No pagará impuestos en un futuro previsible | Cero | Cero siempre: la pérdida no se aprovecha |
+
+En este caso la empresa proyecta quebranto para el año 1. El impuesto del año 1 es cero y los {num(-c.puro.r.uai[1])} se descuentan de la utilidad del año 2: la base imponible baja a {num(c.puro.r.impuesto.base[2])} y el impuesto, a {num(-c.puro.r.impuesto.impuesto[2])}.
+
+<Ejemplo titulo="Si la empresa tuviera utilidades en el año 1">
+
+El impuesto del año 1 sería un ahorro de $$0{,}35 \cdot 3.627.000 = 1.269.450$$, y el del año 2 se calcularía sobre los {num(c.puro.r.uai[2])} completos. El impuesto total es el mismo; lo que cambia es **cuándo** se ahorra.
+
+<Resultado etiqueta="VAN puro con el ahorro en el año 1" valor={`$${num(c.variantes.ahorro.vanPuro)}`} nota={`Con el quebranto trasladado da $${num(c.puro.van)}: el ahorro llega un año más tarde.`} />
+
+</Ejemplo>
+
+## Paso 8. El final del horizonte
+
+Al terminar el año 5 los activos todavía no están depreciados del todo. La cátedra los trata así:
+
+- **La línea se vende.** Su valor de reventa está informado para el año 10, así que se **interpola** al año 5. El precio entra como ingreso afecto y su valor contable, como gasto no desembolsable: la diferencia paga impuesto.
+- **El módulo no se vende.** Su valor contable se **da de baja** como gasto no desembolsable en el año 5. No entra dinero, pero baja el impuesto.
+- **El capital de trabajo se recupera** completo, como ingreso no afecto.
+
+<Formula id="cu-pr-valor-interpolado" />
+
+$$
+VV_5 = 33.000.000 - (33.000.000 - 6.600.000)\,\frac{5}{10} = 19.800.000
+$$
+
+<Tabla
+	titulo="Activos al final del año 5"
+	primera="Activo"
+	columnas={['Valor de origen', 'Depreciación acumulada', 'Valor contable', 'Valor de venta', 'Resultado antes de impuesto']}
+	filas={[
+		{ label: 'Línea de producción', valores: [c.lineaOrigen, c.depLinea * d.n, c.vlLinea, c.ventaLinea, c.ventaLinea - c.vlLinea] },
+		{ label: 'Módulo', valores: [c.moduloOrigen, c.depModulo * c.aniosModulo, c.vlModulo, '—', -c.vlModulo] },
+	]}
+/>
+
+<Formula id="cu-pr-fin-horizonte" />
+
+<Puente titulo="La convención de la cátedra y el método contable del libro">
+La idea detrás de la baja contable es que el proyecto tiene que cargar con **toda** la depreciación de lo que compró, aunque el horizonte termine antes que la vida útil. El activo que no se vende se supone sin valor, y lo único que deja es el ahorro de impuesto de su valor contable: $$0{,}35 \cdot 6.160.000 = 2.156.000$$.
+
+El [método contable del libro](/estudio-financiero/beneficios/valores-de-desecho/) hace lo contrario: suma los valores contables de los activos como **valor de desecho**, un beneficio no afecto a impuestos, como si el proyecto pudiera recuperarlos. Con ese método el año 5 recibiría $$16.500.000 + 6.160.000 = 22.660.000$$, contra {num(c.variantes.finCursada)} con la convención de la cátedra (la venta de la línea neta de impuesto más el ahorro por la baja del módulo). El VAN puro pasaría de {num(c.puro.van)} a {num(c.variantes.contable.van)}.
+
+La convención de la cátedra coincide con el **método comercial** del libro cuando el valor de mercado de lo que no se vende es cero. En el parcial se resuelve con la convención de la cátedra.
+</Puente>
+
+## Paso 9. El flujo del accionista y el apalancamiento
+
+El flujo del accionista agrega el préstamo en el momento 0, los **intereses antes del impuesto** y la **amortización de la deuda después**. En este caso los intereses del año 1 agrandan el quebranto: su ahorro de impuesto también llega en el año 2.
+
+<Tabla titulo="Flujo de fondos del accionista" primera="Concepto" columnas={periodos} separarCero filas={c.accionista.filas} />
+
+Los dos flujos se descuentan **a la misma tasa de corte**, el {pct(d.k, 0)}, como se hace en la cátedra:
+
+<Resultado etiqueta="VAN puro" valor={`$${num(c.puro.van)}`} nota={`TIR ${pct(c.puro.tir, 2)}`} />
+<Resultado etiqueta="VAN del accionista" valor={`$${num(c.accionista.van)}`} nota={`TIR ${pct(c.accionista.tir, 2)}`} />
+<Resultado etiqueta="Apalancamiento financiero" valor={`$${num(c.apalancamiento)}`} nota="VAN del accionista menos VAN puro." />
+
+El apalancamiento es **positivo** aunque la TEA del préstamo ({pct(c.tea, 2)}) supera a la tasa de corte. Lo que importa es el costo **después de impuestos**: $$21{,}55\% \cdot (1 - 0{,}35) = 14{,}01\%$$, menor que el {pct(d.k, 0)}. El desarrollo de esta convención y su diferencia con el libro está en [VAN puro, VAN del accionista y apalancamiento](/cursada/creditos/#van-puro-van-del-accionista-y-apalancamiento).
+
+## Paso 10. Payback simple y descontado
+
+<Formula id="cu-pr-payback" />
+
+<Tabla
+	titulo="Recuperación de la inversión (flujo puro)"
+	primera="Período"
+	columnas={periodos}
+	separarCero
+	filas={[
+		{ label: 'Flujo puro', valores: c.puro.r.flujo },
+		{ label: 'Flujo acumulado', valores: acumPuro, tipo: 'subtotal' },
+		{ label: `Flujo actualizado al ${pct(d.k, 0)}`, valores: c.puro.actualizado },
+		{ label: 'Actualizado acumulado', valores: actualizadoAcum, tipo: 'subtotal' },
+	]}
+/>
+
+- **Simple:** el acumulado se vuelve positivo en el año 4. Faltaban {num(-acumPuro[3])} al final del año 3, que se cubren con parte del flujo del año 4, {num(c.puro.r.flujo[4])}: 3 + {num(-acumPuro[3])} / {num(c.puro.r.flujo[4])} = **{pb(c.puro.payback)}**.
+- **Descontado:** con los flujos actualizados, recién se recupera en el año 5: **{pb(c.puro.paybackDesc)}**. Siempre es más largo que el simple, porque cada peso futuro vale menos.
+
+<Atencion titulo="La fracción se divide por el flujo del año en que se recupera">
+Un error común es dividir lo que falta por el flujo del año **anterior**. La fracción es lo que falta al final del año T − 1 sobre el flujo del año T. Y el payback del flujo del accionista se calcula aparte: da {pb(c.accionista.payback)} el simple y {pb(c.accionista.paybackDesc)} el descontado.
+</Atencion>
+
+<FlujoDiagrama
+	flujos={c.puro.r.flujo.map((v) => Math.round(v))}
+	titulo="Flujo de fondos puro"
+	ancho={640}
+	alto={240}
+	caption="El año 5 concentra la venta de la línea y el recupero del capital de trabajo. El año 2 es negativo por la compra del módulo."
+/>
+
+## Conclusión del caso
+
+El proyecto es conveniente: el **VAN puro** es positivo ({money(c.puro.van)}) y la TIR ({pct(c.puro.tir, 2)}) supera la tasa de corte. El préstamo **suma valor** ({money(c.apalancamiento)}) porque, después de impuestos, cuesta menos que el {pct(d.k, 0)}. La recuperación es lenta (más de tres años, y más de cuatro con el payback descontado), en buena parte porque el año 2 se lleva la compra del módulo.
+
+## Lista para leer un enunciado
+
+Antes de armar el flujo conviene subrayar estas frases, que cambian el cálculo:
+
+| Si el enunciado dice… | Qué hacer |
+| --- | --- |
+| «IVA incluido» | Dividir por 1,21 (o por 1,105 si la alícuota es 10,5%). El flujo va sin IVA, también en las inversiones. |
+| «La empresa proyecta utilidades» | Un resultado negativo genera impuesto negativo: es un ahorro del año. |
+| «Proyecta quebranto», o es una empresa nueva | Sin impuesto en el año de la pérdida; el quebranto se descuenta de las utilidades siguientes. |
+| Un estudio o un activo «ya pagado», «comprado hace N años» | Es un **costo hundido**: su compra no entra en el flujo. |
+| Un activo o espacio propio «que podría alquilarse o venderse» | Entra su **costo de oportunidad**: el alquiler o la venta a la que se renuncia. |
+| «Cargas sociales del X%» | Se suman al sueldo bruto. Si dice que están «incluidas en el monto», no se vuelven a sumar. |
+| Sueldos «mensuales» o «a mes vencido» | Doce sueldos más el SAC (13 por año) con cargas; en la tabla del KT, se pagan el mes siguiente. |
+| Sueldos «de bolsillo» o «netos» | Son lo que cobra el empleado: antes de sumar las cargas hay que llevarlos al bruto. |
+| «Merma» o «desperdicio» | Comprar más material: dividir por (1 − m) si se pierde parte de lo que entra; multiplicar por (1 + m) si se pide un m% adicional. |
+| «Stock de N meses» o «un X% adicional de materia prima» | Más compras al principio: agranda el capital de trabajo. |
+| «A comienzo del año N» | Va en el **momento N − 1** y se deprecia desde el año N. |
+| «Al final del año N» o «en el año N» | Va en el momento N. |
+| Valor de reventa «al año 10» con horizonte menor | Interpolar entre el valor de origen y el de reventa. |
+| Activo que no se vende al final | Dar de baja su valor contable como gasto no desembolsable. |
+| «Se desinvierte el X%» | Esa parte se vende: precio como ingreso afecto, su valor contable como gasto no desembolsable y, desde entonces, menos depreciación. |
+| Capacidad máxima, «módulo adicional» | Ventas = mínimo entre demanda y capacidad; la ampliación, un período antes del año que la necesita. |
+| Tasa «nominal capitalizable…» | Pasar a la tasa efectiva del período de la cuota antes de armar el préstamo ([tasas equivalentes](/cursada/tasas-equivalentes/)). |
+| Préstamo «por el X% de la inversión» | Ver si la base incluye la instalación, el IVA o el capital de trabajo. |
+| Descuentos, comisiones, Ingresos Brutos | Ver la base de cada porcentaje: venta bruta o venta neta. |
+| Forma del capital de trabajo | Meses de costo, monto dado, porcentaje del actual o condiciones comerciales: ver [Capital de trabajo en la cursada](/cursada/capital-de-trabajo/). |
+| «VAN puro» y «VAN del accionista» | Los dos a la misma tasa de corte; la diferencia es el apalancamiento. |

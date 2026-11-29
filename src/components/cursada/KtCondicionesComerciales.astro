@@ -1,0 +1,269 @@
+---
+/**
+ * Interactivo: capital de trabajo con condiciones comerciales. Se cambian la
+ * cobranza (contado, 30 y 60 días), el plazo de los proveedores de materiales
+ * y los meses de stock que se compran antes de arrancar, y se redibuja la
+ * tabla mensual con su déficit acumulado máximo, que es el capital de trabajo.
+ */
+import { ktMensual, ktDominio, ktSVG, type CondicionesKT } from '../../lib/cursada-practica';
+import { acc, num, pct } from '../../lib/format';
+
+interface Props {
+	base: CondicionesKT;
+	caption?: string;
+}
+const { base, caption } = Astro.props;
+const dominio = ktDominio(base);
+const res = ktMensual(base);
+const contado = Math.round(base.cobro[0] * 100);
+const a30 = Math.round(base.cobro[1] * 100);
+const a60 = 100 - contado - a30;
+const dias = (p: number) => (p === 0 ? 'Contado' : `${p * 30} días`);
+const meses = (k: number) => (k === 0 ? 'Sin stock' : k === 1 ? '1 mes' : `${k} meses`);
+---
+
+<kt-condiciones
+	class="viz not-content"
+	data-base={JSON.stringify(base)}
+	data-dominio={JSON.stringify(dominio)}
+	data-referencia={res.maximo}
+>
+	<div class="viz-controls kt-rangos">
+		<label>
+			Cobro al contado
+			<input type="range" data-k="contado" min="0" max="100" step="5" value={contado} aria-valuetext={`${contado}%`} />
+			<output data-out="contado" class="num">{contado}%</output>
+		</label>
+		<label>
+			Cobro a 30 días
+			<input type="range" data-k="a30" min="0" max="100" step="5" value={a30} aria-valuetext={`${a30}%`} />
+			<output data-out="a30" class="num">{a30}%</output>
+		</label>
+		<p class="kt-resto">Cobro a 60 días (el resto): <strong data-out="a60" class="num">{a60}%</strong></p>
+	</div>
+	<div class="viz-controls">
+		<label>
+			Pago a proveedores de materiales
+			<select data-k="plazo">
+				{[0, 1, 2, 3].map((p) => <option value={p} selected={p === base.plazoProveedores}>{dias(p)}</option>)}
+			</select>
+		</label>
+		<label>
+			Stock comprado antes de arrancar
+			<select data-k="stock">
+				{[0, 1, 2].map((k) => <option value={k} selected={k === base.stockMeses}>{meses(k)}</option>)}
+			</select>
+		</label>
+	</div>
+	<ul class="viz-legend">
+		<li><span class="viz-key s-in"></span>Cobranzas del mes</li>
+		<li><span class="viz-key s-out"></span>Pagos del mes</li>
+		<li><span class="viz-key s-1"></span>Saldo acumulado</li>
+		<li><span class="viz-key s-muted"></span>Déficit máximo (KT)</li>
+	</ul>
+	<div class="viz-plot kt-plot" data-plot set:html={ktSVG(res, dominio)} />
+	<dl class="viz-readout" aria-live="polite">
+		<div><dt>Capital de trabajo (déficit máximo)</dt><dd data-o="kt">{num(res.maximo)}</dd></div>
+		<div><dt>Mes del déficit máximo</dt><dd data-o="mes">{res.mesMax}</dd></div>
+		<div><dt>KT / ventas del año</dt><dd data-o="ratio">{pct(res.ratio, 2)}</dd></div>
+		<div><dt>Diferencia con el caso</dt><dd data-o="dif">0</dd></div>
+	</dl>
+	<details class="viz-detalle">
+		<summary>Ver la tabla mes a mes</summary>
+		<div class="mini-wrap">
+			<table class="mini num">
+				<thead><tr><th>Mes</th><th>Cobranzas</th><th>Pagos</th><th>Saldo</th><th>Saldo acumulado</th></tr></thead>
+				<tbody data-filas>
+					{
+						res.filas.map((f) => (
+							<tr class:list={{ max: res.maximo > 0 && f.mes === res.mesMax }}>
+								<td>{f.mes}</td>
+								<td>{num(f.cobranzas)}</td>
+								<td>{acc(-f.egresos)}</td>
+								<td>{acc(f.saldo)}</td>
+								<td>{acc(f.acumulado)}</td>
+							</tr>
+						))
+					}
+				</tbody>
+			</table>
+		</div>
+	</details>
+	<p class="viz-caption">
+		{
+			caption ??
+				'Con los controles en su posición inicial se ve el año 1 del caso. El mes 0 es el momento previo al arranque, cuando se compra el stock. Lo que vence después del mes 12 queda fuera de la tabla.'
+		}
+	</p>
+</kt-condiciones>
+
+<script>
+	import { ktMensual, ktSVG, ktAria, type CondicionesKT, type Plazo } from '../../lib/cursada-practica';
+	import { acc, num, pct } from '../../lib/format';
+
+	const signo = (v: number) => (Math.round(v) > 0 ? `+${num(v)}` : num(v));
+
+	class KtCondiciones extends HTMLElement {
+		base!: CondicionesKT;
+		dominio!: [number, number];
+		referencia = 0;
+		width = 600;
+
+		connectedCallback() {
+			this.base = JSON.parse(this.dataset.base!);
+			this.dominio = JSON.parse(this.dataset.dominio!);
+			this.referencia = Number(this.dataset.referencia);
+			this.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-k]').forEach((el) =>
+				el.addEventListener('input', () => {
+					this.normalizar(el.dataset.k!);
+					this.render();
+				})
+			);
+			const plot = this.querySelector<HTMLElement>('[data-plot]')!;
+			new ResizeObserver(() => {
+				const w = Math.round(Math.min(720, Math.max(320, plot.clientWidth)));
+				if (Math.abs(w - this.width) > 8) {
+					this.width = w;
+					this.render();
+				}
+			}).observe(plot);
+			// El navegador puede restaurar los controles al volver a la página
+			this.normalizar('contado');
+			this.render();
+		}
+
+		/** Contado + 30 días no puede pasar de 100%: se recorta el control que no se movió. */
+		normalizar(movido: string) {
+			const contado = this.querySelector<HTMLInputElement>('[data-k="contado"]')!;
+			const a30 = this.querySelector<HTMLInputElement>('[data-k="a30"]')!;
+			const c = Number(contado.value);
+			const t = Number(a30.value);
+			if (c + t > 100) {
+				if (movido === 'a30') contado.value = String(100 - t);
+				else a30.value = String(100 - c);
+			}
+		}
+
+		render() {
+			const c = Number(this.querySelector<HTMLInputElement>('[data-k="contado"]')!.value);
+			const t = Number(this.querySelector<HTMLInputElement>('[data-k="a30"]')!.value);
+			const plazo = Number(this.querySelector<HTMLSelectElement>('[data-k="plazo"]')!.value) as Plazo;
+			const stock = Number(this.querySelector<HTMLSelectElement>('[data-k="stock"]')!.value);
+			const cond: CondicionesKT = {
+				...this.base,
+				cobro: [c / 100, t / 100, (100 - c - t) / 100, 0],
+				plazoProveedores: plazo,
+				stockMeses: stock,
+			};
+			const r = ktMensual(cond);
+			const set = (sel: string, txt: string) => (this.querySelector(sel)!.textContent = txt);
+			set('[data-out="contado"]', `${c}%`);
+			set('[data-out="a30"]', `${t}%`);
+			set('[data-out="a60"]', `${100 - c - t}%`);
+			this.querySelector('[data-k="contado"]')!.setAttribute('aria-valuetext', `${c}%`);
+			this.querySelector('[data-k="a30"]')!.setAttribute('aria-valuetext', `${t}%`);
+			set('[data-o="kt"]', num(r.maximo));
+			set('[data-o="mes"]', r.maximo > 0 ? String(r.mesMax) : '—');
+			set('[data-o="ratio"]', pct(r.ratio, 2));
+			set('[data-o="dif"]', signo(r.maximo - this.referencia));
+			this.querySelector('[data-plot]')!.innerHTML = ktSVG(r, this.dominio, this.width);
+			this.querySelector('svg')?.setAttribute('aria-label', ktAria(r));
+			this.querySelector('[data-filas]')!.innerHTML = r.filas
+				.map(
+					(f) =>
+						`<tr${r.maximo > 0 && f.mes === r.mesMax ? ' class="max"' : ''}><td>${f.mes}</td><td>${num(f.cobranzas)}</td><td>${acc(-f.egresos)}</td><td>${acc(f.saldo)}</td><td>${acc(f.acumulado)}</td></tr>`
+				)
+				.join('');
+		}
+	}
+	customElements.define('kt-condiciones', KtCondiciones);
+</script>
+
+<style>
+	kt-condiciones {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+	.kt-rangos {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0.5rem;
+	}
+	.kt-rangos label {
+		display: grid;
+		grid-template-columns: minmax(9rem, 1fr) minmax(8rem, 14rem) 3.5rem;
+		align-items: center;
+		gap: 0.75rem;
+		font-size: 0.875rem;
+	}
+	.kt-rangos input[type='range'] {
+		width: 100%;
+		max-width: none;
+	}
+	.kt-resto {
+		margin: 0;
+		font-size: 0.875rem;
+		color: var(--text-2);
+	}
+	@media (max-width: 40rem) {
+		.kt-rangos label {
+			grid-template-columns: 1fr 3.5rem;
+		}
+		.kt-rangos input[type='range'] {
+			grid-column: 1 / -1;
+			grid-row: 2;
+		}
+	}
+	.kt-plot {
+		cursor: default;
+		touch-action: auto;
+	}
+	.kt-plot :global(.kt-col) {
+		opacity: 0.85;
+	}
+	.kt-plot :global(.kt-max) {
+		stroke-dasharray: 5 4;
+	}
+	.kt-plot :global(.kt-label) {
+		font-weight: 650;
+		paint-order: stroke fill;
+		stroke: var(--sl-color-black);
+		stroke-width: 4px;
+		stroke-linejoin: round;
+	}
+	.viz-detalle {
+		margin-top: 0.75rem;
+		font-size: 0.875rem;
+	}
+	.viz-detalle summary {
+		cursor: pointer;
+		color: var(--sl-color-text-accent);
+		font-weight: 600;
+	}
+	.mini-wrap {
+		overflow-x: auto;
+	}
+	.mini {
+		border-collapse: collapse;
+		margin-top: 0.5rem;
+		width: 100%;
+		font-variant-numeric: tabular-nums;
+	}
+	.mini :global(th),
+	.mini :global(td) {
+		padding: 0.3rem 0.6rem;
+		text-align: right;
+		border-bottom: 1px solid var(--sl-color-hairline-light);
+		white-space: nowrap;
+	}
+	.mini thead :global(th) {
+		color: var(--text-2);
+		font-weight: 600;
+	}
+	.mini :global(tr.max td) {
+		font-weight: 700;
+		background: var(--highlight-bg);
+	}
+</style>
