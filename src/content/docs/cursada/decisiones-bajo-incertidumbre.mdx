@@ -1,0 +1,187 @@
+---
+title: Decisiones bajo incertidumbre
+description: Cómo clasifica la cátedra las situaciones de decisión y cómo se elige entre alternativas cuando no se conocen las probabilidades, con los criterios de Laplace, Wald, maximax, Hurwicz y Savage.
+sidebar:
+  label: Decisiones bajo incertidumbre
+---
+
+import Nota from '../../../components/content/Nota.astro';
+import Definicion from '../../../components/content/Definicion.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Resultado from '../../../components/content/Resultado.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import Puente from '../../../components/content/Puente.astro';
+import IncertidumbreHurwicz from '../../../components/cursada/IncertidumbreHurwicz.astro';
+import { matrizInflacion as mi } from '../../../data/cursada-valuacion';
+import { laplace, minimos, maximos, arrepentimiento, savage, mejores, tramosHurwicz } from '../../../lib/cursada-valuacion';
+import { num } from '../../../lib/format';
+
+export const lp = laplace(mi.r);
+export const mn = minimos(mi.r);
+export const mx = maximos(mi.r);
+export const ar = arrepentimiento(mi.r);
+export const sv = savage(mi.r);
+export const umbral = tramosHurwicz(mi.r)[1].desde;
+export const elige = (vals, sentido = 'max') => mejores(vals, sentido).map((k) => mi.alternativas[k]).join(' = ');
+
+<Nota titulo="Complemento de la cursada">
+El libro distingue [riesgo e incertidumbre](/riesgo/analisis-de-riesgo/) y trata el riesgo con distribuciones de probabilidad, árboles de decisión y simulación. La cátedra agrega una clasificación de las situaciones de decisión y los criterios clásicos para elegir cuando las probabilidades **no se conocen**, que el libro no desarrolla.
+</Nota>
+
+## Certeza, riesgo, incertidumbre y conflicto
+
+Según cuánto se sepa de lo que puede pasar, la cátedra distingue cuatro situaciones:
+
+| Categoría | Qué se conoce | Consecuencias |
+| --- | --- | --- |
+| **Certeza** | Cada decisión tiene un único resultado posible | Deterministas |
+| **Riesgo** | Los eventos futuros, su magnitud y sus probabilidades | Probabilísticas |
+| **Incertidumbre** | Los eventos futuros, pero no sus probabilidades | Desconocidas |
+| **Conflicto** | Los resultados dependen de lo que haga un oponente | Influidas por el oponente |
+
+<Definicion termino="Certeza">
+Una decisión que, tomada, genera siempre el mismo resultado. El resultado real coincide con el esperado, y una buena decisión lleva sin ambigüedad a un buen resultado.
+</Definicion>
+
+<Definicion termino="Riesgo">
+Cada alternativa puede dar varios resultados, y se conocen de antemano los eventos posibles, su efecto sobre la inversión y la probabilidad de cada uno. Se elige la alternativa de mayor valor esperado.
+</Definicion>
+
+<Definicion termino="Incertidumbre">
+Se conocen los eventos que pueden ocurrir (su magnitud puede conocerse o no), pero no sus probabilidades, que tampoco se pueden estimar con frecuencias pasadas.
+</Definicion>
+
+El **conflicto** es el terreno de la teoría de juegos y no se desarrolla en la cursada. En la evaluación de proyectos, las fuentes de incertidumbre más comunes son el monto de la inversión, los costos de operación y los ingresos por ventas, y conviene distinguir las que dependen del propio proyecto de las que vienen del medio en que funciona, aunque en la práctica suelen actuar juntas.
+
+<Puente titulo="La incertidumbre en el libro y en la cátedra">
+Para el libro, bajo incertidumbre ni siquiera se sabe a qué escenarios puede enfrentarse el proyecto. Para la cátedra, en cambio, los escenarios **sí** se conocen y lo que falta son sus probabilidades: es la situación en la que se aplican los criterios de esta página. La cátedra también señala que la incertidumbre puede convertirse en riesgo asignando probabilidades *a priori*, que es justamente lo que hace el criterio de Laplace.
+</Puente>
+
+## La matriz de decisión
+
+Los criterios trabajan sobre una **matriz de decisión**: en las filas, las **alternativas** (acciones posibles); en las columnas, los **estados de la naturaleza** (escenarios que el decisor no controla); en cada celda, el **resultado** de la alternativa si ocurre ese estado.
+
+<Ejemplo titulo="Tres proyectos y la inflación del año próximo">
+
+El VAN de tres proyectos alternativos depende de cómo se comporte la inflación del año próximo. Hay tres escenarios posibles, pero no hay forma de asignarles probabilidades:
+
+<Tabla
+	primera="Proyecto"
+	columnas={mi.estados}
+	contable={false}
+	filas={mi.r.map((f, i) => ({ label: mi.alternativas[i], valores: f }))}
+	nota="Resultados en VAN. Ningún proyecto es el mejor en todos los escenarios: A gana si sube la inflación, B si se mantiene y C si baja."
+/>
+
+Todos los criterios que siguen se aplican sobre esta matriz.
+
+</Ejemplo>
+
+## Criterio de Laplace
+
+Quien ignora por completo cuál de los estados va a ocurrir no tiene razones para considerar uno más probable que otro: los trata a todos como **igualmente probables** y elige la alternativa de mayor promedio.
+
+<Formula id="cu-va-laplace" />
+
+<Tabla
+	primera="Proyecto"
+	columnas={[...mi.corto, 'Promedio']}
+	contable={false}
+	decimales={2}
+	resaltarCol={3}
+	filas={mi.r.map((f, i) => ({ label: mi.alternativas[i], valores: [num(f[0]), num(f[1]), num(f[2]), lp[i]] }))}
+/>
+
+<Resultado etiqueta="Laplace" valor={`Se elige ${elige(lp)}`} nota={`Promedio de ${num(lp[1], 2)}, apenas por encima de los ${num(lp[0])} de A. La cátedra lo redondea a 63.`} />
+
+El criterio depende de cómo se definan los estados: si un escenario se partiera en dos, pasaría a pesar el doble.
+
+## Criterio de Wald (maximin)
+
+A cada alternativa se le asigna como nivel de seguridad su **peor resultado**, y se elige la que tiene el mejor de esos peores resultados.
+
+<Formula id="cu-va-wald" />
+
+Los peores resultados son {num(mn[0])} para A, {num(mn[1])} para B y {num(mn[2])} para C: se elige **{elige(mn)}**.
+
+Es un criterio muy conservador, que refleja la aversión al riesgo: busca que la peor pérdida posible sea lo menor posible. Su defecto es mirar solo el riesgo de pérdida, por lo que puede dejar pasar buenas oportunidades de ganancia.
+
+## Criterio maximax
+
+Es la actitud opuesta: se mira el **mejor resultado** de cada alternativa y se elige el mayor.
+
+<Formula id="cu-va-maximax" />
+
+Los mejores resultados son {num(mx[0])}, {num(mx[1])} y {num(mx[2])}: se elige **{elige(mx)}**. Es demasiado optimista, porque no tiene en cuenta las posibles pérdidas ni la aversión al riesgo.
+
+## Criterio de Hurwicz
+
+Combina el peor y el mejor resultado de cada alternativa con un factor $$\theta$$ entre 0 y 1, al que la cátedra llama **índice de pesimismo relativo**: cuanto mayor es $$\theta$$, más peso tiene el peor resultado.
+
+<Formula id="cu-va-hurwicz" />
+
+Con los datos del ejemplo, el H de cada proyecto es una recta en $$\theta$$:
+
+$$
+\begin{aligned}
+H(A) &= 20\,\theta + 106\,(1 - \theta) = 106 - 86\,\theta \\
+H(B) &= 30\,\theta + 100\,(1 - \theta) = 100 - 70\,\theta \\
+H(C) &= 20\,\theta + 80\,(1 - \theta) = 80 - 60\,\theta
+\end{aligned}
+$$
+
+- Con $$\theta = 0$$ (optimismo completo) el criterio es el **maximax** y se elige A.
+- Con $$\theta = 1$$ (pesimismo completo) es el de **Wald** y se elige B.
+- A y B empatan cuando $$106 - 86\,\theta = 100 - 70\,\theta$$, es decir, en $$\theta = 6/16 =$$ {num(umbral, 3)}. Con menos pesimismo conviene A; con más, B.
+- C nunca se elige: para cualquier $$\theta$$ entre 0 y 1, $$100 - 70\,\theta$$ supera a $$80 - 60\,\theta$$.
+
+El problema es fijar $$\theta$$: es subjetivo, cambia de persona a persona y depende de su actitud frente al riesgo (su curva de utilidad).
+
+<Atencion titulo="θ de pesimismo o α de optimismo">
+Muchos textos escriben el criterio con un **coeficiente de optimismo** $$\alpha$$ que multiplica al **máximo**: $$H = \alpha\,\max + (1 - \alpha)\,\min$$. Es el mismo criterio con $$\alpha = 1 - \theta$$. Antes de calcular, conviene revisar qué índice da el enunciado: un pesimismo de 0,3 equivale a un optimismo de 0,7.
+</Atencion>
+
+### Interactivo: el θ que cambia la decisión
+
+El gráfico muestra la recta H de cada proyecto. Al mover $$\theta$$ se ve qué proyecto queda arriba y, marcados con líneas punteadas, los valores de $$\theta$$ donde cambia la elección. Las celdas de la matriz se pueden modificar para probar otros casos; la tabla de abajo muestra qué elige cada criterio con esos datos.
+
+<IncertidumbreHurwicz />
+
+## Criterio de Savage (minimax de arrepentimiento)
+
+Es un refinamiento del criterio de Wald. En lugar de mirar los resultados, mira la **pérdida de oportunidad** (o arrepentimiento): cuánto se deja de ganar, en cada estado, por no haber elegido la mejor alternativa para ese estado.
+
+<Formula id="cu-va-savage" />
+
+La matriz de arrepentimiento se arma **por columnas**: en cada estado se toma el mejor resultado y se le resta el de cada alternativa. Si ocurre E1 y se eligió A, no se pierde nada; si se eligió B, se pierden $$106 - 60 = 46$$; si se eligió C, $$106 - 20 = 86$$.
+
+<Tabla
+	primera="Proyecto"
+	columnas={[...mi.corto, 'Máxima pérdida']}
+	contable={false}
+	resaltarCol={3}
+	filas={ar.map((f, i) => ({ label: mi.alternativas[i], valores: [...f, sv[i]] }))}
+	nota={`Mejor resultado de cada estado: ${mi.corto.map((e, j) => `${e} = ${num(Math.max(...mi.r.map((f) => f[j])))}`).join(', ')}.`}
+/>
+
+<Resultado etiqueta="Savage" valor={`Se elige ${elige(sv, 'min')}`} nota="Es el proyecto cuya máxima pérdida de oportunidad (50) es la menor." />
+
+## Qué elige cada criterio
+
+| Criterio | Actitud | Elige |
+| --- | --- | --- |
+| Laplace | Neutral: todos los estados pesan igual | {elige(lp)} |
+| Wald (maximin) | Pesimista | {elige(mn)} |
+| Maximax | Optimista | {elige(mx)} |
+| Hurwicz | Intermedia, según $$\theta$$ | A si $$\theta$$ es menor que {num(umbral, 3)}; B si es mayor |
+| Savage | Minimiza el arrepentimiento | {elige(sv, 'min')} |
+
+Ningún criterio es el correcto: cada uno representa una actitud distinta frente al riesgo, y la elección depende del decisor. En el ejemplo, B gana con casi todos los criterios, lo que lo hace una elección **robusta**: no es el mejor en ningún escenario extremo, pero nunca es muy malo. C, en cambio, solo conviene si se está seguro de que la inflación va a bajar.
+
+## Cuando sí hay probabilidades
+
+Si las probabilidades se conocen o se pueden estimar, la situación pasa a ser de **riesgo**, y el criterio es el valor esperado: es lo que hacen el [árbol de decisión](/riesgo/analisis-de-riesgo/metodos/#árbol-de-decisión) y la [sensibilización probabilística](/riesgo/analisis-de-riesgo/medicion/#sensibilización-probabilística), que agrega la varianza del VAN y la probabilidad de que sea positivo.
+
+La cátedra presenta además los **modelos de simulación** de Hertz y de Monte Carlo, que construyen la distribución de probabilidad del VAN o de la TIR a partir de las distribuciones de las variables que intervienen. Hertz propone desagregar el proyecto en nueve factores: del mercado (tamaño, precio de venta, tasa de crecimiento y participación), de la inversión (inversión requerida y valor de recupero) y de los costos (operativos, fijos y vida útil de los equipos). A cada uno se le asigna una distribución, se sortea una combinación, se calcula el VAN y el proceso se repite muchas veces. Cuanto más se desagrega, más fino es el análisis, pero también más costoso. Es la simulación que el libro desarrolla en el [modelo multidimensional](/riesgo/analisis-de-sensibilidad/bidimensional-y-multidimensional/#modelo-multidimensional-y-simulación-de-monte-carlo).

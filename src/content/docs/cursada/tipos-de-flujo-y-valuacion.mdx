@@ -1,0 +1,314 @@
+---
+title: Tipos de flujo y valuación de empresas
+description: Cómo se arman el free cash flow, el capital cash flow y el flujo del accionista a partir del EBIT, qué tasa va con cada uno y cómo se valúa una empresa por flujos descontados, múltiplos y Q de Tobin.
+sidebar:
+  label: Tipos de flujo y valuación
+---
+
+import Nota from '../../../components/content/Nota.astro';
+import Definicion from '../../../components/content/Definicion.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Resultado from '../../../components/content/Resultado.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import Puente from '../../../components/content/Puente.astro';
+import ValuacionMapaFlujos from '../../../components/cursada/ValuacionMapaFlujos.astro';
+import { valuacion as v, dcf, multiplos as mu, tobin, gananciaEconomica as ge, airTouch as at } from '../../../data/cursada-valuacion';
+import { discountFactor } from '../../../lib/finance';
+import { num, pct } from '../../../lib/format';
+
+export const accionesAT = (at.ofertaFinal * 1000) / at.compra;
+export const premioTotalAT = Math.round((accionesAT * at.premioCompra) / 100) * 100;
+
+<Nota titulo="Complemento de la cursada">
+El libro arma dos flujos, el del [proyecto puro](/estudio-financiero/flujos-de-caja/estructura/) y el del [inversionista](/estudio-financiero/flujos-de-caja/flujo-del-inversionista/), y explica qué tasa corresponde a cada uno. La cátedra trabaja con tres tipos de flujo, con sus nombres en inglés, y los usa también para valuar empresas en marcha. Esta página relaciona los dos enfoques y resume los métodos de valuación que se ven en clase.
+</Nota>
+
+## Un mismo flujo, tres formas de repartirlo
+
+El flujo de caja proyectado de una empresa es uno solo, y lo habitual es armarlo a partir del **EBIT**, el resultado operativo antes de intereses e impuestos. Lo que distingue a los tres tipos de flujo es **para quién** se mide: eso define qué impuesto se resta y si se incluyen o no los movimientos de la deuda.
+
+Los tres comparten un tronco común:
+
+1. Al EBIT se le suman las depreciaciones y amortizaciones, que no son salidas de caja. Así se llega al [EBITDA](/estudio-financiero/flujos-de-caja/ebitda/).
+2. Se descuentan los aumentos del capital de trabajo: más cuentas por cobrar e inventarios restan; más cuentas por pagar suman.
+3. Se restan las inversiones en activo fijo (**CAPEX**).
+
+El resultado es el **flujo operativo antes de impuestos**. Desde ahí, cada flujo sigue su propio camino.
+
+### Free cash flow (FCF)
+
+<Definicion termino="Free cash flow (flujo de fondos libre)">
+El flujo que generan los activos, sin importar cómo se financian. Se le resta el impuesto que pagaría la empresa **si no tuviera deuda**, es decir, el impuesto sobre el EBIT.
+</Definicion>
+
+<Formula id="cu-va-fcf" />
+
+### Capital cash flow (CCF)
+
+<Definicion termino="Capital cash flow">
+Lo que reciben, juntos, los accionistas y los acreedores. Se le resta el impuesto que **efectivamente se paga**, calculado después de deducir los intereses. Por eso supera al FCF exactamente en el ahorro fiscal de los intereses.
+</Definicion>
+
+<Formula id="cu-va-ccf" />
+
+### Equity cash flow (ECF) o flujo del accionista
+
+<Definicion termino="Flujo del accionista">
+Lo que queda para los dueños después de atender la deuda: al CCF se le restan los intereses y las amortizaciones de deuda, y se le suma la deuda nueva. Es lo máximo que la empresa podría repartir como dividendos.
+</Definicion>
+
+<Formula id="cu-va-ecf" />
+
+<ValuacionMapaFlujos />
+
+<Nota titulo="El impuesto de las ramas CCF y ECF">
+En el esquema de la cátedra ese impuesto figura como «utilidad neta × t». Se refiere a la utilidad neta de intereses y **antes** de impuestos: (EBIT − intereses) × t. En el ejemplo, 30 × 40% = 12.
+</Nota>
+
+## Qué tasa va con cada flujo
+
+Cada flujo se descuenta a la tasa que exigen quienes lo reciben:
+
+| Flujo | Para quién | Tasa de descuento | Qué valor da |
+| --- | --- | --- | --- |
+| **FCF** | Los activos, como si no hubiera deuda | **WACC después de impuestos** | Valor de la empresa, $$V$$ |
+| **CCF** | Accionistas y acreedores | **WACC antes de impuestos** | Valor de la empresa, $$V$$ |
+| **ECF** | Accionistas | **Ke**, la rentabilidad exigida al patrimonio | Valor del patrimonio, $$E$$ |
+
+El ahorro fiscal de los intereses tiene que aparecer **una sola vez**. En el FCF no está en el flujo (el impuesto se calcula como si no hubiera deuda), así que entra por la tasa: el WACC usa el costo de la deuda después de impuestos, $$K_d(1-t)$$. En el CCF el ahorro ya está en el flujo, y por eso la tasa no lleva el factor $$(1 - t)$$. Es la misma regla del libro: [en la tasa o en el flujo, nunca en los dos](/evaluacion/costo-de-capital/costo-de-la-deuda/#dos-condiciones-para-el-ahorro-tributario).
+
+<Formula id="cu-va-wacc-bt" />
+
+Si los flujos son constantes y perpetuos, cada valor es el flujo dividido por su tasa, y los tres caminos tienen que llegar al mismo lugar:
+
+<Formula id="cu-va-tres-caminos" />
+
+## El ejemplo de la cátedra: V = 220 por todos los caminos
+
+<Ejemplo titulo="Empresa con EBIT de 40 y una deuda de 100">
+
+Una empresa tiene un EBIT de {num(v.entrada.ebit)} y paga {num(v.entrada.intereses)} de intereses por una deuda al {pct(v.kd, 0)}, es decir, una deuda de {num(v.d)}. El impuesto a las ganancias es del {pct(v.entrada.t, 0)}. Las depreciaciones ({num(v.entrada.depreciacion)}) son iguales al CAPEX, el capital de trabajo no cambia y la deuda se mantiene: los flujos son perpetuos y constantes. En el mercado, la tasa libre de riesgo es del {pct(v.rf, 0)}, el retorno del mercado del {pct(v.rm, 0)} y la beta de la acción, {num(v.betaE, 2)}.
+
+**Paso 1. Los tres flujos.** Parten del mismo flujo operativo antes de impuestos, {num(v.operativoAntes)}:
+
+<Tabla
+	primera="Concepto"
+	columnas={['FCF', 'CCF', 'ECF']}
+	filas={[
+		{ label: 'Flujo operativo antes de impuestos', valores: [v.operativoAntes, v.operativoAntes, v.operativoAntes] },
+		{ label: 'Impuesto', valores: [-v.impuestoSinDeuda, -v.impuestoPagado, -v.impuestoPagado] },
+		{ label: 'Intereses', valores: [null, null, -v.entrada.intereses] },
+		{ label: 'Deuda nueva menos amortizaciones', valores: [null, null, v.entrada.variacionDeuda] },
+		{ label: 'Flujo', valores: [v.fcf, v.ccf, v.ecf], tipo: 'total' },
+	]}
+	nota="El FCF paga el impuesto sobre el EBIT (40 × 40%); los otros dos, sobre el EBIT menos los intereses (30 × 40%)."
+/>
+
+**Paso 2. El valor del patrimonio con el ECF.** La rentabilidad exigida por el accionista sale del CAPM:
+
+$$
+K_e = 5\% + 1{,}66 \times (11\% - 5\%) = 14{,}96\% \approx 15\%
+$$
+
+$$
+E = \frac{ECF}{K_e} = \frac{18}{0{,}15} = 120
+$$
+
+Con la deuda de {num(v.d)}, el valor de la empresa es $$V = E + D = 120 + 100 = 220$$. Las proporciones a valores de mercado son $$E/V$$ = {pct(v.e / v.v, 2)} y $$D/V$$ = {pct(v.d / v.v, 2)}.
+
+**Paso 3. El valor de la empresa con el FCF.**
+
+$$
+WACC = 10\% \times (1 - 0{,}40) \times \frac{100}{220} + 15\% \times \frac{120}{220} = 10{,}91\%
+$$
+
+$$
+V = \frac{FCF}{WACC} = \frac{24}{0{,}1091} = 220
+$$
+
+**Paso 4. El valor de la empresa con el CCF.**
+
+$$
+WACC_{bt} = 10\% \times \frac{100}{220} + 15\% \times \frac{120}{220} = 12{,}73\%
+$$
+
+$$
+V = \frac{CCF}{WACC_{bt}} = \frac{28}{0{,}1273} = 220
+$$
+
+<Resultado etiqueta="Valor de la empresa" valor={`V = ${num(v.vFcf)} por el FCF, ${num(v.vCcf)} por el CCF y ${num(v.e)} + ${num(v.d)} por el ECF`} nota={`WACC ${pct(v.wacc, 2)}, WACC antes de impuestos ${pct(v.waccBt, 2)} y Ke ${pct(v.ke, 0)}.`} />
+
+**Un cuarto camino: el VAN ajustado.** Se valúa la empresa como si no tuviera deuda y se le suma el valor actual del ahorro fiscal. Con deuda perpetua, la tasa sin deuda que es coherente con estos datos es {pct(v.ku, 2)}, y el ahorro fiscal ({num(v.ahorroFiscal)} por año) se descuenta a la tasa de la deuda:
+
+$$
+V = \frac{FCF}{k_u} + \frac{I\,t}{K_d} = \frac{24}{0{,}1333} + \frac{4}{0{,}10} = 180 + 40 = 220
+$$
+
+<Nota titulo="Dos detalles del material de la cátedra">
+- Con β = 1,66 el CAPM da {pct(v.keExacto, 2)}. La cátedra redondea a 15%, y con ese valor los caminos cierran exactamente en 220.
+- En la última fórmula, la diapositiva divide **26** por el WACC antes de impuestos. El CCF de su propia tabla es **28**, que es el que da 220 (con 26 daría {num(26 / v.waccBt)}).
+</Nota>
+
+<Atencion titulo="Las ponderaciones dependen del resultado">
+Los pesos del WACC son valores de **mercado**, y el valor de mercado del patrimonio es justamente lo que se quiere calcular. En el ejemplo el círculo se corta calculando primero E con el flujo del accionista. En la práctica se usa la cotización de las acciones, si la empresa cotiza, o una estructura de capital objetivo.
+</Atencion>
+
+</Ejemplo>
+
+<Puente titulo="Los mismos flujos con los nombres del libro">
+- El **FCF** es el flujo del [proyecto puro](/estudio-financiero/flujos-de-caja/estructura/): sin préstamo ni intereses. El libro lo descuenta a la tasa exigida a los activos o, si la estructura de deuda es óptima y permanente, al costo promedio ponderado.
+- El **ECF** es el flujo del [inversionista](/estudio-financiero/flujos-de-caja/flujo-del-inversionista/), que el libro descuenta a la tasa exigida al patrimonio.
+- El camino del **VAN ajustado** (APV, *adjusted present value*) es el [VAN ajustado](/evaluacion/criterios/van-y-tir-ajustados/) del libro: proyecto puro más el valor de la deuda.
+- El **CCF** no tiene un equivalente en el libro.
+
+En los ejercicios de proyectos, la cátedra llama **VAN puro** al del flujo sin préstamo y **VAN del accionista** al del flujo con préstamo, y descuenta los dos **a la misma tasa de corte** (ver [VAN puro, VAN del accionista y apalancamiento](/cursada/creditos/#van-puro-van-del-accionista-y-apalancamiento)). En valuación de empresas, en cambio, el flujo del accionista se descuenta a Ke, como en el ejemplo y como hace el libro.
+</Puente>
+
+## Enfoque tradicional y enfoque residual
+
+Al incorporar un préstamo al análisis, la cátedra distingue dos enfoques, que equivalen a descontar el FCF o el flujo del accionista:
+
+| | Enfoque tradicional | Enfoque residual |
+| --- | --- | --- |
+| **Inversión inicial** | Todos los fondos asignados al proyecto | Solo los fondos que aportan los accionistas |
+| **Tasa** | $$k_0$$, la de la estructura de financiamiento de la empresa (WACC) | $$K_e$$, el costo del capital propio |
+| **Supuesto** | El proyecto se financia en la misma proporción y con los mismos costos que el resto de la empresa | Se busca un financiamiento específico para el proyecto |
+| **Acceso al crédito** | Ilimitado | Limitado |
+
+El tradicional corresponde al [escenario B](/evaluacion/costo-de-capital/escenarios/#b-empresa-con-estructura-de-endeudamiento-óptima) del libro, una empresa con estructura de deuda permanente; el residual, al [escenario D](/evaluacion/costo-de-capital/escenarios/#d-inversionista-particular-con-crédito-bancario), con un crédito puntual para el proyecto.
+
+## Valuación de una empresa por flujos descontados
+
+Los métodos de valuación que se ven en la cursada se pueden agrupar así:
+
+| Balance | Múltiplos | Descuento de flujos | Creación de valor | Opciones |
+| --- | --- | --- | --- | --- |
+| Valor contable, valor de liquidación | PER, EBITDA, ventas, EBIT | FCF, CCF, ECF, APV, dividendos | EVA y similares | Black-Scholes, binomial |
+
+La cursada se concentra en los **múltiplos** y el **descuento de flujos**. Para una empresa en marcha, el horizonte no termina: se proyecta en detalle un **período explícito** (en general, de cinco a diez años) y todo lo que viene después se resume en un **valor terminal** o valor continuo.
+
+<Formula id="cu-va-dcf" />
+
+El valor terminal es una perpetuidad con crecimiento constante: el mismo [modelo de Gordon](/estudio-financiero/beneficios/valores-de-desecho/#con-crecimiento-el-modelo-de-gordon) que el libro usa para el valor de desecho económico, ahora aplicado al FCF y al WACC. Sin crecimiento queda la perpetuidad simple, $$FCF/WACC$$.
+
+<Atencion titulo="Cuidados con el valor terminal">
+- El crecimiento $$g$$ tiene que ser **menor que el WACC** y razonable a largo plazo: una empresa no puede crecer para siempre más que la economía.
+- El flujo del año $$T+1$$ tiene que ser un año **normal** y coherente con ese crecimiento: crecer exige invertir, y no se puede suponer crecimiento sin CAPEX.
+- El valor terminal está ubicado en el año $$T$$: se trae a hoy con el factor de ese año, no con el de $$T+1$$.
+</Atencion>
+
+<Ejemplo titulo="Cinco años explícitos y crecimiento del 2%">
+
+Ilustración (no es un ejercicio de la cátedra): una empresa proyecta los FCF de la tabla, usa el WACC del ejemplo anterior ({pct(dcf.k, 2)}) y supone que desde el año 6 el flujo crece un {pct(dcf.g, 0)} anual.
+
+<Tabla
+	primera="Año"
+	columnas={['FCF', 'Factor de actualización', 'Valor actual']}
+	decimales={2}
+	filas={[
+		...dcf.fcf.map((f, k) => ({ label: String(k + 1), valores: [f, num(discountFactor(dcf.k, k + 1), 4), f * discountFactor(dcf.k, k + 1)] })),
+		{ label: 'Período explícito', valores: [null, null, dcf.vaExplicito], tipo: 'subtotal' },
+		{ label: 'Valor terminal (en el año 5)', valores: [dcf.vt, num(discountFactor(dcf.k, 5), 4), dcf.vaTerminal] },
+		{ label: 'Valor de la empresa', valores: [null, null, dcf.v], tipo: 'total' },
+	]}
+/>
+
+$$
+VT_5 = \frac{24 \times 1{,}02}{0{,}1091 - 0{,}02} = 274{,}78
+$$
+
+<Resultado etiqueta="Valor de la empresa y del patrimonio" valor={`EV = ${num(dcf.v, 2)}; E = ${num(dcf.v, 2)} − ${num(dcf.deudaNeta)} = ${num(dcf.patrimonio, 2)}`} nota={`El valor terminal explica el ${pct(dcf.pesoTerminal, 0)} del valor de la empresa: lo que se suponga sobre g pesa más que todo el período explícito.`} />
+
+</Ejemplo>
+
+### Valor de la empresa y valor del patrimonio
+
+<Formula id="cu-va-equity" />
+
+Descontar el FCF al WACC da el valor de **toda** la empresa, que pertenece a accionistas y acreedores. Para llegar al valor de las acciones hay que restar la deuda neta, o bien descontar directamente el flujo del accionista a Ke. Al comparar con la cotización, el valor del patrimonio es el que corresponde al precio de la acción multiplicado por la cantidad de acciones.
+
+### El modelo de dividendos
+
+El mismo [modelo de crecimiento de dividendos](/evaluacion/costo-de-capital/costo-del-patrimonio/) que sirve para estimar Ke a partir del precio sirve, despejado al revés, para estimar el precio a partir de Ke: $$P_0 = \tfrac{D_1}{K_e - g}$$. La tasa de crecimiento se estima con la historia de los dividendos o como $$g = ROE \times (1 - \text{payout})$$.
+
+## Valuación por múltiplos
+
+Los múltiplos permiten un cálculo rápido a partir de **empresas comparables**: si en una industria las empresas valen, en promedio, cierta cantidad de veces su EBITDA, se multiplica el EBITDA de la empresa que se quiere valuar por ese múltiplo. En algunos sectores son una buena aproximación; en otros, la referencia es una variable física (en la televisión por cable, la cantidad de abonados).
+
+| Basados en el mercado | Basados en la cuenta de resultados | Basados en el cash flow | Otros |
+| --- | --- | --- | --- |
+| PER, precio/valor libro, Q de Tobin | Precio/EBIT, precio/EBITDA, precio/ventas | Precio/cash flow operativo, precio/ECF, rendimiento del FCF | Cantidad de clientes o de abonados |
+
+<Formula id="cu-va-multiplos" />
+
+El **PER** (*price earning ratio*) divide el precio de la acción por el beneficio por acción de los últimos cuatro trimestres. Una acción de $100 que ganó $10 tiene un PER de {num(mu.perEjemplo)}: si el beneficio se mantuviera, el inversor tardaría {num(mu.perEjemplo)} años en recuperar lo que paga, lo que equivale a un rendimiento del {pct(1 / mu.perEjemplo, 0)} anual. Para valuar con el PER hace falta una historia del múltiplo en la industria que muestre cierta regularidad. Con un PER cercano a {num(mu.perMercado)}, una empresa con un beneficio neto de $64 millones valdría unos ${num(mu.valorPer)} millones.
+
+Los múltiplos también se pueden deducir de los fundamentos con el modelo de dividendos: sin crecimiento, el precio es el dividendo sobre Ke, y como el dividendo es el payout por el beneficio, $$PER = \tfrac{\text{payout}}{K_e}$$. En el ejemplo de V = 220 la empresa reparte todo su beneficio ({num(v.utilidadNeta)}), y su PER es $$120/18 = 1/0{,}15 =$$ {num(mu.per, 2)}. Su EV/EBITDA es $$220/50 =$$ {num(mu.evEbitda, 1)}.
+
+<Atencion titulo="EV/EBITDA da la empresa; el PER, el patrimonio">
+El EBITDA es un resultado **antes** de intereses: alcanza para pagar a acreedores y accionistas, y su múltiplo da el valor de la empresa, al que hay que restar la deuda neta. El beneficio neto es lo que queda para los accionistas: el PER da directamente el valor del patrimonio.
+</Atencion>
+
+## Q de Tobin
+
+<Formula id="cu-va-tobin" />
+
+La cátedra usa una versión rápida: el valor de mercado de los activos se estima como la perpetuidad del resultado operativo después de impuestos, $$EBIT(1-t)/WACC$$; se divide por el costo de reposición de los activos, y al restar la deuda queda el valor del patrimonio.
+
+<Ejemplo titulo="Q de Tobin con los datos del ejemplo">
+
+Con el EBIT y el WACC del ejemplo, y suponiendo que reponer los activos costaría {num(tobin.activos)}:
+
+$$
+VMA = \frac{40 \times (1 - 0{,}40)}{0{,}1091} = 220
+$$
+
+$$
+Q = \frac{220}{200} = 1{,}1
+\qquad
+ROA = \frac{24}{200} = 12\%
+$$
+
+<Resultado etiqueta="Q de Tobin" valor={num(tobin.q, 2)} nota={`Q > 1 porque el ROA (${pct(tobin.roa, 0)}) supera al WACC (${pct(v.wacc, 2)}): la empresa vale más que lo que costaría armarla de nuevo, y conviene invertir. El patrimonio vale ${num(tobin.vma)} − ${num(v.d)} = ${num(tobin.patrimonio)}.`} />
+
+</Ejemplo>
+
+## Ganancia económica (EVA)
+
+La ganancia económica mide cuánto gana la empresa por encima del mínimo que exigen sus inversores. Es la idea detrás del EVA y de los demás métodos de creación de valor.
+
+<Formula id="cu-va-ganancia-economica" />
+
+Con los mismos datos, el capital invertido es {num(ge.capital)} y rinde {pct(ge.roic, 0)} contra un WACC de {pct(v.wacc, 2)}: la ganancia económica es {num(ge.ge, 2)} por año. Valuada como perpetuidad, vale {num(ge.vaGe)}, y el valor de la empresa resulta $$200 + 20 = 220$$, el mismo que por flujos descontados. Las tres lecturas dicen lo mismo: **Q > 1, ROIC > WACC y ganancia económica positiva** son tres formas de decir que la empresa crea valor.
+
+## Valor intrínseco, de mercado, de compra y de sinergia
+
+En una adquisición conviven varias nociones de valor:
+
+<Definicion termino="Valor intrínseco">
+El de la empresa tal como está: el valor actual de sus flujos futuros con la gestión actual, sin considerar una compra o una fusión.
+</Definicion>
+
+<Definicion termino="Valor de mercado">
+La cotización. Sobre el valor intrínseco, el mercado puede agregar un premio que refleja la expectativa de que la operación se concrete.
+</Definicion>
+
+<Definicion termino="Precio de compra">
+Lo que el comprador ofrece pagar y los accionistas aceptan. Suele superar al valor de mercado.
+</Definicion>
+
+<Definicion termino="Valor de sinergia">
+El valor actual de las mejoras que produce la combinación, por encima de lo que cada empresa vale por separado. Suelen distinguirse cinco fuentes: ahorro de costos, aumento de ventas, mejora de procesos, ingeniería financiera y beneficios impositivos.
+</Definicion>
+
+<Ejemplo titulo="La compra de Air Touch">
+
+Bell Atlantic ofreció ${num(at.mercado)} por acción de Air Touch (unos US$ {num(at.ofertaInicial)}.000 millones), un premio del {pct(at.premioMercado, 0)} sobre los ${num(at.intrinseco)} a los que cotizaba la semana anterior, su valor intrínseco. Al conocerse la oferta, la acción de Air Touch **bajó** un 5%: el mercado no creyó en la operación. Vodafone ofreció más, y el acuerdo se cerró a ${num(at.compra)} por acción (unos US$ {num(at.ofertaFinal)}.000 millones), un premio de ${num(at.premioCompra)} por acción sobre el valor intrínseco. Esta vez la acción del **comprador** subió un 14%.
+
+La explicación está en las sinergias: Vodafone y Air Touch se complementaban (telefonía celular en Europa y en EE. UU., ahorro en cargos de interconexión, mismos proveedores y tecnología), y la sinergia se estimó en al menos US$ {num(at.sinergia)}.000 millones. Con unos {num(accionesAT)} millones de acciones, el premio pagado sobre el valor intrínseco fue de unos US$ {num(premioTotalAT)} millones: menor que la sinergia esperada.
+
+<Resultado etiqueta="Regla" valor="Comprar crea valor si la sinergia supera al premio pagado" nota="Lo que sobra de la sinergia después de pagar el premio es el valor que la compra agrega a los accionistas del comprador." />
+
+</Ejemplo>

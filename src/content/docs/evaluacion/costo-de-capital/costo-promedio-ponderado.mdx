@@ -21,6 +21,7 @@ import WaccChart from '../../../../components/cap16/WaccChart.astro';
 import LineaMercado from '../../../../components/cap16/LineaMercado.astro';
 import { ccppAmortizacion as c, lineaMercado as l } from '../../../../data/cap16';
 import { num, pct, money } from '../../../../lib/format';
+import { eastman, comparables } from '../../../../data/cursada-valuacion';
 
 export const filasTasa = [c.inicio, ...c.anios];
 
@@ -163,3 +164,115 @@ Se cumplen las tres condiciones:
 2. **Estructura permanente:** la deuda es de largo plazo. Si es transitoria, los ponderadores cambian cada vez que se amortiza capital hasta que la deuda se extingue y la tasa relevante pasa a ser la de los activos.
 3. **Riesgo similar:** el proyecto tiene el riesgo del negocio base de la empresa. Si no, pueden rechazarse proyectos buenos y aprobarse proyectos malos.
 </Atencion>
+
+## WACC a valores de mercado
+
+<Nota titulo="Complemento de la cursada">
+La cátedra escribe el WACC con otra notación y pone el acento en que los ponderadores se calculan a **valores de mercado**, no contables.
+</Nota>
+
+<Formula id="cu-va-wacc" />
+
+<Puente titulo="La misma fórmula con otras letras">
+Donde el libro escribe $$A = D + P$$ y pondera por $$D/A$$ y $$P/A$$, la cátedra escribe $$V = E + D$$ (valor de la empresa, patrimonio o *equity* más deuda) y pondera por $$\tfrac{E}{E + D}$$ y $$\tfrac{D}{E + D}$$. El costo del patrimonio aparece como $$R_e$$ o $$K_e$$ y el de la deuda como $$R_d$$ o $$K_d$$.
+</Puente>
+
+El valor de mercado del patrimonio es la cotización de la acción por la cantidad de acciones; el de la deuda, la cotización de los bonos (o, si no cotizan, su saldo). Usar valores de libro puede cambiar mucho los pesos, porque el patrimonio contable suele estar muy lejos de lo que el mercado paga por él.
+
+<Ejemplo titulo="Eastman Chemical">
+
+La empresa tiene {num(eastman.acciones, 2)} millones de acciones, que cotizan a ${num(eastman.precio)} (su valor de libro es de ${num(eastman.valorLibroAccion, 2)} por acción). La beta de la acción es {num(eastman.beta, 2)}, los bonos del Tesoro rinden {pct(eastman.rf, 1)} y la prima de riesgo del mercado es del {pct(eastman.prima, 1)}. El impuesto es del {pct(eastman.t, 0)}. Tiene cuatro emisiones de deuda (en millones de dólares):
+
+<Tabla
+	primera="Cupón"
+	columnas={['Valor de libro', 'Valor de mercado', 'YTM']}
+	contable={false}
+	filas={[
+		...eastman.emisiones.map((x) => ({ label: pct(x.cupon, 3), valores: [num(x.libro), num(x.mercado), pct(x.ytm, 2)] })),
+		{ label: 'Total', valores: [num(eastman.dLibro), num(eastman.d), pct(eastman.kd, 2)], tipo: 'total' },
+	]}
+	nota="La YTM del total es el promedio ponderado por el valor de mercado de cada emisión."
+/>
+
+**Paso 1. Costo del patrimonio**, con el CAPM:
+
+$$
+K_e = 4{,}5\% + 0{,}90 \times 9{,}2\% = 12{,}78\%
+$$
+
+**Paso 2. Costo de la deuda**: el rendimiento de cada emisión ponderado por su valor de mercado da {pct(eastman.kd, 2)}.
+
+**Paso 3. Estructura a valores de mercado.**
+
+$$
+E = 78{,}26 \times 58 = 4.539
+\qquad
+D = 501 + 463 + 221 + 289 = 1.474
+$$
+
+$$
+V = E + D = 4.539 + 1.474 = 6.013
+$$
+
+$$
+\frac{E}{V} = \frac{4.539}{6.013} = 75{,}49\%
+\qquad
+\frac{D}{V} = \frac{1.474}{6.013} = 24{,}51\%
+$$
+
+**Paso 4. WACC.**
+
+$$
+WACC = 12{,}78\% \times 0{,}7549 + 7{,}15\% \times (1 - 0{,}35) \times 0{,}2451 = 10{,}79\%
+$$
+
+<Resultado etiqueta="WACC" valor={pct(eastman.wacc, 2)} nota={`A valores de libro, el patrimonio sería de ${num(eastman.eLibro)} millones y la deuda pesaría ${pct(eastman.dLibro / (eastman.eLibro + eastman.dLibro), 0)} en lugar de ${pct(eastman.pesoD, 0)}.`} />
+
+<Nota>
+La resolución de la cátedra redondea los pesos a 75% y 25% e informa un WACC de 10,76%. Con esos pesos redondeados da {pct(eastman.waccPesosRedondeados, 2)}, y con los pesos exactos, {pct(eastman.wacc, 2)}: la diferencia es solo de redondeo.
+</Nota>
+
+</Ejemplo>
+
+## Empresas que no cotizan: betas de comparables
+
+Si la empresa no cotiza en bolsa, no hay una serie de precios para estimar su beta por regresión. La salida es tomar el beta de empresas **comparables** que sí cotizan, quitarle el efecto de su endeudamiento y volver a aplicarle el de la empresa que se evalúa:
+
+1. Identificar los negocios en los que opera la empresa.
+2. Buscar los betas de empresas que cotizan en esos negocios y desapalancarlos con su propia relación deuda/patrimonio.
+3. Si la empresa opera en varios negocios, promediar los betas sin deuda ponderando por las ventas de cada uno.
+4. Reapalancar el beta con la relación deuda/patrimonio objetivo de la empresa y su tasa de impuesto.
+
+<Formula id="c16-beta-sd" compacto />
+
+<Formula id="c16-beta-cd" compacto />
+
+<Ejemplo titulo="Una librería que no cotiza">
+
+Para estimar el beta de una librería que no cotiza se toman cuatro cadenas de librerías que cotizan en EE. UU. El impuesto es del {pct(comparables.t, 0)}.
+
+<Tabla
+	primera="Empresa"
+	columnas={['Beta', 'Deuda / patrimonio']}
+	contable={false}
+	filas={[
+		...comparables.empresas.map((x) => ({ label: x.nombre, valores: [num(x.beta, 1), pct(x.de, 2)] })),
+		{ label: 'Promedio', valores: [num(comparables.beta, 2), pct(comparables.de, 2)], tipo: 'total' },
+	]}
+/>
+
+$$
+\beta^{s/d} = \frac{1{,}10}{1 + (1 - 0{,}36) \times 0{,}1821} = 0{,}985 \approx 0{,}99
+$$
+
+Si la librería tiene un endeudamiento parecido al promedio, su beta es el mismo de las comparables, {num(comparables.beta, 2)}. Si su relación deuda/patrimonio objetivo es del {pct(comparables.deObjetivo, 0)}:
+
+$$
+\beta^{c/d} = 0{,}985 \times \left[1 + (1 - 0{,}36) \times 0{,}25\right] = 1{,}14
+$$
+
+<Resultado etiqueta="Beta de la librería" valor={num(comparables.betaL, 2)} nota={`Con el beta sin deuda redondeado a 0,99, como en el apunte, da ${num(comparables.betaLRedondeada, 2)}. Con ese beta se calcula Ke por el CAPM, y el WACC con la estructura objetivo.`} />
+
+</Ejemplo>
+
+La guía de ejercicios también resuelve el caso más simple: si el enunciado dice que la empresa no cotiza y no da comparables, se arma $$K_e$$ por suma de componentes (ver [la tasa de corte por suma de componentes](/evaluacion/costo-de-capital/#la-tasa-de-corte-por-suma-de-componentes)) y $$K_d$$ con el costo de sus deudas (ver [el costo de varias deudas](/evaluacion/costo-de-capital/costo-de-la-deuda/#el-costo-de-varias-deudas)).

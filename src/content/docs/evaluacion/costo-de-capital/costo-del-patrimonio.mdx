@@ -17,6 +17,7 @@ import Puente from '../../../../components/content/Puente.astro';
 import KeApalancamiento from '../../../../components/cap16/KeApalancamiento.astro';
 import { posicionApalancada as pa, kePatrimonio as kp, dividendos as dv } from '../../../../data/cap16';
 import { num, pct, money } from '../../../../lib/format';
+import { acindar, dividendosHistoricos as dh, crecimientoRoe as cr } from '../../../../data/cursada-valuacion';
 
 <Definicion termino="Capital patrimonial">
 La parte de la inversión que se financia con recursos propios. En una empresa constituida, proviene de las utilidades que se retienen en lugar de repartirlas como dividendos o de nuevos aportes de los socios.
@@ -157,6 +158,45 @@ El enunciado da un precio de $2.165, pero la fórmula del libro divide por 2.160
 </Errata>
 
 </Ejemplo>
+
+### El modelo de dividendos en la cursada
+
+<Nota titulo="Complemento de la cursada">
+La cátedra usa el mismo modelo (lo llama modelo de crecimiento de dividendos, DGM) con dos precisiones: el dividendo de la fórmula es el **del año próximo**, y la tasa de crecimiento se puede estimar de dos formas.
+</Nota>
+
+<Formula id="cu-va-dgm" />
+
+Si el enunciado informa el dividendo **pagado** el último año, $$D_0$$, primero hay que hacerlo crecer un año para obtener $$D_1$$. Usar $$D_0$$ directamente subestima el costo del patrimonio.
+
+<Ejemplo titulo="Acindar">
+
+La empresa pagó ${num(acindar.d0, 2)} de dividendo por acción el año pasado, la acción cotiza hoy a ${num(acindar.p0, 2)} y el dividendo crece a un ritmo constante del {pct(acindar.g, 0)} anual:
+
+$$
+D_1 = 2{,}86 \times 1{,}06 = 3{,}0316
+$$
+
+$$
+R_e = \frac{3{,}0316}{5{,}34} + 6\% = 56{,}77\% + 6\% = 62{,}77\%
+$$
+
+<Resultado etiqueta="Costo del patrimonio" valor={pct(acindar.ke, 2)} />
+
+<Nota>
+La diapositiva de la cátedra informa 62,82%. Con los datos del enunciado el resultado es {pct(acindar.ke, 2)}; la diferencia es menor y no cambia la conclusión.
+</Nota>
+
+</Ejemplo>
+
+La tasa de crecimiento $$g$$ se estima de dos maneras:
+
+- **Con la historia de los dividendos**, promediando los crecimientos anuales. Si el dividendo pasó de ${num(dh.dividendos[0], 2)} a ${num(dh.dividendos[1], 2)}, ${num(dh.dividendos[2], 2)}, ${num(dh.dividendos[3], 2)} y ${num(dh.dividendos[4], 2)} en cuatro años, los crecimientos fueron {dh.variaciones.map((x) => pct(x, 2)).join(', ')}, y su promedio, {pct(dh.promedio, 3)}. También pueden usarse los pronósticos de los analistas para el sector.
+- **Con los fundamentos de la empresa**: lo que crece el patrimonio depende de cuánto rinde (ROE) y de cuánto de lo ganado se reinvierte.
+
+<Formula id="cu-va-g" />
+
+Con un ROE del {pct(cr.roe, 0)} y un payout del {pct(cr.payout, 0)}, la empresa retiene la mitad de lo que gana y crece $$g = 10\% \times 0{,}5 =$$ {pct(cr.g, 0)} anual. La relación vale si los costos y gastos se mantienen como proporción de las ventas y la política de dividendos es estable.
 
 <Nota titulo="Varios métodos para lo mismo">
 Hay muchos modelos para estimar el costo del patrimonio, y el CAPM es uno de los más usados. Como parten de datos distintos (el beta del sector, la historia del mercado, el precio y los dividendos de la acción), en general no dan el mismo valor.

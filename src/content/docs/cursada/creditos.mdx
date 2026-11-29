@@ -1,6 +1,6 @@
 ---
 title: Créditos y sistemas de amortización
-description: Cómo se arma la tabla de un préstamo en los sistemas francés, alemán y americano, y cómo compararlos sin caer en el error de mirar el interés total.
+description: Cómo se arma la tabla de un préstamo en los sistemas francés, alemán y americano, cómo compararlos sin caer en el error de mirar el interés total, y qué cambian el período de gracia y el costo financiero total.
 sidebar:
   label: Créditos
 ---
@@ -16,6 +16,16 @@ import Puente from '../../../components/content/Puente.astro';
 import ComparadorCreditos from '../../../components/cursada/ComparadorCreditos.astro';
 import { tablaPrestamo } from '../../../lib/cursada';
 import { num, pct } from '../../../lib/format';
+import { annuityPV } from '../../../lib/finance';
+import { comparativa as cmp, gracia as gr, cftBancos as cft, upa } from '../../../data/cursada-valuacion';
+
+export const filasGracia = (filas) => {
+	const tot = (k) => filas.reduce((a, x) => a + x[k], 0);
+	return [
+		...filas.map((x) => ({ label: x.enGracia ? `${x.periodo} (gracia)` : String(x.periodo), valores: [x.saldoInicial, x.cuota, x.interes, x.amortizacion, x.saldoFinal] })),
+		{ label: 'Total', valores: [null, tot('cuota'), tot('interes'), tot('amortizacion'), null], tipo: 'total' },
+	];
+};
 
 export const P = 770000;
 export const I = 0.796;
@@ -96,6 +106,105 @@ La razón es simple: con interés igual a saldo × _i_, cada cuota paga justo el
 - **Según los impuestos.** Los intereses se deducen del impuesto a las ganancias. Descontado a la tasa del préstamo, el valor actual del flujo de la deuda es el valor actual de ese ahorro tributario, el **VAN de la deuda** del [VAN ajustado](/evaluacion/criterios/van-y-tir-ajustados/). Más interés significa más ahorro, por eso el americano sale primero con impuestos. Descontado al costo efectivo de la deuda, _Kd_(1 − _t_), los tres vuelven a empatar.
 - **Según la liquidez.** El alemán exige la primera cuota más alta y el americano concentra todo al final. La [capacidad de pago](/fundamentos/estudio-de-proyectos/) del proyecto puede descartar un sistema aunque su valor actual sea mejor.
 
+## Francés o alemán: el cuadro de la cátedra
+
+La cátedra compara los dos sistemas más usados con un préstamo de ${num(cmp.p)} en {cmp.n} cuotas anuales y una TEA del {pct(cmp.i, 0)}:
+
+<Tabla
+	primera="Detalle"
+	columnas={['Francés', 'Alemán']}
+	decimales={2}
+	filas={[
+		{ label: 'Total de intereses', valores: [cmp.frances.intereses, cmp.aleman.intereses] },
+		{ label: 'Primera cuota', valores: [cmp.frances.primera, cmp.aleman.primera] },
+		{ label: 'Última cuota', valores: [cmp.frances.ultima, cmp.aleman.ultima] },
+	]}
+/>
+
+Y resume sus diferencias así:
+
+| Aspecto | Francés | Alemán |
+| --- | --- | --- |
+| Mejor aprovechamiento del crédito | **Ventaja** | |
+| Conveniencia de cancelar en forma anticipada | | **Ventaja** |
+| Posibilidad de obtener un préstamo mayor | **Ventaja** | |
+| Interés de cada cuota | Baja | Baja |
+| Amortización de cada cuota | Sube | Constante |
+| Cuota | Constante | Baja |
+
+- **Aprovechamiento del crédito:** el francés devuelve poco capital al principio, así que el deudor dispone del dinero prestado durante más tiempo.
+- **Cancelación anticipada:** con el alemán, en cada momento ya se devolvió más capital y el saldo es menor; cancelar antes exige menos dinero. En el francés las primeras cuotas son casi todo interés.
+- **Préstamo mayor:** si lo que limita es la cuota que se puede pagar el primer año, el francés permite pedir más. Con una primera cuota máxima de ${num(cmp.aleman.primera)}, el alemán alcanza para ${num(cmp.p)}; el francés, para ${num(cmp.aleman.primera * annuityPV(cmp.i, cmp.n))}.
+
+Que el alemán pague menos interés total no lo hace más barato: como se vio arriba, descontadas a la tasa del préstamo, las cuotas de los dos sistemas valen lo mismo.
+
+<Nota titulo="Un desliz en el apunte de la cátedra">
+En el capítulo de financiación del apunte, el sistema francés aparece como «amortización constante». Lo constante en el francés es la **cuota**; la amortización crece. La amortización constante es la del sistema alemán, como dice el resto del material. En la misma sección, la parte de capital del alemán figura como $$AC_x = AC - I_x$$: en el alemán la amortización es siempre $$AC = P/n$$ y la cuota es $$C_x = AC + I_x$$.
+</Nota>
+
+## Período de gracia
+
+Muchos créditos para proyectos dan un **período de gracia** al comienzo, en el que no se devuelve capital. Sirve para que el proyecto empiece a pagar cuando ya genera ingresos.
+
+<Definicion termino="Período de gracia">
+Los primeros períodos de un préstamo en los que no se amortiza capital. Con **gracia parcial** se pagan los intereses; con **gracia total** no se paga nada y los intereses se suman al saldo. Terminada la gracia, el saldo se devuelve con el sistema pactado.
+</Definicion>
+
+<Formula id="cu-va-gracia" />
+
+<Ejemplo titulo="El mismo préstamo con un año de gracia">
+
+Los ${num(gr.p)} al {pct(gr.i, 0)} del cuadro anterior, ahora con {gr.g} año de gracia y después {gr.n} cuotas con el sistema francés:
+
+<Tabla titulo="Gracia parcial: se pagan los intereses" primera="Período" columnas={COLS} decimales={2} filas={filasGracia(gr.parcial)} />
+
+<Tabla titulo="Gracia total: los intereses se capitalizan" primera="Período" columnas={COLS} decimales={2} filas={filasGracia(gr.total)} nota="En la gracia total, la amortización del primer año es negativa: el saldo crece por los intereses capitalizados." />
+
+Con gracia total, el saldo al empezar a pagar es $$120.000 \times 1{,}40 = 168.000$$ y la cuota sube a {num(gr.total[1].cuota, 2)}. Descontadas al {pct(gr.i, 0)}, las dos versiones valen exactamente ${num(gr.p)}: la gracia no abarata el préstamo, solo cambia **cuándo** se paga. Lo que mejora es la liquidez de los primeros años.
+
+</Ejemplo>
+
+## Costo financiero total (CFT)
+
+La cuota pura (amortización más interés) no es todo lo que se paga. Los créditos suelen sumar otros cargos: IVA sobre los intereses, seguros (de vida, de incendio), gastos de otorgamiento y su IVA, gastos de administración o de mantenimiento de cuenta. Por eso la tasa de interés no alcanza para comparar préstamos.
+
+<Definicion termino="Costo financiero total (CFT)">
+La tasa efectiva anual que resulta de **todo** lo que el tomador recibe y paga: el monto prestado neto de los gastos iniciales, y cada cuota con sus seguros, comisiones e impuestos. Es la TIR de ese flujo, expresada como TEA.
+</Definicion>
+
+<Formula id="cu-va-cft" />
+
+<Ejemplo titulo="Dos bancos, $30.000 a diez años">
+
+Se piden ${num(cft.a.monto)} a 10 años, con cuotas mensuales y sistema francés. Los bancos ofrecen:
+
+<Tabla
+	primera="Condición"
+	columnas={['Banco A', 'Banco B']}
+	contable={false}
+	filas={[
+		{ label: 'Tasa nominal anual de interés', valores: [pct(cft.a.tna, 0), pct(cft.b.tna, 0)] },
+		{ label: 'Seguro de vida (mensual, sobre el saldo)', valores: [pct(cft.a.seguroSaldo, 2), pct(cft.b.seguroSaldo, 2)] },
+		{ label: 'Mantenimiento de cuenta', valores: ['Sin cargo', `$${num(cft.b.cargoMensual)} por mes`] },
+		{ label: 'Gastos de evaluación y tasación', valores: ['Sin cargo', `$${num(cft.b.gastosIniciales)}`] },
+		{ label: 'Cuota pura', valores: [num(cft.ra.cuotaPura, 2), num(cft.rb.cuotaPura, 2)] },
+		{ label: 'Primer pago total', valores: [num(cft.ra.primerPago, 2), num(cft.rb.primerPago, 2)] },
+		{ label: 'TEA de la tasa de interés', valores: [pct(cft.ra.teaPura, 2), pct(cft.rb.teaPura, 2)] },
+		{ label: 'Costo financiero total', valores: [pct(cft.ra.cft, 2), pct(cft.rb.cft, 2)], tipo: 'resultado' },
+	]}
+	nota="El Banco B recibe $29.000 netos de gastos y paga cada mes la cuota, el seguro sobre el saldo y el mantenimiento. El CFT es la TIR mensual de ese flujo, llevada a tasa anual."
+/>
+
+<Resultado etiqueta="Conviene el Banco A" valor={`CFT ${pct(cft.ra.cft, 2)} contra ${pct(cft.rb.cft, 2)}`} nota="El Banco B tiene la tasa de interés más baja, pero sus seguros y gastos lo hacen más caro." />
+
+La cátedra informa un CFT de 11,12% y 12,00%; la diferencia con estos valores es solo de redondeo. En el Banco A, como el seguro se cobra sobre el saldo, equivale a sumar 0,05% a la tasa mensual: $$(1 + \tfrac{0{,}10}{12} + 0{,}0005)^{12} - 1 =$$ {pct(cft.ra.cft, 2)}.
+
+</Ejemplo>
+
+<Atencion titulo="En el flujo del proyecto">
+Para evaluar un proyecto con préstamo, los gastos del crédito son flujos como cualquier otro: los gastos iniciales reducen lo que efectivamente se recibe en el momento cero, y los seguros y comisiones se suman a cada cuota (en general, como gastos deducibles). Si el VAN del flujo de la deuda se calcula con todos esos pagos, ya tiene en cuenta el CFT.
+</Atencion>
+
 ## VAN puro, VAN del accionista y apalancamiento
 
 En los ejercicios de la cátedra se calculan dos VAN **con la misma tasa de corte**: el **VAN puro**, del flujo sin préstamo, y el **VAN del accionista**, del flujo con préstamo, intereses y amortización. A la diferencia se la llama **apalancamiento financiero**: si el VAN del accionista es mayor, endeudarse conviene.
@@ -113,6 +222,30 @@ Por eso el comparador de arriba sirve para leer el apalancamiento: con la tasa p
 <Atencion titulo="El matiz del libro">
 El libro señala que con deuda el riesgo del accionista sube, y con él la tasa que exige ($$K_e$$). Por eso descuenta el flujo del inversionista a $$K_e$$ y no a la tasa del proyecto: con la misma tasa para los dos flujos, el beneficio de endeudarse queda sobrestimado. En el parcial conviene resolver con la convención de la cátedra y, si se pide justificar, mencionar este matiz. El desarrollo está en [escenarios de evaluación](/evaluacion/costo-de-capital/escenarios/).
 </Atencion>
+
+## Apalancamiento y utilidad por acción
+
+El interés de la deuda es un **costo fijo**: se paga igual si al negocio le va bien o mal. Por eso funciona como una palanca que amplifica los resultados de los accionistas, para arriba y para abajo. La cátedra lo muestra con la utilidad por acción:
+
+<Formula id="cu-va-upa" />
+
+<Ejemplo titulo="Cuatro estructuras de financiamiento y tres escenarios">
+
+Una empresa tiene activos por ${num(upa.activo)}, paga un {pct(upa.kd, 0)} de interés por su deuda y un {pct(upa.t, 0)} de impuesto. Sus acciones tienen un valor nominal de ${num(upa.vn)}, así que la cantidad de acciones depende de cuánto se financia con patrimonio. El rendimiento operativo de los activos (EBIT / activo) puede ser de −20%, +20% o +60%:
+
+<Tabla
+	primera="Deuda / patrimonio"
+	columnas={upa.rops.map((r) => `Rendimiento ${pct(r, 0)}`)}
+	decimales={2}
+	filas={upa.tabla.map((e) => ({ label: `${num(e.d * 100)}/${num((1 - e.d) * 100)} (${num(e.filas[0].acciones)} acciones)`, valores: e.filas.map((f) => f.upa) }))}
+	nota="Utilidad por acción. Con pérdida, el impuesto es negativo: se supone que la empresa tiene otras ganancias contra las que compensarla."
+/>
+
+Con un rendimiento del 20%, mayor que el 10% que cuesta la deuda, cada peso prestado deja una diferencia para el accionista y la UPA sube con el endeudamiento: de {num(upa.tabla[0].filas[1].upa, 2)} sin deuda a {num(upa.tabla[3].filas[1].upa, 2)} con 80% de deuda. Con un rendimiento negativo pasa lo contrario: la pérdida por acción se multiplica por siete. Si el rendimiento fuera exactamente igual al costo de la deuda (10%), la UPA sería la misma con cualquier estructura.
+
+</Ejemplo>
+
+Es el mismo efecto que el [apalancamiento financiero](/cursada/balance/#apalancamiento-financiero) sobre el ROE: más deuda mejora el resultado del accionista cuando el negocio rinde más que lo que cuesta la deuda, y lo empeora cuando rinde menos.
 
 ## El préstamo en el flujo de fondos
 

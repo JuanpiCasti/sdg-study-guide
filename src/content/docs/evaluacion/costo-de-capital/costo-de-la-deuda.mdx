@@ -13,6 +13,8 @@ import Puente from '../../../../components/content/Puente.astro';
 import Definicion from '../../../../components/content/Definicion.astro';
 import { escenarioD as d } from '../../../../data/cap16';
 import { num, pct } from '../../../../lib/format';
+import Nota from '../../../../components/content/Nota.astro';
+import { bono, deudasBalance, eastman } from '../../../../data/cursada-valuacion';
 
 Tanto un préstamo como un bono se devuelven en una fecha futura por un monto **mayor** que el recibido. Esa diferencia es lo que cuesta la deuda. Si se consigue un préstamo al 11% de interés anual, el costo de la deuda es de 11%.
 
@@ -57,3 +59,53 @@ El costo de capital del proyecto puede calcularse de dos formas: ponderando el c
 <Puente titulo="Puente con la cursada: la tasa y el impuesto">
 En los ejercicios, la tasa del préstamo suele darse como **TNA**. Para usarla como $$k_d$$ anual primero hay que pasarla a **TEA**, $$TEA = (1 + \tfrac{TNA}{m})^m - 1$$ (ver [matemática financiera](/evaluacion/criterios/matematica-financiera/)). La tasa $$t_c$$ es la alícuota del impuesto a las ganancias (**IIGG**).
 </Puente>
+
+## El costo de una deuda que cotiza
+
+<Nota titulo="Complemento de la cursada">
+La cátedra precisa que el costo de la deuda no es la tasa pactada al emitirla, sino la que exigen hoy los acreedores: el **rendimiento al vencimiento** (YTM, *yield to maturity*) de los bonos u obligaciones negociables de la empresa a su precio de mercado. Si se va a emitir deuda nueva, es la tasa de esa emisión.
+</Nota>
+
+La YTM es la tasa que iguala la cotización del bono con el valor actual de los cupones que faltan cobrar y del nominal. Se despeja igual que una TIR:
+
+<Formula id="cu-va-ytm" />
+
+<Ejemplo titulo="Un bono emitido a la par hace diez años">
+
+Un bono a {bono.plazoOriginal} años, con un cupón anual del {pct(bono.cupon / bono.nominal, 0)}, se emitió a la par hace diez años. Hoy cotiza a ${num(bono.precio)} por cada $100 de nominal. Le quedan {bono.n} cupones de ${num(bono.cupon)} y la devolución del nominal:
+
+$$
+86 = \sum_{t=1}^{10} \frac{12}{(1 + YTM)^{t}} + \frac{100}{(1 + YTM)^{10}}
+\quad\Rightarrow\quad
+YTM = 14{,}76\%
+$$
+
+<Resultado etiqueta="Costo de la deuda" valor={pct(bono.ytm, 2)} nota="Y no el 12% del cupón, que era el costo al momento de la emisión. Como el bono cotiza bajo la par, el rendimiento supera al cupón." />
+
+<Nota>
+En la diapositiva de la cátedra, la sumatoria aparece con el exponente fijo en 10 en todos los cupones; cada cupón se descuenta con su propio exponente $$t$$, como en la fórmula de arriba. El resultado de la diapositiva (14,76%) es el correcto.
+</Nota>
+
+</Ejemplo>
+
+## El costo de varias deudas
+
+Si la empresa tiene varias deudas con distinta tasa, su costo es el **promedio ponderado** por el monto de cada una (a valor de mercado, si cotizan):
+
+<Formula id="cu-va-kd-ponderado" />
+
+<Ejemplo titulo="Deudas bancarias y de largo plazo">
+
+En el [balance de la cursada](/cursada/balance/), la empresa tiene ${num(deudasBalance.deudas[0].monto)} de deudas bancarias de corto plazo al {pct(deudasBalance.deudas[0].tasa, 0)} y ${num(deudasBalance.deudas[1].monto)} de deudas de largo plazo al {pct(deudasBalance.deudas[1].tasa, 0)}:
+
+$$
+K_d = \frac{50.000 \times 15\% + 150.000 \times 9\%}{200.000} = \frac{7.500 + 13.500}{200.000} = 10{,}5\%
+$$
+
+<Resultado etiqueta="Costo de la deuda" valor={pct(deudasBalance.kd, 1)} nota={`Con un impuesto del ${pct(deudasBalance.t, 0)}, el costo efectivo es ${pct(deudasBalance.kd * (1 - deudasBalance.t), 2)}.`} />
+
+Los ${num(deudasBalance.proveedores)} de proveedores no entran: son una deuda operativa, sin interés explícito, que forma parte del capital de trabajo.
+
+</Ejemplo>
+
+Con deudas que cotizan, se pondera la YTM de cada emisión por su valor de mercado. En el ejemplo de [Eastman Chemical](/evaluacion/costo-de-capital/costo-promedio-ponderado/#wacc-a-valores-de-mercado), cuatro emisiones con rendimientos entre 6,32% y 7,83% dan un costo promedio de la deuda de {pct(eastman.kd, 2)}.
