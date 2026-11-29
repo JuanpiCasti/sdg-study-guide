@@ -1,0 +1,148 @@
+---
+/**
+ * Matriz de doble entrada con rótulos de eje (FODA, Ansoff, estrategias genéricas).
+ * `celdas[fila][columna]`; `tono` opcional de 0 a 3 para graduar el fondo
+ * (por ejemplo, el riesgo creciente de la matriz de Ansoff).
+ */
+interface Celda {
+	t: string;
+	d?: string;
+	tono?: 0 | 1 | 2 | 3;
+}
+interface Props {
+	label: string;
+	ejeX: string;
+	ejeY: string;
+	columnas: string[];
+	filas: string[];
+	celdas: Celda[][];
+	caption?: string;
+}
+const { label, ejeX, ejeY, columnas, filas, celdas, caption } = Astro.props;
+---
+
+<figure class="matriz not-content" aria-label={label}>
+	<div class="m-grid" style={`--nc: ${columnas.length}`}>
+		<span class="eje-y" style={`grid-row: 3 / span ${filas.length}`}>{ejeY}</span>
+		<span class="eje-x">{ejeX}</span>
+		{columnas.map((c, j) => <span class="cab-col" style={`grid-column: ${j + 3}`}>{c}</span>)}
+		{
+			filas.map((f, i) => (
+				<>
+					<span class="cab-fila" style={`grid-row: ${i + 3}`}>{f}</span>
+					{celdas[i].map((c, j) => (
+						<div class:list={['celda', `tono-${c.tono ?? 0}`]} style={`grid-row: ${i + 3}; grid-column: ${j + 3}`}>
+							<strong>{c.t}</strong>
+							{c.d && <span>{c.d}</span>}
+						</div>
+					))}
+				</>
+			))
+		}
+	</div>
+	{caption && <figcaption class="viz-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+	.matriz {
+		margin: 1.25rem 0;
+	}
+	.m-grid {
+		display: grid;
+		grid-template-columns: 1.6rem minmax(4.5rem, 7rem) repeat(var(--nc), minmax(0, 1fr));
+		gap: 0.4rem;
+		align-items: stretch;
+	}
+	.eje-x {
+		grid-column: 3 / -1;
+		grid-row: 1;
+		text-align: center;
+		font-size: 0.8125rem;
+		font-weight: 650;
+		color: var(--text-2);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+	.eje-y {
+		grid-column: 1;
+		writing-mode: vertical-rl;
+		transform: rotate(180deg);
+		text-align: center;
+		font-size: 0.8125rem;
+		font-weight: 650;
+		color: var(--text-2);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+	.cab-col,
+	.cab-fila {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		font-size: 0.85rem;
+		font-weight: 650;
+		color: var(--sl-color-white);
+		line-height: 1.3;
+	}
+	.cab-col {
+		grid-row: 2;
+		padding: 0.2rem 0;
+	}
+	.cab-fila {
+		grid-column: 2;
+		justify-content: flex-end;
+		text-align: right;
+		padding-right: 0.2rem;
+	}
+	.celda {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		padding: 0.65rem 0.75rem;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		min-width: 0;
+	}
+	.celda strong {
+		color: var(--sl-color-white);
+		font-size: 0.95rem;
+		line-height: 1.3;
+	}
+	.celda span {
+		font-size: 0.82rem;
+		line-height: 1.45;
+		color: var(--sl-color-text);
+	}
+	.tono-0 {
+		background: var(--surface-2);
+	}
+	.tono-1 {
+		background: color-mix(in srgb, var(--tone-warn-bd) 10%, var(--surface-2));
+	}
+	.tono-2 {
+		background: color-mix(in srgb, var(--tone-warn-bd) 20%, var(--surface-2));
+	}
+	.tono-3 {
+		background: color-mix(in srgb, var(--tone-err-bd) 22%, var(--surface-2));
+	}
+	@media (max-width: 30rem) {
+		.m-grid {
+			grid-template-columns: 1.2rem minmax(3.5rem, 4.5rem) repeat(var(--nc), minmax(0, 1fr));
+			gap: 0.3rem;
+		}
+		.celda {
+			padding: 0.5rem 0.5rem;
+		}
+		.celda strong {
+			font-size: 0.85rem;
+		}
+		.celda span {
+			font-size: 0.76rem;
+		}
+		.cab-col,
+		.cab-fila {
+			font-size: 0.76rem;
+		}
+	}
+</style>

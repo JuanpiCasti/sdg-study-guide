@@ -1,0 +1,151 @@
+---
+/**
+ * Planilla del análisis PEST: factor, situación actual, situación futura e
+ * impacto sobre el proyecto. El signo del impacto va como símbolo y como texto,
+ * no solo como color. En pantallas angostas cada fila pasa a ser una tarjeta.
+ */
+interface Fila {
+	factor: string;
+	actual: string[];
+	futura: string[];
+	impacto: string;
+	signo: '+' | '−' | '±';
+}
+interface Props {
+	filas: Fila[];
+	label: string;
+	caption?: string;
+}
+const { filas, label, caption } = Astro.props;
+const clase = { '+': 'pos', '−': 'neg', '±': 'mix' } as const;
+const nombre = { '+': 'Positivo', '−': 'Negativo', '±': 'Mixto' } as const;
+---
+
+<figure class="pest not-content" aria-label={label}>
+	<div class="tabla" role="table">
+		<div class="fila cab" role="row">
+			<span role="columnheader">Factor</span>
+			<span role="columnheader">Situación actual</span>
+			<span role="columnheader">Situación futura</span>
+			<span role="columnheader">Impacto en el proyecto</span>
+		</div>
+		{
+			filas.map((f) => (
+				<div class="fila" role="row">
+					<span class="factor" role="rowheader">{f.factor}</span>
+					<span role="cell" data-l="Situación actual">
+						<ul>{f.actual.map((x) => <li>{x}</li>)}</ul>
+					</span>
+					<span role="cell" data-l="Situación futura">
+						<ul>{f.futura.map((x) => <li>{x}</li>)}</ul>
+					</span>
+					<span role="cell" data-l="Impacto en el proyecto" class="impacto">
+						<span class:list={['signo', clase[f.signo]]} title={nombre[f.signo]}>
+							{f.signo} {nombre[f.signo]}
+						</span>
+						{f.impacto}
+					</span>
+				</div>
+			))
+		}
+	</div>
+	{caption && <figcaption class="viz-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+	.pest {
+		margin: 1.25rem 0;
+	}
+	.tabla {
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		overflow: hidden;
+	}
+	.fila {
+		display: grid;
+		grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.9fr);
+	}
+	.fila > span {
+		padding: 0.55rem 0.7rem;
+		font-size: 0.84rem;
+		line-height: 1.45;
+		border-top: 1px solid var(--sl-color-hairline-light);
+	}
+	.fila > span + span {
+		border-left: 1px solid var(--sl-color-hairline-light);
+	}
+	.cab > span {
+		border-top: 0;
+		background: var(--surface-2);
+		font-weight: 650;
+		font-size: 0.8125rem;
+		color: var(--text-2);
+	}
+	.factor {
+		font-weight: 700;
+		color: var(--sl-color-white);
+	}
+	ul {
+		margin: 0;
+		padding: 0 0 0 1rem;
+	}
+	li {
+		margin: 0.1rem 0 !important;
+	}
+	.signo {
+		display: inline-block;
+		margin: 0 0 0.3rem;
+		padding: 0.05rem 0.5rem;
+		border-radius: 1rem;
+		font-size: 0.75rem;
+		font-weight: 700;
+		border: 1px solid;
+	}
+	.impacto {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.pos {
+		color: var(--c-in);
+		border-color: var(--c-in);
+	}
+	.neg {
+		color: var(--c-out);
+		border-color: var(--c-out);
+	}
+	.mix {
+		color: var(--tone-warn-bd);
+		border-color: var(--tone-warn-bd);
+	}
+	@media (max-width: 40rem) {
+		.cab {
+			display: none;
+		}
+		.fila {
+			grid-template-columns: 1fr;
+			border-top: 1px solid var(--rule);
+		}
+		.fila:nth-child(2) {
+			border-top: 0;
+		}
+		.fila > span {
+			border-top: 0;
+			border-left: 0 !important;
+			padding: 0.3rem 0.8rem;
+		}
+		.factor {
+			padding-top: 0.6rem !important;
+			background: var(--surface-2);
+		}
+		[data-l]::before {
+			content: attr(data-l);
+			display: block;
+			font-size: 0.75rem;
+			font-weight: 650;
+			color: var(--text-2);
+			text-transform: uppercase;
+			letter-spacing: 0.03em;
+		}
+	}
+</style>

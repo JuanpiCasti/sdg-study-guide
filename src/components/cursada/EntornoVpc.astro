@@ -1,0 +1,139 @@
+---
+/**
+ * Lienzo de la propuesta de valor: el mapa de valor (lo que ofrece la empresa)
+ * frente al perfil del cliente (lo que el cliente hace, sufre y espera).
+ * Cada fila es un par que tiene que encajar.
+ */
+const pares = [
+	{
+		mapa: { t: 'Creadores de beneficios', d: 'Cómo el producto genera, aumenta o maximiza los resultados que el cliente desea o que lo sorprenderían.' },
+		perfil: { t: 'Beneficios', d: 'Cómo mide el cliente el éxito: resultados concretos, finales felices, aspiraciones.' },
+	},
+	{
+		mapa: { t: 'Productos y servicios', d: 'Lo que se ofrece: descripción, características, funcionalidades.' },
+		perfil: { t: 'Trabajos del cliente', d: 'Lo que intenta resolver en su vida o su trabajo: tareas funcionales, sociales y emocionales.' },
+	},
+	{
+		mapa: { t: 'Aliviadores de dolores', d: 'Cómo el producto elimina, reduce o minimiza los dolores que le importan al cliente.' },
+		perfil: { t: 'Dolores', d: 'Lo que le molesta al hacer esos trabajos: resultados no deseados, obstáculos, riesgos.' },
+	},
+];
+---
+
+<figure class="vpc not-content" aria-label="Lienzo de la propuesta de valor: creadores de beneficios frente a beneficios, productos y servicios frente a trabajos del cliente, aliviadores de dolores frente a dolores">
+	<div class="vpc-grid">
+		<p class="lado-t mapa-t">Mapa de valor <span>(la empresa)</span></p>
+		<span></span>
+		<p class="lado-t perfil-t">Perfil del cliente <span>(el segmento)</span></p>
+		{
+			pares.map((p) => (
+				<>
+					<div class="caja mapa">
+						<strong>{p.mapa.t}</strong>
+						<span>{p.mapa.d}</span>
+					</div>
+					<span class="encaje" aria-hidden="true" />
+					<div class="caja perfil">
+						<strong>{p.perfil.t}</strong>
+						<span>{p.perfil.d}</span>
+					</div>
+				</>
+			))
+		}
+	</div>
+	<figcaption class="viz-caption">
+		Hay encaje cuando cada elemento del mapa responde a un trabajo, un dolor o un beneficio que el cliente considera importante.
+		El perfil se arma observando al cliente, no preguntándole qué producto quiere.
+	</figcaption>
+</figure>
+
+<style>
+	.vpc {
+		margin: 1.25rem 0;
+	}
+	.vpc-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 2.2rem minmax(0, 1fr);
+		gap: 0.4rem 0;
+		align-items: stretch;
+	}
+	.lado-t {
+		margin: 0;
+		font-weight: 700;
+		color: var(--sl-color-white);
+		text-align: center;
+	}
+	.lado-t span {
+		display: block;
+		font-weight: 400;
+		font-size: 0.8125rem;
+		color: var(--text-2);
+	}
+	.caja {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+		padding: 0.55rem 0.75rem;
+		border: 1px solid var(--rule);
+		background: var(--surface-2);
+	}
+	.mapa {
+		border-radius: var(--radius);
+	}
+	.perfil {
+		border-radius: 1.6rem;
+		border-color: var(--sl-color-accent);
+		background: var(--sl-color-accent-low);
+		padding-inline: 1rem;
+	}
+	.caja strong {
+		color: var(--sl-color-white);
+		font-size: 0.9rem;
+	}
+	.caja span {
+		font-size: 0.8rem;
+		line-height: 1.45;
+		color: var(--sl-color-text);
+	}
+	.encaje {
+		position: relative;
+		align-self: center;
+		height: 2px;
+		margin: 0 0.35rem;
+		background: var(--text-3);
+	}
+	.encaje::before,
+	.encaje::after {
+		content: '';
+		position: absolute;
+		top: -4px;
+		border-top: 5px solid transparent;
+		border-bottom: 5px solid transparent;
+	}
+	.encaje::before {
+		left: -1px;
+		border-right: 7px solid var(--text-3);
+	}
+	.encaje::after {
+		right: -1px;
+		border-left: 7px solid var(--text-3);
+	}
+	@media (max-width: 36rem) {
+		.vpc-grid {
+			grid-template-columns: minmax(0, 1fr) 1.2rem minmax(0, 1fr);
+		}
+		.caja {
+			padding: 0.45rem 0.5rem;
+		}
+		.perfil {
+			border-radius: 1rem;
+			padding-inline: 0.6rem;
+		}
+		.caja span {
+			font-size: 0.75rem;
+		}
+		.encaje {
+			margin: 0 0.15rem;
+		}
+	}
+</style>

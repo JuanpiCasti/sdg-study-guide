@@ -1,0 +1,255 @@
+---
+title: La empresa y la inversión
+description: Qué entiende la cátedra por inversión, cómo clasifica inversiones y proyectos, cuál es el objetivo de la empresa, el enfoque sistémico, las tres instancias de decisión y los documentos con que se presenta un proyecto.
+sidebar:
+  label: Empresa e inversión
+---
+
+import Nota from '../../../components/content/Nota.astro';
+import Definicion from '../../../components/content/Definicion.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Resultado from '../../../components/content/Resultado.astro';
+import Pasos from '../../../components/cap02/Pasos.astro';
+import EntornoCadena from '../../../components/cursada/EntornoCadena.astro';
+import EntornoSistemaEmpresa from '../../../components/cursada/EntornoSistemaEmpresa.astro';
+import { rentabilidadRecursosPropios, EJ_APALANCAMIENTO as A } from '../../../lib/cursada-entorno';
+import { num, pct } from '../../../lib/format';
+
+export const filas = (r) =>
+	rentabilidadRecursosPropios(A.inversion, r, A.deuda, A.kd).map((f, k) => ({
+		label: f.flujo,
+		valores: [f.m0, f.m1, f.variacion, pct(f.tasa, 0)],
+		tipo: k === 2 ? 'resultado' : undefined,
+	}));
+export const re = (r) => rentabilidadRecursosPropios(A.inversion, r, A.deuda, A.kd)[2].tasa;
+export const COLS = ['Momento 0 ($)', 'Momento 1 ($)', 'Variación ($)', 'Rentabilidad'];
+
+<Nota titulo="Complemento de la cursada">
+La unidad de identificación de proyectos parte del libro, pero agrega una tipología propia de inversiones y de proyectos, una mirada de la empresa como sistema y los documentos con que se presenta un proyecto. Lo que dice el libro sobre estos temas está en [El estudio de proyectos](/fundamentos/estudio-de-proyectos/) y en [El proceso de preparación y evaluación](/fundamentos/proceso-de-preparacion-y-evaluacion/).
+</Nota>
+
+## Inversión financiera e inversión económica
+
+<Definicion termino="Inversión">
+Desde el enfoque **financiero**, invertir es adquirir activos financieros: acciones, bonos, depósitos. Desde el enfoque **económico**, es inmovilizar recursos en bienes que permiten producir más bienes, bienes nuevos o servicios: una máquina, una planta, un sistema informático.
+</Definicion>
+
+La evaluación de proyectos trabaja con la inversión económica. Un **proyecto de inversión** es una asignación de recursos, hecha por una persona o una organización, con la expectativa de recuperar lo invertido y obtener además un beneficio.
+
+Los dos enfoques se encuentran en la empresa. Los inversores le entregan dinero a cambio de activos financieros (acciones, bonos, préstamos), directamente en el mercado de capitales o a través de intermediarios como los bancos: para ellos es una inversión financiera; para la empresa, financiamiento. Con esos fondos la empresa compra activos reales y produce: esa es su inversión económica.
+
+<EntornoCadena
+	label="Mecanismo de la inversión: los agentes económicos intercambian dinero y activos reales con la empresa, que intercambia dinero y activos financieros con los inversores a través de los mercados de capitales y los intermediarios financieros"
+	doble
+	nodos={[
+		{ t: 'Agentes económicos', sub: 'clientes, proveedores, Estado' },
+		{ t: 'Empresa', sub: 'inversión y financiamiento', destacado: true },
+		{ t: 'Mercado de capitales', sub: 'e intermediarios financieros' },
+		{ t: 'Inversores' },
+	]}
+	tramos={['dinero y activos reales', 'dinero y activos financieros', 'dinero y activos financieros']}
+	caption="Las tres áreas de las finanzas: las finanzas corporativas (las decisiones de la empresa), los mercados de capitales e intermediarios, y las inversiones (las decisiones del inversor)."
+/>
+
+## Tipos de inversión según la cátedra
+
+La cátedra clasifica las inversiones por su finalidad en cuatro tipos:
+
+| Tipo | Para qué se hace | Equivale en el libro a… |
+| --- | --- | --- |
+| **Renovación** | Reemplazar equipos gastados por el uso u obsoletos por el cambio técnico. No cambia el tamaño de la empresa ni su línea de productos | Reemplazo |
+| **Expansión o ampliación** | Atender una demanda creciente de los productos actuales, o sumar productos que completan la gama | Ampliación |
+| **Modernización o innovación** | Bajar los costos de producción (a veces sustituyendo un factor productivo por otro, como mano de obra por equipos), mejorar los productos actuales o lanzar productos nuevos | Incorporación de tecnología; un producto muy distinto puede ser un negocio nuevo |
+| **Estratégica** | Integrarse verticalmente con uno o más eslabones de la cadena insumo-producto, para defenderse de proveedores que fallan en cantidad o calidad o que cobran precios excesivos | Internalización |
+
+Las inversiones de renovación tienen un riesgo acotado, porque no cambian lo que la empresa hace; las de expansión suelen ser más riesgosas, porque dependen de que la demanda adicional se concrete.
+
+<Atencion titulo="Modernización no significa lo mismo">
+En el libro, **modernización** es toda inversión en una empresa en marcha (reemplazo, ampliación, externalización, internalización, abandono), por oposición a la creación de un negocio nuevo. En la cátedra es solo uno de los cuatro tipos: el que busca bajar costos o innovar en productos. Conviene aclarar en qué sentido se usa la palabra.
+</Atencion>
+
+La cátedra también ordena la **finalidad de la inversión** como un árbol: un negocio **nuevo** o la **mejora** de uno existente. Las mejoras se evalúan con los flujos que cambian, es decir, en forma incremental, y pueden ser inversiones (ampliación, internalización, reemplazo) o desinversiones (externalización, abandono). Es la misma clasificación del libro según el [objeto de la inversión](/fundamentos/estudio-de-proyectos/).
+
+## Proyectos dependientes, independientes y mutuamente excluyentes
+
+Además de su tipo, importa cómo se relaciona cada proyecto con los demás que la empresa podría encarar:
+
+| Relación | Qué significa | Cómo se evalúa | Ejemplo |
+| --- | --- | --- | --- |
+| **Dependientes** | Uno solo se hace si se hace el otro | Junto con el proyecto del que depende: lo que se decide es la combinación | Una planta en un terreno aislado y el camino de acceso que la hace viable |
+| **Independientes** | Cada uno puede hacerse sin depender del otro ni afectarlo | Cada uno por su cuenta: si no faltan fondos, se aceptan todos los de VAN positivo | Abrir una sucursal en otra ciudad y renovar el sistema contable |
+| **Mutuamente excluyentes** | Hacer uno vuelve innecesario al otro | Se elige uno solo: el de mayor VAN | Dos tecnologías para la misma línea de producción; comprar o alquilar el mismo depósito |
+
+<Atencion titulo="Excluyentes: cuidado con la TIR">
+Entre proyectos mutuamente excluyentes, el de mayor TIR no siempre es el de mayor VAN, sobre todo si difieren en tamaño o en el perfil de sus flujos. El criterio que decide es el VAN; ver [VAN versus TIR](/evaluacion/criterios/van-vs-tir/).
+</Atencion>
+
+## El objetivo de la empresa
+
+La empresa nace y toma decisiones de inversión para obtener un resultado positivo en términos de **valor para el accionista**. Buscar el mejor resultado posible implica siempre **elegir entre alternativas**, y cada alternativa es un proyecto que hay que evaluar.
+
+### Las tres decisiones financieras
+
+La visión tradicional de las finanzas de la empresa reduce el problema a optimizar tres decisiones, que se leen en el [balance](/cursada/balance/):
+
+| Decisión | Pregunta que responde | Dónde se ve |
+| --- | --- | --- |
+| **Inversión** | ¿En qué activos invertir? | En el activo: activo fijo y activo circulante (capital de trabajo) |
+| **Financiamiento** | ¿Con qué fondos pagarlos? | En el pasivo y el patrimonio neto: deuda de corto y de largo plazo, capital propio |
+| **Dividendos** | ¿Cuánto de la utilidad se reparte y cuánto se reinvierte? | En los resultados acumulados, dentro del patrimonio neto |
+
+Con un enfoque sistémico, la información es la materia prima de estas decisiones. Pero conseguirla cuesta cada vez más y cada dato adicional aporta cada vez menos: hay que equilibrar cantidad y calidad de la información.
+
+### Dónde se crea valor
+
+El valor para el accionista depende de cuánto se gana y de cuánto capital hace falta inmovilizar para ganarlo. Cada palanca tiene su terreno de acción:
+
+| Palanca | Qué se gestiona |
+| --- | --- |
+| **Ingresos** | Desarrollo de negocios, captura de pedidos, logística de distribución, promociones, estrategia de precios |
+| **Costos** | Abastecimiento, costos operativos directos, ventas y promoción, gastos generales y de administración |
+| **Capital circulante** | Stock de materias primas, envases y semielaborados; crédito a clientes; caja; plazos de proveedores |
+| **Capital fijo** | Uso de la planta, de los depósitos y de la flota; proyectos de inversión |
+
+Ingresos y costos definen la **rentabilidad**; capital circulante y fijo, la **inversión**. Los proyectos de inversión pueden actuar sobre cualquiera de las cuatro palancas.
+
+<Ejemplo titulo="Rentabilidad del proyecto y de los recursos propios">
+
+Un proyecto exige ${num(A.inversion)} y devuelve, al cabo de un período, la inversión más un {pct(A.r, 0)}. Se financia con ${num(A.deuda)} de deuda al {pct(A.kd, 0)} y ${num(A.inversion - A.deuda)} propios.
+
+<Tabla titulo={`El proyecto rinde ${pct(A.r, 0)}`} primera="Flujo" columnas={COLS} filas={filas(A.r)} />
+
+¿Qué pasa si el proyecto rinde un punto más?
+
+<Tabla titulo={`El proyecto rinde ${pct(A.r2, 0)}`} primera="Flujo" columnas={COLS} filas={filas(A.r2)} />
+
+La deuda cobra lo mismo en los dos casos, así que toda la ganancia adicional queda para los recursos propios, que son la quinta parte de la inversión. Por eso un punto más en el proyecto se convierte en cinco puntos más para el accionista. Es la fórmula del [apalancamiento](/cursada/balance/) sin impuestos:
+
+$$
+ROE = r + (r - K_d)\,\frac{D}{P} = 12\% + (12\% - 8\%) \times \frac{800}{200} = 28\%
+$$
+
+<Resultado etiqueta="Rentabilidad de los recursos propios" valor={`${pct(re(A.r), 0)} → ${pct(re(A.r2), 0)}`} nota="Con el proyecto al 12% y al 13%" />
+
+</Ejemplo>
+
+El efecto funciona en los dos sentidos: si el proyecto rindiera menos que el 8% que cuesta la deuda, los recursos propios perderían en la misma proporción. Es la diferencia entre la **rentabilidad del proyecto** y la **rentabilidad del inversionista** que el libro pide distinguir en [El estudio de proyectos](/fundamentos/estudio-de-proyectos/).
+
+## La empresa como sistema
+
+La cátedra mira a la empresa como un **sistema abierto**: toma recursos de su entorno, le entrega productos y servicios, y lo que pasa afuera la afecta tanto como lo que decide adentro. El entorno tiene dos capas:
+
+- el **microentorno**, con el que la empresa se relaciona directamente: proveedores, clientes, competencia y la información que obtiene con la investigación de mercado;
+- el **macroentorno**, que la empresa no controla: el gobierno y sus reglas, la tasa de interés y el riesgo, el tipo de cambio, las exportaciones e importaciones, el sistema financiero.
+
+<EntornoSistemaEmpresa />
+
+Las relaciones no son lineales y tienen **realimentación**: una suba de la tasa de interés frena las ventas a crédito, eso cambia los pedidos a los proveedores, y la reacción de la competencia vuelve a cambiar las ventas. Por eso las decisiones no pueden tomarse mirando una variable aislada. Las herramientas para analizar cada capa (PEST, cinco fuerzas, FODA) están en [Análisis del entorno y del mercado](/cursada/entorno-y-mercado/).
+
+## Las tres instancias de decisión
+
+Un corte transversal de la empresa muestra tres instancias, que se diferencian por lo que se puede cambiar y por el horizonte de la decisión:
+
+| Instancia | Qué se decide | Horizonte | Herramientas |
+| --- | --- | --- | --- |
+| **Estratégica o estructural** | La estructura de activos y de financiamiento, y con ellas la estructura de costos: cuánto es fijo y cuánto variable, en la inversión y en el financiamiento | Largo plazo: la vida del proyecto | VAN, TIR, costo de capital, palanca operativa y financiera, opciones reales (como la de abandono), análisis de riesgo |
+| **Corriente o de evolución** | Las inversiones corrientes (capital de trabajo) y su financiamiento: plazos de cobro y de pago, política de inventarios, equilibrio entre rentabilidad y liquidez | Corto plazo: el ciclo operativo | Gestión rubro por rubro (clientes, caja, inventarios) o de una variable única, el capital de trabajo neto |
+| **Programación anual** | El plan del negocio para el año: ejercer las opciones que abrieron las decisiones estratégicas, adecuar la estructura a la coyuntura y armonizar sus impactos | Un año | Presupuesto, _forecast_ |
+
+La evaluación de proyectos de inversión pertenece sobre todo a la instancia estratégica, pero un proyecto también fija el capital de trabajo que necesita y termina reflejado en el presupuesto de cada año.
+
+### La estructura de costos
+
+En la instancia estratégica, cada decisión de inversión y de financiamiento define qué parte de los costos será fija:
+
+| | Inversión | Financiamiento |
+| --- | --- | --- |
+| **Genera costos fijos** | Activo fijo: depreciación, mantenimiento, seguros | Deuda: los intereses se pagan haya o no utilidades |
+| **Genera costos variables** | Activo corriente: crece y decrece con el nivel de actividad | Capital propio: los dividendos dependen de las utilidades |
+
+Cuanto más activo fijo, mayor la **palanca operativa**; cuanta más deuda, mayor la **palanca financiera**. Las dos amplifican el resultado ante un cambio en las ventas, para bien y para mal. El apalancamiento operativo se desarrolla en [Punto de equilibrio](/costos-y-estudio-tecnico/estimacion-de-costos/punto-de-equilibrio/) y el financiero en [Balance y apalancamiento](/cursada/balance/).
+
+### El ciclo operativo
+
+En la instancia corriente, la pregunta es cuánto tiempo queda inmovilizado el dinero. Los bienes ingresan, se pagan a los proveedores, permanecen en inventario hasta que se venden y, si la venta es a crédito, se cobran más tarde:
+
+<Formula id="cu-en-ciclo-operativo" />
+
+Una distribuidora que mantiene la mercadería 30 días, cobra a 45 días y paga a sus proveedores a 20 tiene un ciclo operativo de 75 días y debe financiar 55 días de operación con capital de trabajo. Acortar el stock o el plazo de cobro, o alargar el de pago, libera fondos. El libro estima esa inversión a partir del [ciclo productivo](/estudio-financiero/inversiones/capital-de-trabajo/).
+
+El rendimiento de la operación se descompone en dos factores:
+
+<Formula id="cu-en-margen-rotacion" />
+
+Un supermercado gana poco por cada peso vendido pero rota sus activos muchas veces en el año; una joyería, al revés. Los dos pueden lograr el mismo rendimiento.
+
+## Estudios ex ante y ex post
+
+<Definicion termino="Estudios ex ante y ex post">
+Los **ex ante** se hacen durante la formulación y la evaluación, antes de invertir: anticipan el comportamiento futuro del proyecto y traducen las expectativas en cifras. Los **ex post** se hacen durante la vida útil: toman una fotografía del proyecto funcionando para compararla con lo que se planeó.
+</Definicion>
+
+<Pasos
+	label="El proyecto en el tiempo"
+	pasos={[
+		{ t: 'Idea o necesidad', d: 'Un problema por resolver o una oportunidad por aprovechar.' },
+		{ t: 'Perfil', d: 'Primer filtro de viabilidad, con órdenes de magnitud. Ex ante.' },
+		{ t: 'Anteproyecto o plan de negocio', d: 'Estudio detallado para decidir. Ex ante.' },
+		{ t: 'Inversión', d: 'Se ejecuta el proyecto. Evaluación durante la ejecución.' },
+		{ t: 'Operación', d: 'El proyecto funciona durante su vida útil. Ex post.' },
+	]}
+/>
+
+| Fase | Perspectiva | Tipo de evaluación | Qué se mira |
+| --- | --- | --- | --- |
+| Formulación y planificación | Ex ante | Formativa | Justificación del problema, coherencia, pertinencia de la estrategia, plan de trabajo, metas, presupuesto |
+| Implementación y ejecución | Durante | Formativa y concurrente, de procesos | Avance de la programación, dificultades, ejecución presupuestaria, coordinación |
+| Final | Ex post: efectos e impacto | Sumativa, orientada a resultados | Eficacia global, resultados obtenidos contra planeados, tiempos, rentabilidad, cumplimiento de objetivos |
+
+La cátedra toma como referencia que los estudios de formulación y evaluación **no superen el 10% de la inversión total**: profundizar el estudio reduce la incertidumbre, pero tiene un costo que también hay que justificar. El libro usa una idea parecida a la del estudio ex post, la [posevaluación](/fundamentos/proceso-de-preparacion-y-evaluacion/), para verificar los compromisos ambientales del proyecto ya en operación.
+
+## Del perfil al plan de negocio
+
+Una idea o un proyecto todavía **no es un negocio**. Antes de armar un plan hay que trabajar la idea y entender su modelo de negocio, y el proceso no es lineal: cada avance obliga a revisar los puntos anteriores. El tiempo que lleva puede parecer un costo, pero es una inversión; apurarse suele traer imprecisión y riesgo.
+
+Un proyecto puede surgir de una demanda del mercado, una necesidad del negocio, el pedido de un cliente, un avance tecnológico, un requerimiento legal o una necesidad social. A partir de ahí, la cátedra distingue tres documentos:
+
+| | Perfil | Caso de negocio | Plan de negocio |
+| --- | --- | --- | --- |
+| **Para qué** | Primer filtro: detectar si es viable y si hay algún impedimento que lo frene | Obtener la aprobación del proyecto dentro de la organización; prever recursos y riesgos | Presentar el negocio a inversores, socios, clientes o empleados clave; fijar objetivos |
+| **Cuándo** | Al principio, con el mínimo tiempo de elaboración | Cuando el proyecto compite por recursos de la organización (por ejemplo, un proyecto de TI) | Negocios nuevos, acuerdos entre socios, valuación de una empresa (_due diligence_), lanzamiento de una línea, promoción o expansión |
+| **Precisión** | Visión macro, órdenes de magnitud | Estimaciones más precisas de tiempo, inversión y beneficios | Proyecciones completas: es el cierre de la preinversión |
+| **Herramientas** | Juicio de expertos | Estudios de factibilidad | Estudios de mercado, técnico, organizacional, legal y financiero |
+
+El **caso de negocio** tiene un contenido mínimo: antecedentes; definición del problema y justificación; descripción de alto nivel del producto o servicio; alcance, supuestos y limitaciones; recursos necesarios; cronograma con hitos; presupuesto preliminar, y beneficios esperados.
+
+<Definicion termino="Plan de negocio">
+Un documento que detalla, en forma ordenada y sistemática, los aspectos operativos y financieros de un negocio.
+</Definicion>
+
+Sirve para conseguir financiamiento o inversores, cerrar alianzas, atraer clientes y empleados clave, mantener el foco del equipo, fijar objetivos concretos y medibles (SMART) y, también, para que los propios emprendedores se convenzan del proyecto. Sus componentes, en un orden razonable:
+
+1. **Resumen ejecutivo**: la idea, lo innovador, el plan de implementación, la inversión requerida y el retorno esperado.
+2. **Definición del negocio**: misión, visión y metas, el producto o servicio y el valor que agrega, las ventajas frente a la competencia (y, si la empresa ya existe, sus antecedentes legales y contables).
+3. **Mercado objetivo y potencial**: clientes, análisis de la industria y de la demanda, necesidades que se satisfacen, volumen del mercado, competencia.
+4. **Plan de comercialización**: la propuesta de valor y las cuatro P (producto, precio, distribución, promoción).
+5. **Estructura, gestión y personal**: organigrama, equipo de dirección, contratación, relaciones laborales, capacitación.
+6. **Operaciones**: comprar o fabricar, escalas, proveedores, procesos y costos estándar, tecnología clave.
+7. **Información económica y financiera**: proyección de ventas, estado de resultados, flujos de caja y balance proyectados, punto de equilibrio, ratios.
+8. **Análisis de riesgo**: riesgos identificados, sus tipos y los planes de mitigación y contingencia.
+
+Un buen plan está centrado en el cliente, define con claridad el mercado y la competencia, tiene estimaciones creíbles, explica cómo se sostendrá la ventaja competitiva, identifica los riesgos principales, presenta a quienes lo van a dirigir y dice cómo se conseguirá el financiamiento. No es una tarea de redacción ni una demostración de cuánto se sabe del negocio: tiene que ser práctico.
+
+## Ideas clave
+
+- La evaluación de proyectos trata la **inversión económica** (activos reales); la financiera es la otra cara del financiamiento de la empresa.
+- La cátedra clasifica las inversiones en **renovación** (≈ reemplazo), **expansión** (≈ ampliación), **modernización o innovación** y **estratégicas** (≈ internalización). En el libro, "modernización" abarca todas las inversiones de una empresa en marcha.
+- Proyectos **dependientes** se evalúan juntos; **independientes**, cada uno por su cuenta; **mutuamente excluyentes**, eligiendo el de mayor VAN.
+- El objetivo de la empresa es crear **valor para el accionista**, optimizando las decisiones de inversión, financiamiento y dividendos.
+- La empresa es un sistema abierto, rodeado por el micro y el macroentorno, con relaciones no lineales y realimentación.
+- Instancias: **estratégica** (estructura de activos, deuda y costos; largo plazo), **corriente** (capital de trabajo; ciclo operativo) y **programación anual** (presupuesto).
+- Los estudios **ex ante** anticipan el proyecto; los **ex post** lo comparan, ya en marcha, con lo planeado.
+- Perfil, caso de negocio y plan de negocio son documentos de precisión creciente con destinatarios distintos.

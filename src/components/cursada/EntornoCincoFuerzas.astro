@@ -1,0 +1,171 @@
+---
+/**
+ * Las cinco fuerzas de Porter: cuatro fuerzas externas que presionan sobre la
+ * rivalidad entre los competidores del sector, con sus determinantes principales.
+ */
+const fuerzas = {
+	ent: {
+		t: 'Amenaza de nuevos entrantes',
+		d: ['Economías de escala', 'Diferenciación y lealtad de marca', 'Capital necesario', 'Acceso a canales', 'Regulación'],
+	},
+	prov: {
+		t: 'Poder de negociación de los proveedores',
+		d: ['Pocos proveedores, muy concentrados', 'Insumo clave o diferenciado', 'Costo de cambiar de proveedor', 'Amenaza de integrarse hacia adelante'],
+	},
+	riv: {
+		t: 'Rivalidad entre los competidores actuales',
+		d: ['Cantidad y equilibrio de competidores', 'Crecimiento del sector', 'Costos fijos altos', 'Poca diferenciación', 'Barreras de salida'],
+	},
+	comp: {
+		t: 'Poder de negociación de los compradores',
+		d: ['Compradores concentrados o de gran volumen', 'Producto estándar', 'Bajo costo de cambio', 'Amenaza de integrarse hacia atrás'],
+	},
+	sus: {
+		t: 'Amenaza de productos sustitutos',
+		d: ['Mejor relación precio-desempeño', 'Bajo costo de cambio para el cliente', 'Ponen techo al precio del sector'],
+	},
+};
+const orden = ['ent', 'prov', 'riv', 'comp', 'sus'] as const;
+---
+
+<figure class="cinco not-content" aria-label="Las cinco fuerzas de Porter: los nuevos entrantes, los proveedores, los compradores y los sustitutos presionan sobre la rivalidad entre los competidores actuales">
+	<div class="grilla">
+		{
+			orden.map((k) => (
+				<div class:list={['fuerza', k, { centro: k === 'riv' }]}>
+					<p class="fuerza-t">{fuerzas[k].t}</p>
+					<ul>{fuerzas[k].d.map((d) => <li>{d}</li>)}</ul>
+				</div>
+			))
+		}
+		<span class="fl a-ent" aria-hidden="true"></span>
+		<span class="fl a-prov" aria-hidden="true"></span>
+		<span class="fl a-comp" aria-hidden="true"></span>
+		<span class="fl a-sus" aria-hidden="true"></span>
+	</div>
+	<figcaption class="viz-caption">
+		Cuanto más fuertes son las cuatro fuerzas externas, más intensa es la rivalidad y menor la rentabilidad de largo plazo que el
+		sector deja a quienes compiten en él.
+	</figcaption>
+</figure>
+
+<style>
+	.cinco {
+		margin: 1.25rem 0;
+	}
+	.grilla {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 1.6rem minmax(0, 1.15fr) 1.6rem minmax(0, 1fr);
+		grid-template-areas:
+			'. . ent . .'
+			'. . aent . .'
+			'prov aprov riv acomp comp'
+			'. . asus . .'
+			'. . sus . .';
+		align-items: center;
+	}
+	.ent { grid-area: ent; }
+	.prov { grid-area: prov; }
+	.riv { grid-area: riv; }
+	.comp { grid-area: comp; }
+	.sus { grid-area: sus; }
+	.a-ent { grid-area: aent; }
+	.a-prov { grid-area: aprov; }
+	.a-comp { grid-area: acomp; }
+	.a-sus { grid-area: asus; }
+	.fuerza {
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		background: var(--surface-2);
+		padding: 0.55rem 0.7rem 0.6rem;
+		height: 100%;
+	}
+	.ent,
+	.sus {
+		height: auto;
+	}
+	.centro {
+		background: var(--sl-color-accent-low);
+		border: 2px solid var(--sl-color-accent);
+	}
+	.fuerza-t {
+		margin: 0 0 0.3rem;
+		font-weight: 700;
+		font-size: 0.875rem;
+		line-height: 1.3;
+		color: var(--sl-color-white);
+	}
+	.fuerza ul {
+		margin: 0;
+		padding: 0 0 0 1rem;
+		font-size: 0.78rem;
+		line-height: 1.4;
+		color: var(--sl-color-text);
+	}
+	.fuerza li {
+		margin: 0.1rem 0 !important;
+	}
+	.fl {
+		position: relative;
+		justify-self: center;
+		align-self: center;
+		background: var(--text-3);
+	}
+	.a-ent,
+	.a-sus {
+		width: 2px;
+		height: 1.5rem;
+	}
+	.a-prov,
+	.a-comp {
+		height: 2px;
+		width: 100%;
+	}
+	.fl::after {
+		content: '';
+		position: absolute;
+		border: 5px solid transparent;
+	}
+	.a-ent::after {
+		bottom: -6px;
+		left: -4px;
+		border-top: 7px solid var(--text-3);
+		border-bottom: 0;
+	}
+	.a-sus::after {
+		top: -6px;
+		left: -4px;
+		border-bottom: 7px solid var(--text-3);
+		border-top: 0;
+	}
+	.a-prov::after {
+		right: -6px;
+		top: -4px;
+		border-left: 7px solid var(--text-3);
+		border-right: 0;
+	}
+	.a-comp::after {
+		left: -6px;
+		top: -4px;
+		border-right: 7px solid var(--text-3);
+		border-left: 0;
+	}
+	@media (max-width: 40rem) {
+		.grilla {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			grid-template-areas:
+				'riv riv'
+				'ent sus'
+				'prov comp';
+			gap: 0.5rem;
+			align-items: stretch;
+		}
+		.fl {
+			display: none;
+		}
+		.ent,
+		.sus {
+			height: 100%;
+		}
+	}
+</style>

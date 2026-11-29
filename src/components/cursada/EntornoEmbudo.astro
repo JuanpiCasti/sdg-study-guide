@@ -1,0 +1,114 @@
+---
+/**
+ * Embudo del mercado: niveles cada vez más chicos separados por los filtros
+ * que los reducen. Cada nivel puede llevar su equivalente (TAM, SAM, SOM) y un valor.
+ */
+interface Nivel {
+	t: string;
+	/** equivalente o aclaración breve (TAM, SAM, SOM) */
+	eq?: string;
+	valor?: string;
+}
+interface Props {
+	niveles: Nivel[];
+	filtros: string[];
+	label: string;
+	caption?: string;
+}
+const { niveles, filtros, label, caption } = Astro.props;
+const n = niveles.length;
+const ancho = (k: number) => Math.round(100 - (k * 58) / Math.max(1, n - 1));
+---
+
+<figure class="embudo not-content" aria-label={label}>
+	<ol>
+		{
+			niveles.map((nv, k) => (
+				<>
+					<li class="nivel" style={`--w: ${ancho(k)}%`}>
+						<span class="nivel-t">{nv.t}</span>
+						{nv.eq && <span class="nivel-eq">{nv.eq}</span>}
+						{nv.valor && <span class="nivel-v">{nv.valor}</span>}
+					</li>
+					{k < n - 1 && filtros[k] && (
+						<li class="filtro" aria-label={`Filtro: ${filtros[k]}`}>
+							<span class="tri" aria-hidden="true" />
+							{filtros[k]}
+						</li>
+					)}
+				</>
+			))
+		}
+	</ol>
+	{caption && <figcaption class="viz-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+	.embudo {
+		margin: 1.25rem 0;
+	}
+	ol {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	li {
+		margin: 0 !important;
+	}
+	.nivel {
+		width: var(--w);
+		min-width: 13rem;
+		max-width: 100%;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: baseline;
+		gap: 0.15rem 0.6rem;
+		padding: 0.55rem 0.8rem;
+		border-radius: var(--radius);
+		background: var(--sl-color-accent-low);
+		border: 1px solid var(--sl-color-accent);
+		text-align: center;
+	}
+	.nivel:last-of-type {
+		background: var(--sl-color-accent);
+	}
+	.nivel:last-of-type :is(.nivel-t, .nivel-eq, .nivel-v) {
+		color: var(--sl-color-black);
+	}
+	.nivel-t {
+		font-weight: 700;
+		color: var(--sl-color-white);
+		font-size: 0.95rem;
+	}
+	.nivel-eq {
+		font-size: 0.8rem;
+		color: var(--text-2);
+	}
+	.nivel-v {
+		flex-basis: 100%;
+		font-size: 0.875rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		color: var(--sl-color-white);
+	}
+	.filtro {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.3rem 0;
+		font-size: 0.82rem;
+		font-style: italic;
+		color: var(--text-2);
+	}
+	.tri {
+		width: 0;
+		height: 0;
+		border-left: 6px solid transparent;
+		border-right: 6px solid transparent;
+		border-top: 8px solid var(--text-3);
+	}
+</style>

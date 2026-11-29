@@ -6,6 +6,7 @@ description: Los submercados del proyecto, las etapas del estudio, la estrategia
 import Definicion from '../../../components/content/Definicion.astro';
 import Atencion from '../../../components/content/Atencion.astro';
 import Nota from '../../../components/content/Nota.astro';
+import Puente from '../../../components/content/Puente.astro';
 import Errata from '../../../components/content/Errata.astro';
 import Formula from '../../../components/content/Formula.astro';
 import Ejemplo from '../../../components/content/Ejemplo.astro';
@@ -261,6 +262,10 @@ Un modelo de precios basado solo en costos, que suma el costo del capital del in
 
 Con productos poco diferenciados (_commodities_), el precio de la competencia es la referencia; cuanto más se diferencia la propuesta de valor, más pesa el valor percibido.
 
+<Puente titulo="Los precios en la cursada">
+La cátedra llama **selectiva** a la estrategia de descremado y suma otras dos, **bajos costos** y **premium**. Además define tres precios de referencia: el **mínimo** (costo variable unitario), el **técnico** (costo total unitario, con beneficio nulo) y el **objetivo** (el que da una rentabilidad buscada sobre la inversión), y aplica el _mark-up_ sobre el costo. Ver [Precios según la cátedra](/cursada/entorno-y-mercado/#precios-según-la-cátedra).
+</Puente>
+
 **Precios regulados.** En mercados como el sanitario o la distribución de energía, el precio no lo decide el evaluador: está regulado.
 
 <Definicion termino="Tarificación a VAN cero">
@@ -315,6 +320,10 @@ Por eso muchas empresas usan **estrategias de distribución mixtas**: complement
 <Atencion titulo="Canales paralelos, proyectos paralelos">
 Si un proyecto vende a grandes tiendas y a la vez por tiendas propias o comercio electrónico, conviene tratarlos como negocios distintos de un mismo grupo y evaluarlos como **proyectos paralelos**, respetando los precios de transferencia entre el negocio mayorista y el minorista.
 </Atencion>
+
+<Puente titulo="Los canales en la cursada">
+La cursada describe los canales por su **longitud** (directo, corto o largo, según cuántos intermediarios hay entre el fabricante y el consumidor) y por su **anchura** (distribución intensiva, selectiva o exclusiva), y distingue las estrategias **push**, que empujan el producto a través de los intermediarios, y **pull**, que generan la demanda en el consumidor. Ver [Canales de comercialización](/cursada/entorno-y-mercado/#canales-de-comercialización).
+</Puente>
 
 ### Promoción y publicidad
 
@@ -391,6 +400,12 @@ El cambio porcentual de la cantidad demandada que provoca un cambio porcentual e
 </Definicion>
 
 <Formula id="c04-elasticidad-precio" />
+
+<Puente titulo="Elasticidad y tipos de bienes en la cursada">
+La cursada usa la elasticidad-precio en **valor absoluto**: la demanda es **elástica** si $$|\varepsilon_p| \gt 1$$, **inelástica** si $$|\varepsilon_p| \lt 1$$ y de elasticidad **unitaria** si vale 1. Con la fórmula del libro el resultado es negativo para casi todos los bienes: una elasticidad de −2 es, para la cátedra, una demanda elástica de 2.
+
+Además, la cátedra clasifica los bienes por la **elasticidad-ingreso**: **normal** si es positiva (se compra más cuando sube el ingreso), **de lujo** si es mayor que 1, **de primera necesidad** si está entre 0 y 1, e **inferior** si es negativa. No hay que mezclarlo con el párrafo anterior, donde "normal" alude a la pendiente negativa de la demanda: un bien de lujo en el sentido de la cátedra también se compra menos si sube su precio. La relación directa entre precio y cantidad corresponde a los bienes que se compran por ostentación o cuando el precio funciona como señal de calidad. Ver [Elementos de economía](/cursada/elementos-de-economia/).
+</Puente>
 
 También importa la **elasticidad-ingreso**, sobre todo en economías emergentes donde el ingreso crece rápido. El efecto de la elasticidad sobre el flujo se estudia en el [análisis de sensibilidad](/riesgo/analisis-de-sensibilidad/).
 
