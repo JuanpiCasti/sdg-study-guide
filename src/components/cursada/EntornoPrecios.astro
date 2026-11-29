@@ -1,0 +1,145 @@
+---
+/**
+ * Interactivo: los precios de referencia de la cátedra (mínimo, técnico y
+ * objetivo) sobre una escala, frente al precio máximo que acepta el mercado.
+ * El costo pone el piso; el mercado, el techo.
+ */
+import { PRECIOS_INI, escalaPreciosSVG, preciosReferencia, veredictoPrecio } from '../../lib/cursada-entorno';
+import { num, pct } from '../../lib/format';
+
+const ini = PRECIOS_INI;
+const p = preciosReferencia(ini);
+const campos = [
+	{ k: 'cvu', t: 'Costo variable unitario ($)', v: ini.cvu, step: 'any' },
+	{ k: 'cf', t: 'Costos fijos del período ($)', v: ini.cf, step: 'any' },
+	{ k: 'q', t: 'Unidades vendidas en el período', v: ini.q, step: '1' },
+	{ k: 'inversion', t: 'Inversión ($)', v: ini.inversion, step: 'any' },
+	{ k: 'roi', t: 'Rentabilidad buscada sobre la inversión (%)', v: ini.roi * 100, step: 'any' },
+	{ k: 'techo', t: 'Precio máximo que acepta el mercado ($)', v: ini.techo, step: 'any' },
+];
+---
+
+<entorno-precios class="viz not-content" data-ini={JSON.stringify(ini)}>
+	<div class="viz-controls campos">
+		{
+			campos.map((c) => (
+				<label>
+					{c.t}
+					<input type="number" data-k={c.k} min="0" step={c.step} value={c.v} inputmode="decimal" />
+				</label>
+			))
+		}
+	</div>
+	<ul class="viz-legend">
+		<li><span class="viz-key ep-k0"></span>Pérdida por unidad</li>
+		<li><span class="viz-key ep-k1"></span>Cubre parte de los fijos</li>
+		<li><span class="viz-key ep-k2"></span>Ganancia menor a la buscada</li>
+		<li><span class="viz-key ep-k3"></span>Rentabilidad buscada o más</li>
+	</ul>
+	<div data-escala set:html={escalaPreciosSVG(ini, ini.techo)} />
+	<dl class="viz-readout">
+		<div><dt>Precio mínimo</dt><dd data-r="minimo">{num(p.minimo, 2)}</dd></div>
+		<div><dt>Precio técnico</dt><dd data-r="tecnico">{num(p.tecnico, 2)}</dd></div>
+		<div><dt>Precio objetivo</dt><dd data-r="objetivo">{num(p.objetivo, 2)}</dd></div>
+		<div><dt>Markup sobre el costo</dt><dd data-r="markup">{pct(p.markup, 1)}</dd></div>
+	</dl>
+	<p class="veredicto" data-veredicto>{veredictoPrecio(ini, ini.techo)}</p>
+</entorno-precios>
+
+<script>
+	import { escalaPreciosSVG, preciosReferencia, veredictoPrecio, type DatosPrecio } from '../../lib/cursada-entorno';
+	import { num, pct } from '../../lib/format';
+
+	type Estado = DatosPrecio & { techo: number };
+
+	class EntornoPrecios extends HTMLElement {
+		e!: Estado;
+		connectedCallback() {
+			this.e = JSON.parse(this.dataset.ini!);
+			this.querySelectorAll<HTMLInputElement>('input[data-k]').forEach((inp) =>
+				inp.addEventListener('input', () => {
+					const k = inp.dataset.k as keyof Estado;
+					const v = Number(inp.value);
+					if (!Number.isFinite(v) || v < 0) return;
+					this.e[k] = k === 'roi' ? v / 100 : v;
+					this.render();
+				})
+			);
+			// Redibuja la escala al ancho real, para que los rótulos se lean en pantallas angostas.
+			this.render();
+			let ancho = this.clientWidth;
+			new ResizeObserver(() => {
+				if (Math.abs(this.clientWidth - ancho) > 8) {
+					ancho = this.clientWidth;
+					this.render();
+				}
+			}).observe(this);
+		}
+		render() {
+			const e = this.e;
+			if (!(e.q > 0) || !(e.inversion >= 0)) return;
+			const p = preciosReferencia(e);
+			const escala = this.querySelector<HTMLElement>('[data-escala]')!;
+			const w = Math.max(280, Math.min(720, Math.round(escala.clientWidth || 640)));
+			escala.innerHTML = escalaPreciosSVG(e, e.techo, w);
+			this.querySelector('[data-r="minimo"]')!.textContent = num(p.minimo, 2);
+			this.querySelector('[data-r="tecnico"]')!.textContent = num(p.tecnico, 2);
+			this.querySelector('[data-r="objetivo"]')!.textContent = num(p.objetivo, 2);
+			this.querySelector('[data-r="markup"]')!.textContent = Number.isFinite(p.markup) ? pct(p.markup, 1) : '—';
+			this.querySelector('[data-veredicto]')!.textContent = veredictoPrecio(e, e.techo);
+		}
+	}
+	customElements.define('entorno-precios', EntornoPrecios);
+</script>
+
+<style is:global>
+	.ep-t0 { fill: var(--c-out); opacity: 0.55; }
+	.ep-t1 { fill: var(--text-3); opacity: 0.45; }
+	.ep-t2 { fill: var(--c-s1); opacity: 0.45; }
+	.ep-t3 { fill: var(--c-in); opacity: 0.6; }
+	.ep-tick { stroke: var(--sl-color-white); stroke-width: 1.5; }
+	.ep-techo { stroke: var(--c-s2); stroke-width: 2; stroke-dasharray: 5 4; }
+	.viz-key.ep-k0 { color: var(--c-out); opacity: 0.7; }
+	.viz-key.ep-k1 { color: var(--text-3); }
+	.viz-key.ep-k2 { color: var(--c-s1); opacity: 0.7; }
+	.viz-key.ep-k3 { color: var(--c-in); opacity: 0.8; }
+</style>
+
+<style>
+	entorno-precios {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+	.campos {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+		gap: 0.6rem 1rem;
+	}
+	.campos label {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.25rem;
+		font-size: 0.875rem;
+	}
+	.campos input {
+		width: 100%;
+		font: inherit;
+		padding: 0.35rem 0.5rem;
+		border-radius: var(--radius);
+		border: 1px solid var(--rule);
+		background: var(--sl-color-black);
+		color: var(--sl-color-white);
+		font-variant-numeric: tabular-nums;
+	}
+	.veredicto {
+		margin: 0.75rem 0 0;
+		padding: 0.6rem 0.8rem;
+		border-left: 4px solid var(--tone-def-bd);
+		background: var(--tone-def-bg);
+		border-radius: var(--radius);
+		font-size: 0.9375rem;
+		font-weight: 500;
+	}
+</style>

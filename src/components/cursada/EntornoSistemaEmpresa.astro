@@ -1,0 +1,108 @@
+---
+/**
+ * Enfoque sistémico: la empresa dentro del microentorno y este dentro del
+ * macroentorno, con los dos modos de gestión (control e innovación).
+ */
+const macro = ['Gobierno y reglas', 'Tasa de interés y riesgo', 'Tipo de cambio', 'Exportaciones e importaciones', 'Bancos'];
+const micro = ['Proveedores', 'Clientes', 'Competencia', 'Investigación de mercado'];
+---
+
+<figure class="sist not-content" aria-label="La empresa como sistema: el núcleo es la empresa, rodeada por el microentorno (proveedores, clientes, competencia, investigación de mercado) y este por el macroentorno (gobierno, tasa de interés, tipo de cambio, comercio exterior, bancos)">
+	<div class="capa macro">
+		<p class="capa-t">Macroentorno</p>
+		<ul class="chips">{macro.map((m) => <li>{m}</li>)}</ul>
+		<div class="capa micro">
+			<p class="capa-t">Microentorno</p>
+			<ul class="chips">{micro.map((m) => <li>{m}</li>)}</ul>
+			<div class="nucleo">Empresa</div>
+		</div>
+	</div>
+	<div class="modos">
+		<div class="modo">
+			<p class="modo-t">Control</p>
+			<p>Equilibrio estable y predecible. Se gestiona con normas, objetivos, planes, percepciones compartidas y cultura.</p>
+		</div>
+		<div class="modo">
+			<p class="modo-t">Innovación</p>
+			<p>Inestabilidad acotada, relaciones no lineales y realimentación entre la empresa y su entorno.</p>
+		</div>
+	</div>
+	<figcaption class="viz-caption">
+		Lo que pasa en cada anillo afecta a la empresa, y lo que hace la empresa vuelve sobre su entorno. El pensamiento sistémico
+		combina los dos modos: controlar lo estable e innovar donde el entorno se mueve.
+	</figcaption>
+</figure>
+
+<style>
+	.sist {
+		margin: 1.25rem 0;
+	}
+	.capa {
+		border-radius: 1.6rem;
+		padding: 0.8rem 1rem 1rem;
+	}
+	.macro {
+		border: 1px solid var(--rule);
+		background: var(--surface-2);
+	}
+	.micro {
+		margin-top: 0.8rem;
+		border: 1px solid var(--sl-color-accent);
+		background: var(--sl-color-accent-low);
+		border-radius: 1.3rem;
+	}
+	.capa-t {
+		margin: 0 0 0.5rem;
+		text-align: center;
+		font-weight: 700;
+		color: var(--sl-color-white);
+		font-size: 0.95rem;
+	}
+	.chips {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.4rem;
+	}
+	.chips li {
+		margin: 0 !important;
+		padding: 0.2rem 0.65rem;
+		border: 1px solid var(--rule);
+		border-radius: 1rem;
+		background: var(--sl-color-black);
+		font-size: 0.82rem;
+		color: var(--sl-color-text);
+	}
+	.nucleo {
+		margin: 0.9rem auto 0;
+		width: fit-content;
+		padding: 0.6rem 2rem;
+		border-radius: 2rem;
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+		font-weight: 700;
+	}
+	.modos {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+		gap: 0.75rem;
+		margin-top: 0.75rem;
+	}
+	.modo {
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 0.6rem 0.85rem;
+	}
+	.modo p {
+		margin: 0;
+		font-size: 0.875rem;
+	}
+	.modo .modo-t {
+		font-weight: 700;
+		color: var(--sl-color-white);
+		margin-bottom: 0.2rem;
+	}
+</style>

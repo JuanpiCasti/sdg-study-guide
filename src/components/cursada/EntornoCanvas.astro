@@ -1,0 +1,147 @@
+---
+/**
+ * Lienzo de modelo de negocio: Business Model Canvas o Lean Canvas, con la
+ * disposición de nueve bloques de la plantilla. Cada bloque lleva el número del
+ * orden en que se completa y su pregunta clave. En pantallas angostas los
+ * bloques se listan en ese orden.
+ */
+interface Bloque {
+	area: string;
+	n: number;
+	t: string;
+	q: string;
+	destacado?: boolean;
+}
+interface Props {
+	variante?: 'bmc' | 'lean';
+	caption?: string;
+}
+const { variante = 'bmc', caption } = Astro.props;
+
+const bmc: Bloque[] = [
+	{ area: 'b1', n: 8, t: 'Socios clave', q: '¿Quiénes son los aliados y proveedores clave? ¿Qué actividades hacen por nosotros?' },
+	{ area: 'b2', n: 7, t: 'Actividades clave', q: '¿Qué acciones son imprescindibles para entregar la propuesta?' },
+	{ area: 'b3', n: 6, t: 'Recursos clave', q: '¿Qué activos físicos, intelectuales, humanos y financieros hacen falta?' },
+	{ area: 'b4', n: 2, t: 'Propuesta de valor', q: '¿Qué problema se resuelve o qué necesidad se satisface? ¿Qué beneficio aporta?', destacado: true },
+	{ area: 'b5', n: 4, t: 'Relación con los clientes', q: '¿Qué tipo de relación espera cada segmento: personal, automatizada, comunidad?' },
+	{ area: 'b6', n: 3, t: 'Canales', q: '¿Por qué medios se llega a los clientes y se los atiende?' },
+	{ area: 'b7', n: 1, t: 'Segmentos de clientes', q: '¿Para quién se crea valor? ¿Cómo piensa y actúa cada segmento?' },
+	{ area: 'b8', n: 9, t: 'Estructura de costos', q: '¿Cuáles son los costos más importantes? ¿Qué recursos y actividades cuestan más?' },
+	{ area: 'b9', n: 5, t: 'Flujos de ingresos', q: '¿Por qué valor pagan los clientes, cuánto y de qué forma?' },
+];
+
+const lean: Bloque[] = [
+	{ area: 'b1', n: 2, t: 'Problema', q: 'Los tres problemas principales del segmento y cómo se resuelven hoy.' },
+	{ area: 'b2', n: 4, t: 'Solución', q: 'Las tres funciones principales que resuelven esos problemas.' },
+	{ area: 'b3', n: 8, t: 'Métricas clave', q: 'Las actividades que se miden para saber si el negocio avanza.' },
+	{ area: 'b4', n: 3, t: 'Propuesta única de valor', q: 'Un mensaje claro de por qué el producto es distinto y vale la pena.', destacado: true },
+	{ area: 'b5', n: 9, t: 'Ventaja injusta', q: 'Lo que no se puede copiar ni comprar fácilmente.' },
+	{ area: 'b6', n: 5, t: 'Canales', q: 'El camino hasta los clientes.' },
+	{ area: 'b7', n: 1, t: 'Segmentos de clientes', q: 'Los clientes objetivo y los primeros en adoptar.' },
+	{ area: 'b8', n: 7, t: 'Estructura de costos', q: 'Costos de adquirir clientes, de distribución, de personal, de infraestructura.' },
+	{ area: 'b9', n: 6, t: 'Flujos de ingresos', q: 'Modelo de ingresos, valor de vida del cliente, margen bruto.' },
+];
+
+const bloques = variante === 'lean' ? lean : bmc;
+const nombre = variante === 'lean' ? 'Lean Canvas' : 'Business Model Canvas';
+---
+
+<figure class="canvas not-content" aria-label={`${nombre}: ${bloques.map((b) => `${b.n}. ${b.t}`).join(', ')}`}>
+	<div class="lienzo">
+		{
+			bloques.map((b) => (
+				<section class:list={['bloque', b.area, { destacado: b.destacado }]} style={`--o: ${b.n}`}>
+					<p class="bloque-t">
+						<span class="n">{b.n}</span>
+						{b.t}
+					</p>
+					<p class="bloque-q">{b.q}</p>
+				</section>
+			))
+		}
+	</div>
+	{caption && <figcaption class="viz-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+	.canvas {
+		margin: 1.25rem 0;
+	}
+	.lienzo {
+		display: grid;
+		grid-template-columns: repeat(10, minmax(0, 1fr));
+		grid-template-areas:
+			'b1 b1 b2 b2 b4 b4 b5 b5 b7 b7'
+			'b1 b1 b3 b3 b4 b4 b6 b6 b7 b7'
+			'b8 b8 b8 b8 b8 b9 b9 b9 b9 b9';
+		gap: 0.35rem;
+	}
+	.b1 { grid-area: b1; }
+	.b2 { grid-area: b2; }
+	.b3 { grid-area: b3; }
+	.b4 { grid-area: b4; }
+	.b5 { grid-area: b5; }
+	.b6 { grid-area: b6; }
+	.b7 { grid-area: b7; }
+	.b8 { grid-area: b8; }
+	.b9 { grid-area: b9; }
+	.bloque {
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		background: var(--surface-2);
+		padding: 0.5rem 0.55rem 0.6rem;
+		min-height: 6.5rem;
+	}
+	.b8,
+	.b9 {
+		min-height: 4.5rem;
+	}
+	.destacado {
+		border: 2px solid var(--sl-color-accent);
+		background: var(--sl-color-accent-low);
+	}
+	.bloque-t {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.35rem;
+		margin: 0 0 0.3rem;
+		font-weight: 700;
+		font-size: 0.82rem;
+		line-height: 1.25;
+		color: var(--sl-color-white);
+	}
+	.n {
+		flex-shrink: 0;
+		display: inline-grid;
+		place-items: center;
+		width: 1.25rem;
+		height: 1.25rem;
+		border-radius: 50%;
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+		font-size: 0.72rem;
+		font-weight: 700;
+	}
+	.bloque-q {
+		margin: 0;
+		font-size: 0.74rem;
+		line-height: 1.4;
+		color: var(--text-2);
+	}
+	@media (max-width: 44rem) {
+		.lienzo {
+			display: flex;
+			flex-direction: column;
+		}
+		.bloque {
+			order: var(--o);
+			min-height: 0;
+		}
+		.bloque-t {
+			font-size: 0.9rem;
+		}
+		.bloque-q {
+			font-size: 0.82rem;
+		}
+	}
+</style>

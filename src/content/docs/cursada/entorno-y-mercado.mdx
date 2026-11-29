@@ -1,0 +1,602 @@
+---
+title: Análisis del entorno y del mercado
+description: Las herramientas de la cátedra para analizar el entorno (PEST, cinco fuerzas de Porter, FODA, Ansoff) y el mercado (tamaño, demanda, segmentación, posicionamiento, competencia, precios, canales y promoción).
+sidebar:
+  label: Entorno y mercado
+---
+
+import Nota from '../../../components/content/Nota.astro';
+import Definicion from '../../../components/content/Definicion.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Resultado from '../../../components/content/Resultado.astro';
+import Radial from '../../../components/cap02/Radial.astro';
+import EntornoPest from '../../../components/cursada/EntornoPest.astro';
+import EntornoCincoFuerzas from '../../../components/cursada/EntornoCincoFuerzas.astro';
+import EntornoMatriz from '../../../components/cursada/EntornoMatriz.astro';
+import EntornoEmbudo from '../../../components/cursada/EntornoEmbudo.astro';
+import EntornoMapaPerceptual from '../../../components/cursada/EntornoMapaPerceptual.astro';
+import EntornoPrecios from '../../../components/cursada/EntornoPrecios.astro';
+import EntornoCadena from '../../../components/cursada/EntornoCadena.astro';
+import { mercadoFlores, EJ_FLORES, EJ_MARKUP, EJ_ROI } from '../../../lib/cursada-entorno';
+import { num, pct } from '../../../lib/format';
+
+export const fl = mercadoFlores();
+export const mk = { ctu: EJ_MARKUP.cvu + EJ_MARKUP.cfu, precio: (EJ_MARKUP.cvu + EJ_MARKUP.cfu) * (1 + EJ_MARKUP.markup) };
+export const ro = {
+	ct: EJ_ROI.ctu * EJ_ROI.q,
+	ingresos: EJ_ROI.ctu * EJ_ROI.q + EJ_ROI.inversion,
+	precio: (EJ_ROI.ctu * EJ_ROI.q + EJ_ROI.inversion) / EJ_ROI.q,
+	precio20: EJ_ROI.ctu + (0.2 * EJ_ROI.inversion) / EJ_ROI.q,
+};
+export const td = { n: 30000, f: 6, a: 1.5, p: 2000 };
+
+<Nota titulo="Complemento de la cursada">
+El libro trata el entorno dentro del [estudio de mercado](/mercado/estudio-de-mercado/) (el análisis del medio) y el diagnóstico en [Identificación de oportunidades de negocio](/fundamentos/oportunidades-de-negocio/). La cursada usa además herramientas de estrategia que el libro no desarrolla (PEST, cinco fuerzas, Ansoff), un embudo para dimensionar el mercado y su propia nomenclatura de precios y canales. Esta página las reúne.
+</Nota>
+
+## El análisis del entorno
+
+El primer paso de la formulación es conocer el entorno socioeconómico donde se desarrollará el proyecto. Si es inestable o muy riesgoso, vale una premisa de la evaluación económica: **no se asume un riesgo mayor si no está compensado con una rentabilidad mayor**.
+
+El entorno se lee como un conjunto de contextos que influyen sobre el consumidor y, a través de él, sobre el proyecto:
+
+<Radial
+	centro="Consumidor"
+	label="Contextos que influyen sobre el consumidor: económico, político, legal, social y cultural, tecnológico, ambiental e industrial"
+	flechas="entrada"
+	nodos={[
+		{ t: 'Económico' },
+		{ t: 'Político' },
+		{ t: 'Legal' },
+		{ t: 'Social y cultural' },
+		{ t: 'Tecnológico' },
+		{ t: 'Ambiental' },
+		{ t: 'Industrial' },
+	]}
+/>
+
+### Análisis PEST
+
+<Definicion termino="Análisis PEST">
+El análisis de los factores **políticos**, **económicos**, **socioculturales** y **tecnológicos** del entorno: cómo están hoy, cómo se espera que evolucionen y qué impacto tendrá ese cambio sobre el proyecto. Busca identificar los generadores de cambio y las fuerzas que van a influir sobre la estructura del sector.
+</Definicion>
+
+| Factor | Qué se observa |
+| --- | --- |
+| **Político (y legal)** | Política fiscal, monetaria y cambiaria; regulación de los mercados laboral y financiero; poder de compra del Estado y sus subsidios a sectores; legislación del sector; estabilidad política |
+| **Económico** | Ingreso y su distribución, empleo, impuestos, inflación, tasa de interés, tipo de cambio, crecimiento del PBI, ciclo de expansión o recesión |
+| **Sociocultural** | Crecimiento y distribución de la población (por edades y geográfica), nivel de formación, valores, conductas de consumo, cambios en la familia, fuerza sindical, seguridad, defensa del consumidor |
+| **Tecnológico** | Tecnologías disponibles, inversión en investigación y desarrollo, personal especializado, velocidad de adopción de lo nuevo |
+
+Algunas variables económicas tienen efectos que conviene tener presentes:
+
+| Variable | Si sube | Si baja |
+| --- | --- | --- |
+| **Tasa de interés** | Caen las ventas financiadas y la inversión; se estimula el ahorro | Crecen las compras financiadas y la inversión |
+| **Tipo de cambio** (la moneda local se deprecia) | Las exportaciones ganan competitividad; se encarecen las importaciones y los insumos importados | Se abaratan las importaciones y los insumos; las exportaciones pierden competitividad |
+| **Inflación** | Cae el poder adquisitivo, se presionan los márgenes y los consumidores adelantan compras | Mejora la capacidad de compra |
+
+En lo tecnológico, la cátedra distingue tres campos. La tecnología **de uso** es la necesaria para competir hoy con una relación costo-calidad aceptable; la **de avance** da una ventaja de corto plazo sobre los competidores, y la **estratégica** puede dar una ventaja de mediano plazo porque cambia de manera profunda los métodos de mercado, producción o gestión. En las dos primeras compiten las empresas que ya están en el sector; en la tercera suelen encontrar su lugar las que entran.
+
+#### La planilla PEST
+
+El análisis se vuelca en una planilla con cuatro columnas: el **factor**, su **situación actual**, la **situación futura** esperada y el **impacto** que ese cambio tendrá sobre el proyecto. Un caso real que usa la cátedra, resumido: un laboratorio farmacéutico que en Argentina, a comienzos de 2015, analizaba su entorno para los años siguientes.
+
+<EntornoPest
+	label="Planilla PEST de un laboratorio farmacéutico en Argentina"
+	filas={[
+		{
+			factor: 'Político y económico',
+			actual: [
+				'Déficit fiscal en aumento y pérdida de reservas',
+				'Inflación alta y devaluación de la moneda',
+				'Actividad en caída con inflación (estanflación) y problemas en la cadena de pagos',
+				'Menos divisas por la caída del precio de la soja',
+			],
+			futura: [
+				'Déficit financiado con deuda, sin default',
+				'Mercado cambiario liberado, con flotación administrada',
+				'Inflación en baja y leves signos de recuperación del PBI',
+				'Ingresos de divisas menos atados a la soja',
+			],
+			impacto: 'Más acceso a divisas para importar insumos y a financiamiento, con riesgo cambiario durante la transición.',
+			signo: '±',
+		},
+		{
+			factor: 'Social',
+			actual: ['Desempleo en aumento', 'Presión y conflictos sindicales'],
+			futura: ['Se frena el desempleo', 'Pequeña recuperación del empleo'],
+			impacto: 'Menos conflictividad y una demanda que deja de caer.',
+			signo: '+',
+		},
+		{
+			factor: 'Tecnológico',
+			actual: [
+				'Tecnología tradicional: comprimidos, cápsulas, inyectables, líquidos',
+				'Inversiones recientes en equipos automatizados y en software de control de procesos',
+			],
+			futura: [
+				'Importar o transferir productos con un diferencial: films orales, liberación sostenida, combinaciones de activos',
+				'Aprovechar la experiencia del grupo internacional en productos complejos',
+				'La innovación se desplaza de las drogas nuevas a las nuevas formas de administración',
+			],
+			impacto: 'Oportunidad de diferenciarse con productos de mayor complejidad, que exige invertir en transferencia de tecnología.',
+			signo: '+',
+		},
+	]}
+	caption="La columna de impacto la completa quien prepara el proyecto: cómo afecta cada cambio a la demanda, a los costos o al riesgo. El signo resume si el cambio favorece al proyecto, lo perjudica o tiene efectos en los dos sentidos."
+/>
+
+#### Los escenarios
+
+El PEST termina en **escenarios alternativos**: combinaciones coherentes de la evolución de los factores, cada una con una probabilidad estimada. En el caso del laboratorio:
+
+| Escenario | Probabilidad | Qué supone |
+| --- | --- | --- |
+| **Positivo** | La más baja | El conflicto con los acreedores que no entraron en la reestructuración de la deuda (_holdouts_) se resuelve al empezar el año y se recupera el acceso al crédito internacional; se actualizan las tarifas. La economía deja de caer y mejora en el segundo semestre |
+| **Base** | La más alta | El conflicto se resuelve más tarde, empujado por una coyuntura que se complica. La economía sigue parecida al año anterior, con un deterioro gradual pero con un piso |
+| **Negativo** | Creciente | No hay avances con los acreedores ni con las tarifas, y el banco central queda solo para sostener la estabilidad. Faltan dólares y sobran pesos: presión sobre reservas, tipo de cambio, tasas e inflación, con la actividad en caída |
+
+Cada escenario da un flujo de caja distinto. Evaluar el proyecto en cada uno es la base del [análisis de sensibilidad](/riesgo/analisis-de-sensibilidad/) y del [análisis de riesgo](/riesgo/analisis-de-riesgo/).
+
+## Las cinco fuerzas de Porter
+
+La rentabilidad de un sector no depende solo de cuántos competidores tiene. Michael Porter mostró que la intensidad de la competencia, y con ella la rentabilidad de largo plazo de quienes participan, resulta de **cinco fuerzas**: la rivalidad entre los competidores actuales y cuatro fuerzas externas que presionan sobre ella.
+
+<EntornoCincoFuerzas />
+
+Cada fuerza termina en algún renglón del flujo de caja del proyecto:
+
+| Fuerza | Es fuerte cuando… | Qué afecta en el flujo |
+| --- | --- | --- |
+| **Nuevos entrantes** | Las barreras de entrada son bajas: poca escala o poco capital necesarios, acceso fácil a los canales, marcas poco consolidadas, sin trabas regulatorias, y los que ya están no suelen reaccionar | Precio y participación futuros: la demanda del proyecto puede achicarse cuando entren otros |
+| **Proveedores** | Son pocos y más concentrados que el sector, venden un insumo clave o diferenciado, cambiar de proveedor es caro o pueden integrarse hacia adelante | Costo de los insumos y condiciones de pago |
+| **Compradores** | Son pocos o compran grandes volúmenes, el producto es estándar, cambiar de proveedor les cuesta poco, están bien informados o pueden integrarse hacia atrás | Precio, descuentos y plazos de cobro (capital de trabajo) |
+| **Sustitutos** | Ofrecen una mejor relación precio-desempeño y pasarse a ellos es fácil | El techo del precio |
+| **Rivalidad** | Hay muchos competidores parejos, el sector crece poco, los costos fijos son altos, el producto se diferencia poco y salir del sector es difícil | Precio, gasto en promoción y participación de mercado |
+
+El libro ordena una idea parecida como **submercados** del proyecto (proveedor, competidor, distribuidor y consumidor), en [El estudio de mercado](/mercado/estudio-de-mercado/).
+
+### Las estrategias genéricas
+
+Frente a las cinco fuerzas, Porter identifica tres formas de lograr una posición defendible y superar a los competidores:
+
+<EntornoMatriz
+	label="Estrategias genéricas de Porter: liderazgo en costos y diferenciación para todo el sector; enfoque en costos y enfoque en diferenciación para un segmento"
+	ejeX="Ventaja competitiva"
+	ejeY="Alcance"
+	columnas={['Costo más bajo', 'Exclusividad percibida']}
+	filas={['Todo el sector', 'Un segmento']}
+	celdas={[
+		[
+			{ t: 'Liderazgo en costos', d: 'Producir más barato que todos: escala, eficiencia, control estricto de costos.' },
+			{ t: 'Diferenciación', d: 'Ofrecer algo que el mercado percibe como único: marca, diseño, tecnología, servicio.' },
+		],
+		[
+			{ t: 'Enfoque en costos', d: 'Ser el más barato en un segmento, región o línea acotada.' },
+			{ t: 'Enfoque en diferenciación', d: 'Ser el más valorado por un segmento con necesidades específicas.' },
+		],
+	]}
+/>
+
+- El **liderazgo en costos** permite ganar aun cuando la competencia baja los precios, y protege frente a compradores y proveedores poderosos.
+- La **diferenciación** genera lealtad y menor sensibilidad al precio, lo que permite cobrar más.
+- El **enfoque** concentra los recursos en un objetivo estrecho, donde se puede ser más eficiente o más valorado que quienes atienden a todo el mercado.
+
+<Atencion titulo="Atrapado a mitad de camino">
+Una empresa que no logra ni costos bajos ni diferenciación, ni un enfoque claro, queda en una posición débil: pierde a los clientes que buscan precio y a los que buscan exclusividad. Las estrategias de precio **bajos costos** y **premium** de la cátedra son la expresión comercial del liderazgo en costos y de la diferenciación.
+</Atencion>
+
+## Análisis FODA
+
+El FODA cruza lo que se sabe del proyecto (o de la empresa) con lo que se sabe del entorno:
+
+<EntornoMatriz
+	label="Matriz FODA: fortalezas y debilidades son internas; oportunidades y amenazas, externas"
+	ejeX="Efecto sobre el proyecto"
+	ejeY="Origen"
+	columnas={['Favorable', 'Desfavorable']}
+	filas={['Interno', 'Externo']}
+	celdas={[
+		[
+			{ t: 'Fortalezas', d: 'Recursos y capacidades propias que dan ventaja: tecnología, marca, conocimiento, costos.' },
+			{ t: 'Debilidades', d: 'Carencias propias que ponen en desventaja: falta de experiencia, de escala o de canales.' },
+		],
+		[
+			{ t: 'Oportunidades', d: 'Cambios del entorno que el proyecto puede aprovechar: demanda insatisfecha, incentivos, nuevas tecnologías.' },
+			{ t: 'Amenazas', d: 'Cambios del entorno que pueden perjudicarlo: recesión, nuevos competidores, regulación.' },
+		],
+	]}
+/>
+
+Lo interno se puede controlar; lo externo, no. Las oportunidades y amenazas salen del PEST y de las cinco fuerzas. El análisis sirve si termina en estrategias:
+
+| | Oportunidades | Amenazas |
+| --- | --- | --- |
+| **Fortalezas** | FO: usar las fortalezas para aprovechar las oportunidades | FA: usar las fortalezas para reducir el efecto de las amenazas |
+| **Debilidades** | DO: superar las debilidades aprovechando las oportunidades | DA: minimizar las debilidades y evitar las amenazas |
+
+En la cursada el FODA se usa también para **cada competidor** (ver la [matriz de competidores](#análisis-de-la-competencia)). El libro aporta a este análisis la figura de los **aliados**: agentes que tendrían interés en que el proyecto se haga.
+
+## Matriz de Ansoff
+
+Para pensar hacia dónde crecer, la matriz de Ansoff cruza productos y mercados, actuales o nuevos. El riesgo aumenta a medida que la estrategia se aleja de lo que la empresa ya conoce:
+
+<EntornoMatriz
+	label="Matriz de Ansoff: penetración, desarrollo de producto, desarrollo de mercado y diversificación"
+	ejeX="Productos"
+	ejeY="Mercados"
+	columnas={['Actuales', 'Nuevos']}
+	filas={['Actuales', 'Nuevos']}
+	celdas={[
+		[
+			{ t: 'Penetración de mercado', d: 'Vender más de lo mismo a los mismos clientes: precio, promoción, más puntos de venta.', tono: 0 },
+			{ t: 'Desarrollo de producto', d: 'Productos nuevos o mejorados para los clientes actuales.', tono: 1 },
+		],
+		[
+			{ t: 'Desarrollo de mercado', d: 'Los productos actuales en otras regiones, segmentos o canales.', tono: 1 },
+			{ t: 'Diversificación', d: 'Productos nuevos en mercados nuevos: la opción más riesgosa.', tono: 3 },
+		],
+	]}
+	caption="El fondo más oscuro indica más riesgo."
+/>
+
+La matriz conecta con los [tipos de inversión](/cursada/empresa-e-inversion/) de la cátedra: una inversión de expansión suele ser penetración o desarrollo de mercado; una de modernización que lanza productos, desarrollo de producto; y la diversificación se acerca a un negocio nuevo. También ordena las etapas de la [estrategia de implementación](/fundamentos/oportunidades-de-negocio/) del libro: empezar en una región, extenderse a otras, sumar productos.
+
+## El tamaño del mercado
+
+<Definicion termino="Tamaño del mercado">
+El volumen y el valor de los productos o servicios que se consumen, o que se espera que se consuman, en un período dado.
+</Definicion>
+
+Se puede medir desde la oferta o desde la demanda. Desde la oferta, es lo que queda disponible para consumir:
+
+<Formula id="cu-en-tamano-oferta" />
+
+Desde la demanda, se multiplica la cantidad de consumidores por lo que compra cada uno y por el precio:
+
+<Formula id="cu-en-tamano-demanda" />
+
+Por ejemplo (con cifras supuestas), si en una ciudad {num(td.n)} hogares consumen pan lactal, lo compran {td.f} veces por mes y llevan {num(td.a, 1)} paquetes por compra a ${num(td.p)}, cada hogar compra $$q = 6 \times 1{,}5 = 9$$ paquetes por mes y el mercado vale {num(td.n)} × {td.f * td.a} × {num(td.p)} = **${num(td.n * td.f * td.a * td.p)} por mes**.
+
+El tamaño cambia con factores de los dos lados. Por la oferta: precios de las materias primas, tecnología, impuestos, subsidios, cantidad y capacidad de los proveedores. Por la demanda: ingreso real, gustos y preferencias, precio de los bienes similares, población.
+
+### Del mercado potencial al objetivo
+
+El mercado que importa al proyecto es una parte del total. La cátedra lo recorta con un **embudo** de filtros sucesivos:
+
+<EntornoEmbudo
+	label="Embudo del mercado: potencial, atendible, factible, objetivo y unidades presupuestadas, separados por los filtros demográfico, psicográfico, de adopción y de participación"
+	niveles={[
+		{ t: 'Mercado potencial', eq: '≈ TAM' },
+		{ t: 'Mercado atendible', eq: '≈ SAM' },
+		{ t: 'Mercado factible', eq: '≈ SAM' },
+		{ t: 'Mercado objetivo', eq: '≈ SOM' },
+		{ t: 'Unidades presupuestadas' },
+	]}
+	filtros={['Filtro demográfico', 'Filtro psicográfico', 'Filtro de adopción', 'Filtro de participación']}
+/>
+
+| Filtro | Qué hace | Ejemplos |
+| --- | --- | --- |
+| **Demográfico** | Aplica variables "duras", tangibles y medibles | Nivel socioeconómico, nivel de estudios, acceso a internet, si viaja al exterior |
+| **Psicográfico** | Aplica variables "blandas", más subjetivas y difíciles de comprobar | Valores, estilo de vida, tipo de personalidad, rasgos culturales |
+| **De adopción** | Considera cuántos pueden comprar realmente en el período, según el ciclo de vida del producto | Quien cambió el celular en los últimos seis meses difícilmente compre el modelo nuevo |
+| **De participación** | Aplica la porción del mercado objetivo que se espera captar | Una primera aproximación a las unidades que se presupuestan |
+
+El proceso no termina ahí: el resultado se contrasta y se corrige con otras técnicas de [estimación de la demanda](/mercado/proyeccion-del-mercado/).
+
+En el Business Model Canvas el mismo recorte aparece con siglas en inglés:
+
+| Embudo de la cátedra | Siglas | Qué lo define |
+| --- | --- | --- |
+| Mercado potencial | **TAM** (_Total Addressable Market_): mercado total | Todo el universo que podría usar el producto |
+| Mercado atendible y factible | **SAM** (_Serviceable Available Market_): mercado que se puede servir | Lo que el modelo de negocio permite alcanzar: segmento, zona, canal |
+| Mercado objetivo | **SOM** (_Serviceable Obtainable Market_): mercado que se puede conseguir | Lo que los recursos propios y la competencia dejan captar |
+
+Hay otra forma de llegar al mismo resultado: de la población total se separa la que tiene la necesidad (**demanda potencial**) y, dentro de ella, la que además tiene intención de pagar el precio propuesto (**demanda efectiva**).
+
+<Ejemplo titulo="El mercado de flores">
+
+En un país de {num(EJ_FLORES.poblacion / 1e6)} millones de habitantes, el consumo anual de flores es de US${EJ_FLORES.gastoPerCapita} por persona. El mercado potencial es
+
+$$
+260 \text{ millones} \times \text{US\$}\,20 = \text{US\$}\,5.200 \text{ millones por año.}
+$$
+
+Pero no todos compran flores. La investigación indica que un {pct(EJ_FLORES.excluidos, 0)} queda afuera: menores de 12 años, desempleados, hogares de bajos ingresos. Quedan {num(fl.personas / 1e6)} millones de personas:
+
+$$
+156 \text{ millones} \times \text{US\$}\,20 = \text{US\$}\,3.120 \text{ millones por año.}
+$$
+
+<Resultado etiqueta="Mercado después del primer filtro" valor={`US$${num(fl.valor / 1e6)} millones`} nota={`de un potencial de US$${num(fl.potencial / 1e6)} millones`} />
+
+</Ejemplo>
+
+<Atencion titulo="Factible o atendible">
+El ejemplo llama **factible** al conjunto que queda después de excluir al 40%. Con la nomenclatura del embudo, un filtro por edad, empleo e ingresos es **demográfico**, y lo que queda es el mercado **atendible**. Para llegar a las unidades presupuestadas faltan todavía los filtros psicográfico, de adopción y de participación.
+</Atencion>
+
+## La demanda y su clasificación
+
+<Definicion termino="Demanda">
+El deseo efectivo de un producto o servicio, respaldado por el **poder de compra** y la **voluntad de pagar** por él. Es la cantidad que se espera vender a un precio determinado, en un mercado y un período determinados.
+</Definicion>
+
+La demanda está ligada al precio, al tiempo y al lugar. Se distingue la **demanda individual** (lo que compraría un consumidor a cada precio) de la **demanda de mercado** (la suma de todos los compradores). La cátedra la clasifica según cuatro criterios:
+
+| Criterio | Tipos |
+| --- | --- |
+| **Oportunidad** | **Insatisfecha**: la oferta no alcanza a cubrir las necesidades. **Satisfecha saturada**: no puede crecer en ninguna circunstancia. **Satisfecha no saturada**: parece cubierta, pero puede crecer con herramientas de marketing |
+| **Necesidad** | **Básica**: lo que la comunidad necesita para mantenerse y desarrollarse (alimentación, vestimenta, salud, transporte). **Suntuaria**: satisface un gusto más que una necesidad (perfumes, artículos de lujo) |
+| **Temporalidad** | **Continua**: permanente, como la de alimentos o servicios básicos. **Estacional o cíclica**: fiestas, vacaciones, temporadas |
+| **Destino** | **Bienes finales**: se consumen directamente. **Bienes intermedios**: se usan para elaborar otros bienes |
+
+La cantidad demandada depende del precio del producto, del precio de los sustitutos y de los complementarios, del nivel y la distribución del ingreso, de los gustos, de la publicidad, de lo que los clientes esperan del precio futuro, del crecimiento de la población, de los hábitos de consumo, del clima y del **efecto arrastre** (comprar porque otros compran). La relación entre la cantidad y esos factores es la **función de demanda**. Sus elasticidades se repasan en [Elementos de economía](/cursada/elementos-de-economia/).
+
+## Segmentación
+
+<Definicion termino="Segmentación">
+Dividir el mercado total de un bien o servicio en grupos más pequeños y homogéneos: personas con deseos, poder de compra, ubicación, actitudes o hábitos de compra parecidos, que van a reaccionar de manera parecida ante la oferta.
+</Definicion>
+
+Se hace en tres fases: el **estudio** (entrevistas exploratorias, datos sobre los atributos que cada grupo valora, patrones de uso, datos demográficos y psicográficos), el **análisis** (agrupar a los consumidores y encontrar qué distingue a cada grupo) y la **preparación de perfiles** (nombrar cada segmento y partir el mercado).
+
+| Tipo | Divide según… | Ejemplos |
+| --- | --- | --- |
+| **Geográfica** | Dónde está el consumidor | Provincia o región, tamaño de la ciudad, urbano o rural, clima |
+| **Demográfica** | Características de la población | Edad, género, tamaño de la familia, ingresos, nivel de estudios, profesión |
+| **Psicográfica** | Cómo piensa, siente y vive | Personalidad, estilo de vida, valores |
+| **Por comportamiento** | Cómo se relaciona con el producto | Frecuencia de uso, fidelidad a la marca, beneficios que busca, quién decide la compra |
+
+Segmentar permite ajustar la oferta al grupo adecuado, identificar a los competidores que actúan en cada segmento, encontrar oportunidades que la competencia todavía no vio y dirigir el presupuesto de promoción a quien corresponde. Los filtros del [embudo](#del-mercado-potencial-al-objetivo) son, justamente, criterios de segmentación.
+
+## Posicionamiento y mapa perceptual
+
+<Definicion termino="Posicionamiento">
+El lugar que ocupa un producto en la mente de los consumidores en relación con los de la competencia. Lo que importa es cómo lo **perciben**, no cómo es.
+</Definicion>
+
+Para posicionar un producto se identifica su mejor atributo, se ubica a los competidores respecto de ese atributo, se define la estrategia según las ventajas competitivas propias y se comunica la posición elegida con la publicidad. Hay seis tipos de posicionamiento:
+
+- **por atributos**: una característica física o funcional, o un beneficio; sirve si es única, si está claramente mejor resuelta o si la competencia la tiene pero no la comunica;
+- **por precio y calidad**: el más barato del mercado (si se es líder en costos) o el más caro porque es el mejor;
+- **por aplicación o uso**: para qué o en qué momento se usa;
+- **por usuario**: se asocia el producto con quien lo usa, muchas veces con rasgos a los que el cliente aspira;
+- **por estilo de vida**: opiniones, intereses y actitudes del consumidor (por ejemplo, lo ecológico);
+- **en función de la competencia**: por comparación directa con un competidor.
+
+Tres conceptos parecidos se distinguen así: la **imagen** es cómo se asocia una marca con los atributos de su producto; el **posicionamiento**, cómo se la percibe frente a las demás, y la **preferencia de marca**, cuán superior se la considera en los beneficios clave.
+
+El **mapa perceptual** ubica a las marcas en un plano definido por dos atributos, según lo que responden los consumidores:
+
+<EntornoMapaPerceptual />
+
+Una variante es el **posicionamiento relativo**: para cada atributo se registra cuánto le importa al consumidor y si la marca propia está mejor, igual o peor que un competidor determinado. Los atributos muy importantes en los que se está peor son los primeros a corregir.
+
+## Análisis de la competencia
+
+Los competidores son las empresas que están en el negocio al que se quiere entrar o, dicho de otro modo, las que podrían quedarse con los clientes del proyecto. Una buena idea se copia fácilmente, así que el análisis sigue cinco fases:
+
+1. identificar a los competidores actuales;
+2. identificar a los competidores potenciales (¿podría el distribuidor convertirse en competidor?);
+3. identificar los productos sustitutos, actuales y potenciales;
+4. encontrar los aspectos críticos: los factores de éxito de cada competidor;
+5. hacer el FODA de cada uno.
+
+La información sale de internet, de visitar sus locales o simular ser cliente, de encuestas propias, de su publicidad e informes, y de ferias y presentaciones. Se vuelca en una **matriz de competidores**, con los factores en las filas y los competidores en las columnas:
+
+| Factor | Competidor A | Competidor B | Competidor C |
+| --- | --- | --- | --- |
+| Antigüedad en el mercado | 15 años | 3 años | 8 años |
+| Calidad percibida | Alta | Media | Media |
+| Variedad de productos | Amplia | Acotada | Media |
+| Forma de distribución | Locales propios | Solo venta en línea | Supermercados |
+| Política de precios | Premium | Penetración | Competitiva |
+| Inversión en publicidad | Alta | Alta, en redes | Baja |
+| Solvencia financiera | Sólida | Depende de inversores | Ajustada |
+| Percepción de los clientes | Confiable pero cara | Moderna, servicio irregular | Conveniente |
+
+Matriz ilustrativa. Otros factores habituales son los principales proveedores, la ubicación de los clientes, el total de ventas y la localización de las oficinas.
+
+Con la matriz se revisa si los precios propuestos son adecuados, se busca un segmento que la competencia atienda mal (y que esté dentro del mercado factible), se toman como referencia las estrategias que les dieron resultado y se diseña la estrategia propia. El análisis tiene que repetirse con el tiempo, porque los competidores también cambian.
+
+## La estrategia comercial
+
+La estrategia comercial combina cuatro herramientas, las **cuatro P**: producto, precio, plaza (distribución) y promoción. La segmentación y el posicionamiento son su nivel conceptual, dentro de la empresa; las cuatro P, el nivel práctico, hacia afuera. Las decisiones sobre el **producto** abarcan su calidad, sus características, el envase, el diseño, la marca y la etiqueta; el resto de esta página trata las otras tres P según la cátedra. El libro desarrolla la estrategia comercial, con el ciclo de vida del producto, en [El estudio de mercado](/mercado/estudio-de-mercado/).
+
+## Precios según la cátedra
+
+La estrategia de precios (_pricing_) tiene que alinearse con el resto de la empresa: no se puede cobrar un precio _premium_ con un producto común, ni sostener precios bajos sin una estructura de costos bajos. Para fijarla se tienen en cuenta cuatro referencias, siempre por segmento:
+
+- el **posicionamiento** buscado ("caro, pero el mejor" es una estrategia de precio);
+- la **curva de demanda**: hasta cuánto están dispuestos a pagar los clientes, según encuestas;
+- los **costos**: fijos, variables y contribución marginal;
+- la **competencia**: los precios de productos similares y de los sustitutos.
+
+<Atencion titulo="El costo pone el piso; el mercado, el techo">
+Los costos determinan el **límite inferior** del precio: lo que hay que cobrar para cubrir producción, distribución y venta y dejar un margen. El mercado y la demanda determinan el **límite superior**: lo máximo que los clientes están dispuestos a pagar. Si el piso queda por encima del techo, el proyecto no es viable con esa estructura de costos.
+</Atencion>
+
+### Precios mínimo, técnico y objetivo
+
+Entre el piso y el techo, la cátedra define tres precios de referencia:
+
+- **Precio mínimo o límite**: el costo variable unitario. Por debajo, cada unidad vendida agrega pérdida.
+- **Precio técnico**: el costo total unitario. Cubre los costos fijos y variables, con beneficio nulo.
+- **Precio objetivo**: el que permite obtener una determinada rentabilidad sobre el capital invertido.
+
+<Formula id="cu-en-precios-referencia" />
+
+<Formula id="cu-en-precio-objetivo" />
+
+Entre el precio mínimo y el técnico, cada venta deja una **contribución marginal** positiva que cubre parte de los costos fijos. Por eso, en una temporada de pocas ventas, vender por encima del costo variable puede ser mejor que no vender, aunque no sirva como precio permanente.
+
+### Markup y fijación por ROI
+
+El **markup** suma al costo total unitario un porcentaje de utilidad. La cátedra lo aplica sobre el costo, como la segunda fórmula del libro:
+
+<Formula id="c04-markup-costo" />
+
+<Ejemplo titulo={`Markup del ${pct(EJ_MARKUP.markup, 0)}`}>
+
+El costo unitario es de ${num(mk.ctu)}: ${EJ_MARKUP.cvu} variables y ${EJ_MARKUP.cfu} fijos. Con un markup del {pct(EJ_MARKUP.markup, 0)}:
+
+$$
+P_v = 100 \times (1 + 0{,}40) = 140
+$$
+
+<Resultado etiqueta="Precio de venta" valor={`$${num(mk.precio)}`} nota={`Precio mínimo $${EJ_MARKUP.cvu}, precio técnico $${num(mk.ctu)}`} />
+
+El cálculo supone que los costos y la demanda esperada están bien estimados: el costo fijo unitario de $40 vale solo para la cantidad con que se calculó.
+
+</Ejemplo>
+
+<Atencion titulo="Markup sobre el costo no es margen sobre el precio">
+Un markup del 40% sobre el costo deja una ganancia de $40 en un precio de $140: un margen del {pct(40 / 140, 1)} sobre el precio. La equivalencia entre los dos márgenes está en [El estudio de mercado](/mercado/estudio-de-mercado/).
+</Atencion>
+
+La **fijación por objetivos** parte de la rentabilidad buscada sobre la inversión (ROI) en un período: a los costos se les suma la ganancia que da ese ROI, y el total se reparte entre las unidades que se espera vender.
+
+<Ejemplo titulo="Precio para un ROI dado">
+
+La inversión es de ${num(EJ_ROI.inversion)}, el costo total unitario sigue siendo de ${EJ_ROI.ctu} y se espera vender {num(EJ_ROI.q)} unidades en el período. La cátedra busca la ganancia que iguale la inversión:
+
+- costo total: {num(EJ_ROI.q)} × {EJ_ROI.ctu} = ${num(ro.ct)};
+- ingresos necesarios: {num(ro.ct)} + {num(EJ_ROI.inversion)} = ${num(ro.ingresos)};
+- precio: {num(ro.ingresos)} / {num(EJ_ROI.q)} = **${num(ro.precio)}**.
+
+<Resultado etiqueta="Precio de venta" valor={`$${num(ro.precio)}`} nota={`Equivale a un markup del ${pct(ro.precio / EJ_ROI.ctu - 1, 0)} sobre el costo`} />
+
+</Ejemplo>
+
+<Atencion titulo="Qué ROI supone el ejemplo">
+Sumar a los costos una ganancia igual a toda la inversión equivale a pedir un **ROI del 100%** en el período: recuperar la inversión en un año. Con un ROI más habitual, del 20%, la ganancia buscada sería de $60.000 y el precio, ${num(ro.precio20)}: un markup del {pct(ro.precio20 / EJ_ROI.ctu - 1, 0)}. Conviene leer bien qué rentabilidad pide el enunciado.
+</Atencion>
+
+El interactivo parte del mismo ejemplo, con un techo de mercado supuesto de $150:
+
+<EntornoPrecios />
+
+### Estrategias de precio
+
+La cátedra presenta cuatro estrategias en una matriz. Algunos nombres no coinciden con los del libro:
+
+| Cátedra | En qué consiste | Ejemplo | En el libro |
+| --- | --- | --- | --- |
+| **Bajos costos** | Precios bajos sostenidos por costos bajos: procesos eficientes y economías de escala que permiten comprar barato | Grandes cadenas de hipermercados | No es una estrategia de precio del libro; es el liderazgo en costos de Porter |
+| **Penetración** | Entrar con un precio bajo para ganar clientes y subirlo después | Telefonía celular | **Penetración**: mismo nombre y misma idea |
+| **Selectiva** | Lanzar a un precio alto un producto sin competencia y bajarlo a medida que aparecen productos similares | Sistemas operativos | **Descremado** |
+| **Premium** | Precio alto porque el producto tiene características únicas por las que el cliente paga más | Autos de alta gama, hoteles de lujo | Precio basado en el valor percibido; diferenciación de Porter |
+
+Además, la cátedra menciona otros métodos de fijación:
+
+- **Markup** y **fijación por objetivos (ROI)**: los vistos más arriba. El libro llama al primero _mark-up_ y presenta un modelo basado en costos que suma el costo del capital y la recuperación de la inversión, parecido al segundo.
+- **Psicológico**: tiene en cuenta cómo percibe el cliente el precio. Un precio por debajo de un umbral ("menos de $100") atrae más, aunque el margen sea menor, y se compensa con volumen.
+- **Competitivo**: toma como referencia el precio de la competencia y se ubica por debajo, igual o por encima, siguiendo sus movimientos.
+- **Líder en pérdidas**: vender un producto al costo o por debajo para atraer clientes, que después compran otros productos más rentables.
+- **Costos marginales**: en épocas de pocas ventas, vender cerca del costo marginal. Un producto que normalmente vale $10 y tiene un costo marginal de $4 puede venderse a $4,50: la contribución de $0,50 es mejor que no vender.
+- **Liquidaciones**: con exceso de inventario, que también genera costos, conviene reducir pérdidas antes que buscar utilidades.
+
+## Canales de comercialización
+
+La comercialización son las actividades que hacen llegar el producto al consumidor. Las empresas o personas que intervienen en el camino son los **intermediarios**: sin ellos, o con los equivocados, el mejor producto no llega a tiempo a quien lo necesita.
+
+Los intermediarios buscan proveedores y compradores, conocen a fondo un segmento, transportan y conservan los productos hasta que se los pide, los promocionan, asumen el riesgo de obsolescencia o deterioro y, a veces, financian las compras de sus clientes. Hay dos clases:
+
+- los **mayoristas** (o intermediarios propiamente dichos) compran los productos, pasan a ser sus dueños y los revenden a otros intermediarios o al consumidor;
+- los **agentes o corredores** no compran el producto: acercan a las partes y cobran una comisión.
+
+### Longitud del canal
+
+<Definicion termino="Longitud del canal">
+La cantidad de intermediarios que participan para llevar el producto o servicio hasta el consumidor final.
+</Definicion>
+
+<EntornoCadena
+	titulo="Canal directo"
+	label="Canal directo: del fabricante al consumidor"
+	nodos={[{ t: 'Fabricante' }, { t: 'Consumidor', destacado: true }]}
+/>
+
+<EntornoCadena
+	titulo="Canal corto: un intermediario"
+	label="Canal corto: del fabricante al minorista y de ahí al consumidor"
+	nodos={[{ t: 'Fabricante' }, { t: 'Minorista' }, { t: 'Consumidor', destacado: true }]}
+/>
+
+<EntornoCadena
+	titulo="Canal largo: varios intermediarios"
+	label="Canal largo: del fabricante al mayorista, al minorista y al consumidor"
+	nodos={[{ t: 'Fabricante' }, { t: 'Mayorista' }, { t: 'Minorista' }, { t: 'Consumidor', destacado: true }]}
+/>
+
+| Tipo de bien | Canales habituales |
+| --- | --- |
+| **De consumo** | Fabricante → consumidor · fabricante → minorista → consumidor · fabricante → mayorista → minorista → consumidor |
+| **Industriales** | Fabricante → usuario · fabricante → distribuidor industrial → usuario · fabricante → agente → usuario · fabricante → agente → distribuidor → usuario |
+| **Servicios** | Productor → consumidor · productor → agente → consumidor |
+
+| | Venta directa | Canal indirecto (corto o largo) |
+| --- | --- | --- |
+| **Ventajas** | Control fuerte de la distribución, información directa del mercado, atención dedicada al cliente | Menor inversión, más flexibilidad, se aprovecha la red de intermediarios independientes |
+| **Desventajas** | Exige una estructura propia, que se justifica con volúmenes altos | Más esfuerzo de coordinación y negociación, menos control |
+| **Ejemplos** | Bancos, ventas por internet del fabricante, empresas de venta directa | Corto: electrodomésticos, automóviles, ropa de diseño. Largo: productos de consumo masivo en almacenes y comercios |
+
+### Anchura del canal
+
+<Definicion termino="Anchura del canal">
+La cantidad de intermediarios o puntos de venta que se usan en un mismo nivel del canal.
+</Definicion>
+
+| Distribución | Qué busca | Cuándo se usa |
+| --- | --- | --- |
+| **Intensiva** | Estar en la mayor cantidad posible de puntos de venta | Productos de compra frecuente y mínimo esfuerzo; suele ir con canales largos |
+| **Selectiva** | Pocos distribuidores elegidos, que pueden vender también productos de la competencia | Productos que requieren asesoramiento técnico o servicio posventa |
+| **Exclusiva** | Un intermediario por zona, con contrato de exclusividad y sin productos de la competencia | Cuando se quiere controlar precios, promoción y condiciones de venta; suele ir con canales cortos |
+
+### Estrategias push y pull
+
+- **Push (empuje)**: el esfuerzo comercial se dirige a los intermediarios (márgenes, descuentos, promociones al canal) para que ellos empujen el producto hasta el consumidor. Se usa poca publicidad al consumidor y se compite mucho por precio; es la lógica de la venta directa.
+- **Pull (tracción)**: el esfuerzo se dirige al consumidor (publicidad, marca) para crear la necesidad. Es el consumidor quien va a buscar el producto y el canal quien lo pide.
+
+<Atencion titulo="Empuje y tracción">
+En español, _push_ se traduce como empuje o presión y _pull_ como tracción o aspiración. Conviene no cruzar los términos: la estrategia de **tracción** es la que tira del producto desde el consumidor.
+</Atencion>
+
+### Franquicias
+
+Una franquicia da derecho a explotar un producto o un negocio desarrollado por otro. Puede ser de **producto y marca** (el derecho a comercializar un producto en un área) o de **formato de negocio** (además del derecho a vender, el uso del _know-how_ de cómo montarlo y operarlo). Quien compra la franquicia recibe un producto probado y ahorra tiempo de desarrollo; quien la otorga expande su negocio con capital de terceros. En el flujo de caja del franquiciado, el pago inicial por el derecho y las regalías periódicas son una inversión y un costo más.
+
+### El contrato con el canal y la elección
+
+El acuerdo con los intermediarios fija los precios de venta y los márgenes, las condiciones de venta (formas de pago, límites de crédito, cambio de productos), el área geográfica, la duración y la forma de terminar la relación, los compromisos de publicidad y promoción y las cuotas de venta. Para elegir el canal se comparan los costos de la distribución propia con los de usar terceros y se tienen en cuenta las características del producto, la longitud y la anchura, la posibilidad de usar más de un canal (una estrategia **omnicanal** integra la tienda física, la venta en línea y el teléfono en una sola experiencia), lo que hacen los competidores, lo que se espera del canal y el grado de control buscado. El libro agrega los costos que imponen los grandes canales minoristas, en la [estrategia de distribución](/mercado/estudio-de-mercado/).
+
+## La mezcla promocional
+
+La promoción comunica el producto. La cátedra distingue cinco herramientas:
+
+| Herramienta | Qué es |
+| --- | --- |
+| **Publicidad** | Comunicación no personal y pagada, a través de los medios, por cuenta de una empresa identificada |
+| **Promoción de ventas** | Incentivos de corto plazo para que se compre o se venda más: descuentos, muestras, concursos |
+| **Relaciones públicas** | Acciones para construir una buena imagen, lograr comentarios favorables y evitar rumores o hechos desfavorables |
+| **Venta personal** | Presentación de la fuerza de ventas para cerrar ventas y construir relaciones con los clientes |
+| **Marketing directo** | Contacto directo con consumidores seleccionados (teléfono, correo, mensajería, internet) para lograr una respuesta inmediata y una relación duradera |
+
+El presupuesto de promoción se define según los objetivos de la empresa, con su frecuencia y sus etapas, y se reparte entre las herramientas. Se asigna como un porcentaje de las ventas o de las utilidades, según lo histórico, según lo que gasta la competencia, según los objetivos de comunicación o de forma arbitraria. Para el flujo de caja, el libro distingue la **inversión** publicitaria del lanzamiento del **gasto** publicitario permanente: ver [El estudio de mercado](/mercado/estudio-de-mercado/).
+
+## Ideas clave
+
+- El **PEST** releva los factores políticos, económicos, socioculturales y tecnológicos con su situación actual, su situación futura y su impacto, y termina en escenarios (positivo, base y negativo).
+- Las **cinco fuerzas** (entrantes, proveedores, compradores, sustitutos y rivalidad) explican la rentabilidad del sector; las **estrategias genéricas** son liderazgo en costos, diferenciación y enfoque.
+- El **FODA** cruza lo interno (fortalezas, debilidades) con lo externo (oportunidades, amenazas); la **matriz de Ansoff** ordena el crecimiento por productos y mercados.
+- Tamaño del mercado: $$T_o = P + (I - E) + (I_i - I_f)$$ desde la oferta y $$T_d = n \cdot p \cdot q$$ desde la demanda. El embudo va del mercado potencial (TAM) al atendible y factible (SAM) y al objetivo (SOM).
+- La demanda se clasifica por oportunidad, necesidad, temporalidad y destino. Se segmenta por criterios geográficos, demográficos, psicográficos y de comportamiento.
+- El costo pone el piso del precio y el mercado el techo. Mínimo = costo variable unitario; técnico = costo total unitario; objetivo = técnico más la ganancia por unidad que da el ROI buscado.
+- Lo que la cátedra llama estrategia **selectiva** es el **descremado** del libro.
+- Los canales se describen por su **longitud** (intermediarios en serie) y su **anchura** (intermediarios por nivel: intensiva, selectiva, exclusiva); push empuja desde el canal y pull tira desde el consumidor.
