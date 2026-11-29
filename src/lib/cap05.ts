@@ -214,3 +214,71 @@ export function suavizadoSpec(d: DatosSuavizado, alfa: number, width = 560): Lin
 		],
 	};
 }
+
+// ---------------------------------------------------------------------------
+// Complemento de la cursada: modelos ingenuos, pesos fijos y medidas de error
+// ---------------------------------------------------------------------------
+
+export type ModeloIngenuo = 1 | 2 | 3;
+
+/**
+ * Pronósticos ingenuos (naive) para cada período, más el del período siguiente
+ * (null donde faltan datos previos):
+ * 1) F(t+1) = Y(t); 2) F(t+1) = Y(t) + (Y(t) − Y(t−1)); 3) F(t+1) = Y(t−3).
+ */
+export function pronosticoIngenuo(serie: number[], modelo: ModeloIngenuo): (number | null)[] {
+	return Array.from({ length: serie.length + 1 }, (_, t) => {
+		if (modelo === 1) return t >= 1 ? serie[t - 1] : null;
+		if (modelo === 2) return t >= 2 ? serie[t - 1] + (serie[t - 1] - serie[t - 2]) : null;
+		return t >= 4 ? serie[t - 4] : null;
+	});
+}
+
+/**
+ * Promedio móvil ponderado: pesos[0] corresponde al último período, pesos[1]
+ * al anterior, y así. Devuelve un pronóstico por período más el siguiente.
+ */
+export const pronosticoPonderado = (serie: number[], pesos: number[]): (number | null)[] =>
+	Array.from({ length: serie.length + 1 }, (_, t) =>
+		t < pesos.length ? null : sum(pesos.map((w, k) => w * serie[t - 1 - k]))
+	);
+
+export interface MedidasError {
+	/** cantidad de períodos con pronóstico */
+	k: number;
+	/** divisor usado (k, salvo que se indique otro) */
+	divisor: number;
+	/** error medio: Σe / k */
+	me: number;
+	/** error medio absoluto: Σ|e| / k */
+	mad: number;
+	/** error cuadrático medio: Σe² / k */
+	mse: number;
+	/** error porcentual absoluto medio: Σ|e / Y| / k */
+	mape: number;
+	/** raíz del MSE (la desviación típica del libro) */
+	rmse: number;
+}
+
+/**
+ * Medidas de error de un pronóstico (e = real − pronóstico) sobre los períodos
+ * que tienen pronóstico. El divisor por defecto es la cantidad de errores.
+ */
+export function medidasError(serie: number[], pron: (number | null)[], divisor?: number): MedidasError {
+	const pares = serie
+		.map((y, t) => ({ y, f: pron[t] }))
+		.filter((p): p is { y: number; f: number } => p.f !== null && p.f !== undefined)
+		.map(({ y, f }) => ({ y, e: y - f }));
+	const k = pares.length;
+	const d = divisor ?? k;
+	const mse = sum(pares.map((p) => p.e * p.e)) / d;
+	return {
+		k,
+		divisor: d,
+		me: sum(pares.map((p) => p.e)) / d,
+		mad: sum(pares.map((p) => Math.abs(p.e))) / d,
+		mse,
+		mape: sum(pares.map((p) => Math.abs(p.e / p.y))) / d,
+		rmse: Math.sqrt(mse),
+	};
+}

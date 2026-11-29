@@ -115,3 +115,46 @@ export function demandaPotencial(
 		ventas: sum(gastoPorAnillo),
 	};
 }
+
+// ---------------------------------------------------------------------------
+// Método del centro de gravedad (complemento de la cursada)
+// ---------------------------------------------------------------------------
+
+export interface PuntoCarga {
+	nombre: string;
+	/** coordenadas en un sistema de origen y escala arbitrarios */
+	x: number;
+	y: number;
+	/** volumen que entra o sale del punto (demanda o abastecimiento) */
+	volumen: number;
+	/** costo unitario de transporte; si falta, vale 1 para todos */
+	costo?: number;
+}
+
+/** x* = Σ xᵢcᵢvᵢ / Σ cᵢvᵢ ; y* = Σ yᵢcᵢvᵢ / Σ cᵢvᵢ */
+export function centroDeGravedad(puntos: PuntoCarga[]) {
+	const pesos = puntos.map((p) => (p.costo ?? 1) * p.volumen);
+	const total = sum(pesos);
+	const sumaX = sum(puntos.map((p, k) => p.x * pesos[k]));
+	const sumaY = sum(puntos.map((p, k) => p.y * pesos[k]));
+	return { pesos, total, sumaX, sumaY, x: sumaX / total, y: sumaY / total };
+}
+
+/** Σ cᵢvᵢ·dᵢ: volumen por distancia en línea recta hasta (x, y). */
+export const cargaDistancia = (puntos: PuntoCarga[], x: number, y: number) =>
+	sum(puntos.map((p) => (p.costo ?? 1) * p.volumen * Math.hypot(p.x - x, p.y - y)));
+
+/**
+ * Punto que minimiza exactamente Σ cᵢvᵢ·dᵢ con distancias en línea recta
+ * (algoritmo de Weiszfeld, partiendo del centro de gravedad).
+ */
+export function puntoMinimaCarga(puntos: PuntoCarga[], iteraciones = 500) {
+	let { x, y } = centroDeGravedad(puntos);
+	for (let it = 0; it < iteraciones; it++) {
+		const w = puntos.map((p) => ((p.costo ?? 1) * p.volumen) / Math.max(Math.hypot(p.x - x, p.y - y), 1e-9));
+		const sw = sum(w);
+		x = sum(puntos.map((p, k) => p.x * w[k])) / sw;
+		y = sum(puntos.map((p, k) => p.y * w[k])) / sw;
+	}
+	return { x, y, carga: cargaDistancia(puntos, x, y) };
+}

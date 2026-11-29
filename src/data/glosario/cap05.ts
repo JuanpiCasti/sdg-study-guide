@@ -7,7 +7,7 @@ const CA = '/mercado/proyeccion-del-mercado/modelos-causales/';
 const ST = '/mercado/proyeccion-del-mercado/series-de-tiempo/';
 
 export const glosario: Termino[] = [
-	{ termino: 'Afinamiento exponencial', def: 'Método de pronóstico de corto plazo que proyecta el período siguiente como un promedio ponderado entre el último valor real (con peso α) y el último pronóstico (con peso 1 − α). También se llama suavizado exponencial.', href: ST },
+	{ termino: 'Afinamiento exponencial', def: 'Método de pronóstico de corto plazo que proyecta el período siguiente como un promedio ponderado entre el último valor real (con peso α) y el último pronóstico (con peso 1 − α). También se llama suavizado exponencial.', href: ST, cursada: 'Suavización exponencial (con pesos fijos)' },
 	{ termino: 'Analogía histórica', def: 'Método cualitativo que supone que el mercado del proyecto se comportará como otro mercado en el pasado: el mismo producto en otra región o de otra marca, o uno distinto con consumidores similares.', href: MC },
 	{ termino: 'Análisis de regresión', def: 'Modelo causal que estima una variable dependiente a partir de una (regresión simple) o varias (regresión múltiple) variables independientes, ajustando una ecuación por mínimos cuadrados.', href: CA },
 	{ termino: 'Coeficiente de determinación', def: 'r²: proporción de la variación total de la variable dependiente que explica la regresión. Va de 0 a 1; cuanto más alto, más confiable la estimación.', href: CA },
@@ -32,4 +32,11 @@ export const glosario: Termino[] = [
 	{ termino: 'Promedio móvil centrado', def: 'Promedio de dos promedios móviles consecutivos. Con un número par de períodos, centra el promedio sobre un período concreto.', href: ST },
 	{ termino: 'Pronósticos visionarios', def: 'Método cualitativo que toma la estimación directa del personal de la empresa que conoce a sus clientes y la corrige con información sobre la economía y la competencia.', href: MC },
 	{ termino: 'Técnica estructurada', def: 'Forma de armar un cuestionario con respuestas breves, simples, específicas y de opciones limitadas.', href: MC },
+	// Complemento de la cursada
+	{ termino: 'Error cuadrático medio (MSE)', def: 'Promedio de los errores de pronóstico al cuadrado. Penaliza más los errores grandes; su raíz es la desviación típica del pronóstico.', href: ST },
+	{ termino: 'Error medio (ME)', def: 'Promedio de los errores de pronóstico con su signo. Mide el sesgo: si es positivo, el método pronostica de menos; si es negativo, de más.', href: ST },
+	{ termino: 'Error medio absoluto (MAD)', def: 'Promedio de los errores de pronóstico en valor absoluto: la distancia media entre lo pronosticado y lo real, en las unidades de la variable.', href: ST },
+	{ termino: 'Error porcentual absoluto medio (MAPE)', def: 'Promedio de los errores absolutos expresados como proporción del valor real. No tiene unidades, así que sirve para comparar series de distinta escala.', href: ST },
+	{ termino: 'Modelo ingenuo', def: 'Pronóstico que repite un dato reciente: el último valor, el último valor más su último cambio o el de la misma estación del año anterior. Es la referencia mínima que cualquier otro método debería superar.', href: ST, cursada: 'Modelo naive' },
+	{ termino: 'Opinión de vendedores', def: 'Método cualitativo que suma las estimaciones de venta de cada vendedor para su territorio. Tiende a subestimar, porque los vendedores prefieren metas que puedan superar.', href: MC },
 ];

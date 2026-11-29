@@ -8,6 +8,7 @@ const VD = '/costos-y-estudio-tecnico/localizacion/valor-actual-y-demanda/';
 const G_AB = 'Costo de abastecimiento';
 const G_MP = 'Métodos de puntaje para localizar';
 const G_AI = 'Áreas de influencia';
+const G_CG = 'Centro de gravedad';
 
 export const formulas: FormulaDef[] = [
 	// ---------- Abastecimiento ----------
@@ -121,5 +122,21 @@ export const formulas: FormulaDef[] = [
 		],
 		tema: VD,
 		grupo: G_AI,
+	},
+
+	// ---------- Centro de gravedad (complemento de la cursada) ----------
+	{
+		id: 'c09-centro-gravedad',
+		nombre: 'Centro de gravedad',
+		tex: 'x^{*} = \\dfrac{\\sum_{i} x_i\\, c_i\\, v_i}{\\displaystyle\\sum_{i} c_i\\, v_i} \\qquad y^{*} = \\dfrac{\\sum_{i} y_i\\, c_i\\, v_i}{\\displaystyle\\sum_{i} c_i\\, v_i}',
+		variables: [
+			{ s: 'x_i,\\ y_i', d: 'coordenadas de cada fuente de abastecimiento o destino, en un sistema de origen y escala arbitrarios' },
+			{ s: 'c_i', d: 'costo unitario de transporte desde o hacia el punto i' },
+			{ s: 'v_i', d: 'volumen que entra o sale del punto i (demanda, abastecimiento)' },
+			{ s: 'x^{*},\\ y^{*}', d: 'coordenadas del centro de gravedad' },
+		],
+		regla: 'Si el costo unitario es el mismo para todos los puntos, se cancela y queda el promedio de las coordenadas ponderado por los volúmenes.',
+		tema: MP,
+		grupo: G_CG,
 	},
 ];

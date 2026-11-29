@@ -1,6 +1,6 @@
 ---
 title: La determinación del tamaño
-description: Por qué el tamaño del proyecto pesa sobre inversiones, costos e ingresos, cuándo hace falta evaluarlo, qué factores lo determinan y por qué vender más no siempre es ganar más.
+description: Por qué el tamaño del proyecto pesa sobre inversiones, costos e ingresos, cuándo hace falta evaluarlo, qué factores lo determinan, por qué vender más no siempre es ganar más y cómo se miden la capacidad, su utilización y su eficiencia.
 sidebar:
   label: El tamaño del proyecto
   order: 1
@@ -9,6 +9,9 @@ sidebar:
 import Definicion from '../../../../components/content/Definicion.astro';
 import Atencion from '../../../../components/content/Atencion.astro';
 import Nota from '../../../../components/content/Nota.astro';
+import Formula from '../../../../components/content/Formula.astro';
+import Ejemplo from '../../../../components/content/Ejemplo.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
 import CuandoEvaluar from '../../../../components/cap08/CuandoEvaluar.astro';
 import EconomiaTamanoChart from '../../../../components/cap08/EconomiaTamanoChart.astro';
 
@@ -67,6 +70,60 @@ El gráfico muestra un error frecuente: medir la rentabilidad del tamaño que cu
 <Atencion titulo="Dejar demanda insatisfecha tiene un costo estratégico">
 Un tamaño menor deja espacio para que entren competidores. A veces conviene recomendar un tamaño menos rentable que no reduzca las **barreras de entrada**.
 </Atencion>
+
+## Como lo presenta la cátedra
+
+<Nota titulo="Complemento de la cursada">
+La cursada analiza el tamaño a través de la **capacidad** y agrega conceptos que el libro no desarrolla: los niveles de capacidad, las tasas de utilización y de eficiencia y las estrategias para acompañar una demanda creciente.
+</Nota>
+
+### Capacidad diseñada, efectiva y ociosa
+
+<Definicion termino="Capacidad">
+El máximo de unidades de un bien o servicio que se puede obtener de unas instalaciones productivas por unidad de tiempo. Se expresa en la unidad que mejor represente la producción: toneladas por mes, unidades por día, horas máquina u horas hombre por mes.
+</Definicion>
+
+Se distinguen tres niveles:
+
+- **Capacidad diseñada** (o proyectada): la tasa de producción ideal para la que se diseñó el sistema. Es la máxima teórica.
+- **Capacidad efectiva** (o real): la que la empresa espera alcanzar con sus limitaciones operativas actuales de personal y equipos, como el mantenimiento, los cambios de producto o los turnos disponibles. Es menor que la diseñada.
+- **Capacidad ociosa**: la parte de la capacidad que no se usa.
+
+### Utilización y eficiencia
+
+La producción real se compara con cada uno de los dos primeros niveles:
+
+<Formula id="c08-utilizacion" />
+
+<Formula id="c08-eficiencia" />
+
+<Ejemplo titulo="Una línea de envasado">
+
+Una línea se diseñó para envasar 1.000 cajas por día. Con las paradas de mantenimiento, los cambios de formato y los turnos disponibles, su capacidad efectiva es de 800 cajas por día. En un día produce 720:
+
+$$
+\text{Utilización} = \frac{720}{1.000} = 72\%
+\qquad
+\text{Eficiencia} = \frac{720}{800} = 90\%
+$$
+
+<Resultado etiqueta="Capacidad ociosa" valor="280 cajas por día (28% de la diseñada)" nota="De esas 280 cajas, 200 se pierden por las limitaciones operativas (la diferencia entre la capacidad diseñada y la efectiva) y solo 80 por no llegar a la capacidad efectiva." />
+
+</Ejemplo>
+
+Para planificar se mide la capacidad actual con estos indicadores, se la proyecta teniendo en cuenta el envejecimiento de las instalaciones (desgaste, averías, lentitud) y el efecto aprendizaje, y se la compara con la demanda proyectada, a la que suele sumarse un **suplemento de capacidad** como colchón. Si falta capacidad, se puede construir o comprar, ampliar las instalaciones existentes, subcontratar o reabrir instalaciones inactivas; si sobra, dar otro uso a las instalaciones o mantenerlas en reserva, venderlas o desarrollar productos que reemplacen a los que están en declive.
+
+### Estrategias de capacidad
+
+Frente a una demanda creciente, la capacidad se puede ampliar de tres maneras:
+
+| Estrategia | Cómo amplía | A favor | En contra |
+| --- | --- | --- | --- |
+| **Adelantarse a la demanda** | Instala la capacidad antes de que la demanda la necesite, en saltos grandes. | No pierde ventas y aprovecha las economías de escala de la inversión. | Capacidad ociosa durante años: inversión inmovilizada y costos fijos sin cubrir. |
+| **Seguir a la demanda** | Amplía en tramos chicos, cerca de la demanda proyectada, a veces apenas por encima y a veces apenas por debajo. | Poca capacidad ociosa y poca demanda perdida. | Muchas ampliaciones, cada una con su inversión y sus costos de puesta en marcha. |
+| **Ir detrás de la demanda** | Amplía recién cuando la demanda ya supera la capacidad. | Plena utilización: cada ampliación se justifica con ventas que ya existen. | Pierde ventas (o paga horas extra o tercerización) mientras no amplía, y puede ceder mercado a la competencia. |
+
+Los gráficos de clase comparan una **planta con gran capacidad**, que cubre desde el inicio la demanda del último año y deja mucha capacidad ociosa en los primeros, con una **planta con capacidad incremental**, que crece por tramos: la capacidad ociosa es mínima, pero si la última ampliación no llega a tiempo, la demanda la supera y se pierden ventas. Elegir entre estas alternativas es el problema que el libro resuelve con el VAN en [tamaño con mercado creciente](/costos-y-estudio-tecnico/tamano/demanda-creciente/). La cátedra suma otras herramientas de evaluación: el costo total, el punto de equilibrio, la TIR y los árboles de decisión, que asignan probabilidades a cada escenario de demanda (ver [análisis de riesgo](/riesgo/analisis-de-riesgo/)).
 
 ## Lo que sigue en el capítulo
 

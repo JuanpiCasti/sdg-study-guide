@@ -18,4 +18,10 @@ export const glosario: Termino[] = [
 	{ termino: 'Tamaño óptimo', def: 'El tamaño de mayor VAN. En él, el VAN incremental es cero y la TIR marginal es igual a la tasa de descuento.', href: OP, cursada: 'Óptimo marginal: ingreso marginal = costo marginal' },
 	{ termino: 'TIR marginal', def: 'Tasa que anula el flujo diferencial entre dos tamaños. Conviene aumentar el tamaño mientras supere la tasa de corte del proyecto.', href: OP },
 	{ termino: 'VAN incremental', def: 'Diferencia entre el VAN de un tamaño y el del tamaño inmediatamente menor. Conviene crecer mientras sea positivo.', href: OP },
+	// Complemento de la cursada
+	{ termino: 'Capacidad diseñada', def: 'Producción máxima teórica, por unidad de tiempo, para la que se diseñó una instalación. También se llama capacidad proyectada.', href: BASE },
+	{ termino: 'Capacidad efectiva', def: 'Producción que se espera alcanzar con las limitaciones operativas actuales de personal y equipos. Es menor que la capacidad diseñada; también se la llama capacidad real.', href: BASE },
+	{ termino: 'Eficiencia de la capacidad', def: 'Producción real dividida por la capacidad efectiva: qué parte de lo que se puede producir en las condiciones actuales se produce realmente.', href: BASE },
+	{ termino: 'Estrategias de capacidad', def: 'Formas de ampliar la capacidad frente a una demanda creciente: adelantarse a la demanda, seguirla de cerca o ir detrás de ella.', href: BASE },
+	{ termino: 'Tasa de utilización', def: 'Producción real dividida por la capacidad diseñada: qué parte de la producción máxima teórica se aprovecha.', href: BASE },
 ];

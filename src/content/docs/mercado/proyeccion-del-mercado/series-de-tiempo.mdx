@@ -1,6 +1,6 @@
 ---
 title: Series de tiempo
-description: Componentes de una serie cronológica, promedios móviles simples y centrados, índices estacionales, afinamiento exponencial y la desviación típica para elegir el mejor pronóstico.
+description: Componentes de una serie cronológica, promedios móviles simples y centrados, índices estacionales, afinamiento exponencial, modelos ingenuos y las medidas de error (DT, ME, MAD, MSE y MAPE) para elegir el mejor pronóstico.
 sidebar:
   label: Series de tiempo
   order: 4
@@ -15,10 +15,22 @@ import Verificacion from '../../../../components/content/Verificacion.astro';
 import Atencion from '../../../../components/content/Atencion.astro';
 import Errata from '../../../../components/content/Errata.astro';
 import Nota from '../../../../components/content/Nota.astro';
+import Puente from '../../../../components/content/Puente.astro';
 import EstacionalChart from '../../../../components/cap05/EstacionalChart.astro';
 import SuavizadoInteractivo from '../../../../components/cap05/SuavizadoInteractivo.astro';
-import { promedioSimple as ps, estacional as e, ESTACIONES, mercado, comparacion as c } from '../../../../data/cap05';
-import { num } from '../../../../lib/format';
+import IngenuosChart from '../../../../components/cap05/IngenuosChart.astro';
+import {
+	promedioSimple as ps,
+	estacional as e,
+	ESTACIONES,
+	mercado,
+	comparacion as c,
+	erroresMercado as em,
+	estacionServicio as es,
+	llamadas as ll,
+	TRIMESTRES,
+} from '../../../../data/cap05';
+import { money, num, pct } from '../../../../lib/format';
 
 Una **serie de tiempo** registra los valores de una variable a intervalos regulares. Analizarla sirve para encontrar un patrón básico de comportamiento que permita proyectarla. Funciona mientras el futuro se parezca al pasado: un cambio en las condiciones que generaron los datos le quita validez.
 
@@ -170,6 +182,10 @@ Es otro método de corto plazo. El pronóstico del período siguiente es un **pr
 
 Reemplazando $$\hat{Y}_t$$ por su propia fórmula una y otra vez, el pronóstico resulta un promedio de todos los datos pasados con pesos $$\alpha,\ \alpha(1-\alpha),\ \alpha(1-\alpha)^2, \dots$$: cuanto más lejano el dato, menos influye. Un α alto reacciona rápido a los cambios; uno bajo suaviza más.
 
+<Puente titulo="Suavización con pesos fijos">
+En la cursada, la suavización exponencial se presenta como un promedio ponderado de los **últimos cinco períodos** con pesos fijos: 50%, 25%, 12,5%, 6,25% y 6,25%, del más reciente al más antiguo. Son los pesos del afinamiento con α = 0,5 cortados en el quinto período: los cuatro primeros coinciden ($$0{,}5;\ 0{,}25;\ 0{,}125;\ 0{,}0625$$) y el último, 6,25%, junta todo lo que la fórmula recursiva reparte entre los datos de hace cinco períodos o más ($$3{,}125\% + 1{,}5625\% + \cdots = 6{,}25\%$$). Las dos versiones dan exactamente el mismo pronóstico si la recursiva arranca con un pronóstico ingenuo cuatro períodos antes; con otro arranque, la diferencia suele ser chica. El cálculo completo está en [suavización con pesos fijos](#suavización-con-pesos-fijos).
+</Puente>
+
 Para decidir qué promedio móvil o qué α conduce a la mejor proyección, se calcula para cada alternativa la **desviación típica** de los errores de pronóstico y se elige la menor:
 
 <Formula id="c05-desviacion-tipica" />
@@ -285,6 +301,181 @@ Entre α = 0,30 y α = 0,40 la desviación típica cambia apenas tres centésima
 </Atencion>
 
 <SuavizadoInteractivo alfa={0.4} />
+
+## Como lo presenta la cátedra
+
+<Nota titulo="Complemento de la cursada">
+Esta sección no resume el libro: reúne lo que el material de la cursada agrega a las series de tiempo. Son los modelos ingenuos, las cuatro medidas de error con que se comparan los métodos y la versión de la suavización exponencial con pesos fijos.
+</Nota>
+
+### Modelos ingenuos
+
+Los métodos más simples toman como pronóstico un dato reciente, sin ningún cálculo. Sirven cuando la información más relevante es la de los últimos períodos y, sobre todo, como **referencia**: un método más elaborado que no le gana a un modelo ingenuo no aporta nada.
+
+<Formula id="c05-ingenuos" />
+
+El material los presenta también como **enfoque simple** o pronóstico empírico, con un ejemplo del modelo 2: si la demanda del último mes fue 120 unidades y la del anterior 108, creció 12, y el pronóstico es $$120 + 12 = 132$$. Si después se venden 127, el incremento fue de 7 y el nuevo pronóstico es $$127 + 7 = 134$$.
+
+<Ejemplo titulo="Ventas de una estación de servicio con tres modelos ingenuos">
+
+Ventas trimestrales, en pesos, desde 2005 hasta el primer trimestre de 2010:
+
+<Tabla
+	primera="Año"
+	columnas={TRIMESTRES}
+	filas={es.tabla.map((r, k) => ({ label: String(es.anios[k]), valores: [...r, ...Array(4 - r.length).fill('')] }))}
+/>
+
+Cada modelo pronostica cada trimestre con los datos anteriores. El modelo 1 puede empezar en el segundo trimestre de 2005; el 2 necesita dos datos y empieza en el tercero; el 3 necesita el mismo trimestre del año anterior y empieza en 2006. Por eso tienen {es.modelos[0].k}, {es.modelos[1].k} y {es.modelos[2].k} pronósticos. Por ejemplo, para el tercer trimestre de 2006 (real: 200.000) el modelo 1 repite el trimestre anterior (350.000), el 2 le suma el último cambio ($$350.000 + (350.000 - 450.000) = 250.000$$) y el 3 repite el tercer trimestre de 2005 (250.000).
+
+<details>
+<summary>Ver los pronósticos y errores de los 21 trimestres</summary>
+
+<Tabla
+	primera="Trimestre"
+	columnas={['Ventas', 'Modelo 1: F', 'Modelo 1: e', 'Modelo 2: F', 'Modelo 2: e', 'Modelo 3: F', 'Modelo 3: e']}
+	filas={[
+		...es.serie.map((v, q) => ({
+			label: es.etiquetas[q],
+			valores: [v / 1000, ...es.modelos.flatMap((m) => [m.pron[q] === null ? null : m.pron[q] / 1000, m.err[q] === null ? null : m.err[q] / 1000])],
+		})),
+		{ label: 'Suma de errores', valores: [null, ...es.modelos.flatMap((m) => [null, (m.me * m.k) / 1000])], tipo: 'subtotal' },
+		{ label: 'Suma de errores absolutos', valores: [null, ...es.modelos.flatMap((m) => [null, (m.mad * m.k) / 1000])], tipo: 'subtotal' },
+		{ label: '2010 T2 (pronóstico)', valores: [null, ...es.modelos.flatMap((m) => [m.pron[es.serie.length] / 1000, null])], tipo: 'resultado' },
+	]}
+	nota="En miles de pesos. F es el pronóstico y e = real − pronóstico; entre paréntesis, los errores negativos (el modelo pronosticó de más)."
+/>
+
+</details>
+
+<IngenuosChart />
+
+</Ejemplo>
+
+### Medidas de error
+
+Para saber qué tan bien pronostica un método, se lo aplica a los datos históricos como si cada período fuera desconocido y se miden los **residuos**: la diferencia entre lo real y lo pronosticado en cada período. Con los _k_ errores se calculan cuatro medidas. La primera indica si el método se equivoca siempre para el mismo lado:
+
+<Formula id="c05-error-medio" />
+
+Las otras tres miden el tamaño del error, cada una a su manera:
+
+<Formula id="c05-mad" />
+
+<Formula id="c05-mse" />
+
+<Formula id="c05-mape" />
+
+<Ejemplo titulo="Errores de los tres modelos ingenuos">
+
+Con los errores de la tabla anterior, para el modelo 3:
+
+$$
+ME_3 = \frac{600.000}{17} = 35.294
+\qquad
+MAD_3 = \frac{1.600.000}{17} = 94.118
+$$
+
+$$
+MSE_3 = \frac{210.000.000.000}{17} = 12.352.941.176
+$$
+
+<Tabla
+	primera="Medida"
+	contable={false}
+	resaltarCol={2}
+	columnas={['Modelo 1', 'Modelo 2', 'Modelo 3']}
+	filas={[
+		{ label: 'Trimestres con pronóstico (k)', valores: es.modelos.map((m) => m.k) },
+		{ label: 'Error medio (ME)', valores: es.modelos.map((m) => money(m.me)) },
+		{ label: 'Error medio absoluto (MAD)', valores: es.modelos.map((m) => money(m.mad)) },
+		{ label: 'Error cuadrático medio (MSE)', valores: es.modelos.map((m) => num(m.mse)) },
+		{ label: 'Raíz del MSE (DT)', valores: es.modelos.map((m) => money(m.rmse)) },
+		{ label: 'Error porcentual absoluto medio (MAPE)', valores: es.modelos.map((m) => pct(m.mape, 1)) },
+		{ label: 'Pronóstico para 2010 T2', valores: es.modelos.map((m) => money(m.pron[es.serie.length])), tipo: 'resultado' },
+	]}
+/>
+
+<Resultado
+	etiqueta={`Mejor modelo: el ${es.modelos[es.mejorMad].modelo}, el mismo trimestre del año anterior`}
+	valor={`MAD ${money(es.modelos[es.mejorMad].mad)} · MAPE ${pct(es.modelos[es.mejorMape].mape, 1)}`}
+	nota="Gana en MAD, MSE y MAPE, porque las ventas tienen un patrón estacional marcado. Pero tiene el mayor error medio: pronostica de menos de forma sistemática, porque las ventas crecen de un año a otro y el modelo repite el valor del año anterior."
+/>
+
+El modelo 1 tiene el menor sesgo ({money(es.modelos[es.menorSesgo].me)}) y aun así es peor que el 3: sus errores son grandes, pero de signo alternado, y se compensan en el promedio. El modelo 2, que extrapola el último cambio, es el peor en MAD, MSE y MAPE: en una serie estacional, el cambio de un trimestre al siguiente no se repite en el próximo.
+
+<Atencion titulo="Dividir por k, no por el total de trimestres">
+Las medidas promedian los períodos que tienen pronóstico: {es.modelos[0].k}, {es.modelos[1].k} y {es.modelos[2].k} trimestres. El material de la cátedra divide las sumas por {es.serie.length}, la cantidad de trimestres del rango, aunque los primeros no tengan pronóstico (salvo en el error medio del modelo 1, que divide por 20). Así obtiene un MAD de {num(es.modelos[0].rango.mad)}, {num(es.modelos[1].rango.mad)} y {num(es.modelos[2].rango.mad)}, un MSE de {num(es.modelos[0].rango.mse)}, {num(es.modelos[1].rango.mse)} y {num(es.modelos[2].rango.mse)} y un MAPE de {pct(es.modelos[0].rango.mape, 0)}, {pct(es.modelos[1].rango.mape, 0)} y {pct(es.modelos[2].rango.mape, 0)}. La elección no cambia, pero dividir por un número fijo favorece a los modelos que pronostican menos períodos (el 2 y el 3), así que conviene dividir por _k_.
+</Atencion>
+
+</Ejemplo>
+
+### Qué medida conviene
+
+| Medida | Qué mide | Conviene cuando |
+| --- | --- | --- |
+| **ME** | El sesgo: si el método tiende a pronosticar de más o de menos. | Se quiere saber si hay que corregir el método, por ejemplo agregándole la tendencia. No sirve sola para elegir, porque los errores de distinto signo se compensan. |
+| **MAD** | El tamaño típico del error, en las unidades de la variable. | Se busca una medida fácil de explicar y cada unidad de error cuesta lo mismo. Un error aislado grande pesa poco. |
+| **MSE** (o su raíz, la DT) | El tamaño del error, castigando más los errores grandes. | Un error grande es mucho más caro que varios chicos: quiebres de stock, capacidad que no alcanza. Es el criterio del libro, porque DT = √MSE. |
+| **MAPE** | El error como proporción del valor real. | Se comparan series de distinta escala (productos, regiones) o se quiere comunicar el error en porcentaje. No sirve si hay valores reales nulos o muy chicos. |
+
+Las medidas no siempre eligen el mismo método. En el pronóstico del mercado para 2012 visto más arriba:
+
+<Tabla
+	titulo="Las cuatro medidas en el pronóstico del mercado para 2012"
+	primera="Método"
+	contable={false}
+	columnas={['k', 'ME', 'MAD', 'MSE', 'DT = √MSE', 'MAPE']}
+	filas={em.alternativas.map((a) => ({ label: a.label, valores: [a.k, num(a.me, 2), num(a.mad, 2), num(a.mse, 2), num(a.rmse, 2), pct(a.mape, 2)] }))}
+/>
+
+Con MAD y MAPE gana el **{em.alternativas[em.mejorMad].label.toLowerCase().replace(', ', ' con ')}**; con el MSE, y por lo tanto con la desviación típica del libro, el **{em.alternativas[em.mejorMse].label.toLowerCase().replace(', ', ' con ')}**. La diferencia es mínima, pero muestra que la medida se tiene que elegir antes de comparar, según lo que cueste equivocarse.
+
+### Suavización con pesos fijos
+
+La cátedra pondera los últimos cinco datos con pesos que se reducen a la mitad, salvo el último, que repite el anterior para que la suma dé 100%:
+
+<Formula id="c05-pesos-fijos" />
+
+<Ejemplo titulo="Llamadas para el día 13">
+
+Un centro de atención recibió estas llamadas en los últimos 12 días: {ll.y.slice(0, -1).join(', ')} y {ll.y[ll.y.length - 1]}. Con la **media móvil de 5 días**, el pronóstico del día 13 es
+
+$$
+\frac{195 + 188 + 168 + 198 + 159}{5} = 181{,}6
+$$
+
+Con los **pesos fijos**, el día 12 pesa la mitad:
+
+<Tabla
+	primera="Día"
+	contable={false}
+	columnas={['Llamadas', 'Peso', 'Llamadas × peso']}
+	filas={[
+		...ll.ultimos.map((v, k) => ({
+			label: String(ll.dias[ll.dias.length - 1 - k]),
+			valores: [v, pct(ll.pesos[k], ll.pesos[k] >= 0.25 ? 0 : ll.pesos[k] >= 0.1 ? 1 : 2), num(ll.productos[k], 4)],
+		})),
+		{ label: 'Pronóstico del día 13', valores: [null, pct(1, 0), num(ll.ponderado, 4)], tipo: 'total' },
+	]}
+/>
+
+<Resultado etiqueta="Pronóstico del día 13 con pesos fijos" valor={num(ll.ponderado, 2)} nota={`Con la media móvil de 5 días, ${num(ll.pm5, 1)}. Los pesos fijos siguen más de cerca el último dato, que fue bajo (159).`} />
+
+Con la fórmula recursiva del libro y α = 0,5 se llega exactamente al mismo número si se arranca con el pronóstico del día 9 igual a las llamadas del día 8 (195):
+
+$$
+\begin{aligned}
+\hat{Y}_{10} &= 0{,}5 \cdot 188 + 0{,}5 \cdot 195 = 191{,}5 \\
+\hat{Y}_{11} &= 0{,}5 \cdot 168 + 0{,}5 \cdot 191{,}5 = 179{,}75 \\
+\hat{Y}_{12} &= 0{,}5 \cdot 198 + 0{,}5 \cdot 179{,}75 = 188{,}875 \\
+\hat{Y}_{13} &= 0{,}5 \cdot 159 + 0{,}5 \cdot 188{,}875 = 173{,}9375
+\end{aligned}
+$$
+
+Si en cambio se arranca el día 1 con el promedio de los 12 días ({num(ll.inicial, 2)}) como pronóstico inicial, igual que en el ejemplo del mercado, el pronóstico del día 13 es {num(ll.recursivoLibro, 2)}. La diferencia sale de los datos más viejos: la versión de la cátedra concentra todo su peso en el día 8; la recursiva lo reparte entre los días 1 a 8 y el pronóstico inicial.
+
+</Ejemplo>
 
 <Nota titulo="Las técnicas se complementan">
 Ningún método asegura acertar: el futuro puede traer combinaciones de condiciones que nunca ocurrieron, y entonces las técnicas cuantitativas pierden validez. Lo recomendable es usar más de una y contrastar los resultados.

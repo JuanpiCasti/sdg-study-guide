@@ -1,6 +1,6 @@
 ---
 title: Métodos de puntaje
-description: El método cualitativo por puntos y el método de Brown y Gibson, que combinan factores cuantitativos y subjetivos para comparar localizaciones.
+description: El método cualitativo por puntos y el método de Brown y Gibson, que combinan factores cuantitativos y subjetivos para comparar localizaciones, y los métodos que agrega la cursada, entre ellos el centro de gravedad.
 sidebar:
   label: Métodos de puntaje
   order: 2
@@ -14,9 +14,12 @@ import Tabla from '../../../../components/content/Tabla.astro';
 import Verificacion from '../../../../components/content/Verificacion.astro';
 import Atencion from '../../../../components/content/Atencion.astro';
 import Nota from '../../../../components/content/Nota.astro';
+import Puente from '../../../../components/content/Puente.astro';
+import Errata from '../../../../components/content/Errata.astro';
 import BrownGibsonChart from '../../../../components/cap09/BrownGibsonChart.astro';
-import { puntos as p, brownGibson as bg, ZONAS, FACTORES_SUBJETIVOS } from '../../../../data/cap09';
-import { num } from '../../../../lib/format';
+import CentroGravedadChart from '../../../../components/cap09/CentroGravedadChart.astro';
+import { puntos as p, brownGibson as bg, ZONAS, FACTORES_SUBJETIVOS, factoresCatedra as fc, gravedad as g } from '../../../../data/cap09';
+import { num, pct } from '../../../../lib/format';
 
 Muchos factores de localización no se pueden expresar en dinero. Los métodos de puntaje les asignan valores cuantitativos para poder compararlos, y por eso conviene usarlos junto con los métodos basados en costos y flujos.
 
@@ -61,6 +64,10 @@ El error está en una sola celda: la mano de obra de la zona B se califica con 6
 </Ejemplo>
 
 Su fortaleza es que es **simple y rápido** y permite combinar factores cuantitativos con aspectos cualitativos o estratégicos. Que los pesos y las calificaciones sean subjetivos no lo vuelve necesariamente más propenso a errores: si se asignan con experiencia y evidencia, los resultados pueden ser bastante concluyentes.
+
+<Puente titulo="Factores ponderados">
+En la cursada este método se llama **evaluación por factores ponderados**. El procedimiento es el mismo: se eligen los factores determinantes, tangibles e intangibles; se les asigna un peso según su importancia, en porcentajes que suman 100%; se califica cada opción con una escala predeterminada y arbitraria (de 0 a 10, de 1 a 5, de excelente a malo), y se elige la de mayor suma ponderada. En el ejemplo de clase, con cinco criterios (costo del lugar, planes de fomento, recursos técnicos, acceso a rutas y costo de los insumos) y tres opciones, gana la {ZONAS[fc.elegida]} con {num(fc.totales[fc.elegida], 2)} puntos, frente a {num(fc.totales[1], 2)} de la B y {num(fc.totales[0], 2)} de la A.
+</Puente>
 
 ## Método de Brown y Gibson
 
@@ -211,3 +218,64 @@ Un cambio en el peso relativo de los factores objetivos y subjetivos puede cambi
 </Atencion>
 
 La fortaleza del modelo es que combina factores cualitativos y cuantitativos de una manera menos subjetiva que el método por puntos. Es recomendable cuando ambos tipos de factores son relevantes para la decisión.
+
+## Como lo presenta la cátedra
+
+<Nota titulo="Complemento de la cursada">
+La cursada agrupa los métodos de localización en tres familias: la evaluación por **factores no cuantificables**, la de **factores ponderados** (el método cualitativo por puntos) y el **método del centro de gravedad**. Aquí se resumen las dos que no están en el libro.
+</Nota>
+
+### Factores no cuantificables
+
+Son técnicas subjetivas, pensadas sobre todo para elegir la macrozona:
+
+- **Antecedentes industriales.** Supone que, si en una zona se instalaron plantas de una industria similar, la zona también será adecuada para el proyecto: si fue el mejor lugar para otras empresas en el pasado, debería serlo ahora. Su límite es que las condiciones que la volvieron conveniente pueden haber cambiado.
+- **Factor preferencial.** La localización se elige por la preferencia personal de quien decide; por ejemplo, instalarse cerca de donde vive.
+- **Factor dominante.** El tipo de proyecto no deja alternativas: la minería o el petróleo se instalan donde está el yacimiento, y la única otra opción es no hacer el proyecto (ver [cuando no hay nada que elegir](/costos-y-estudio-tecnico/localizacion/#cuando-no-hay-nada-que-elegir)).
+
+### Método del centro de gravedad
+
+Busca la ubicación que minimiza el costo de transportar las materias primas y los productos terminados. Cuanto mayor es el volumen que entra o sale de un punto, y cuanto más caro es transportarlo, más conviene ubicarse cerca de él: cada punto "tira" de la localización con una fuerza proporcional a su volumen por su costo unitario de transporte. El procedimiento tiene dos pasos:
+
+1. Ubicar las fuentes de abastecimiento y los destinos en un sistema de coordenadas cuyo origen y escala son arbitrarios (por ejemplo, una grilla sobre un mapa).
+2. Calcular el centro de gravedad: el promedio de las coordenadas, ponderado por el volumen y el costo unitario de transporte de cada punto.
+
+<Formula id="c09-centro-gravedad" />
+
+<Ejemplo titulo="Demanda en cuatro localidades">
+
+Una empresa abastece la demanda de cuatro localidades. Sobre un mapa con una grilla de 0 a 100, sus coordenadas y demandas son:
+
+<Tabla
+	primera="Localidad"
+	contable={false}
+	columnas={['x', 'y', 'Demanda (v)', 'x · v', 'y · v']}
+	filas={[
+		...g.ciudades.map((c) => ({ label: c.nombre, valores: [c.x, c.y, num(c.volumen), num(c.x * c.volumen), num(c.y * c.volumen)] })),
+		{ label: 'Total', valores: ['', '', num(g.total), num(g.sumaX), num(g.sumaY)], tipo: 'total' },
+	]}
+/>
+
+Como el costo unitario de transporte es el mismo para todas, se cancela y alcanza con ponderar las coordenadas por la demanda:
+
+$$
+x^{*} = \frac{2.500 \cdot 95 + 1.500 \cdot 70 + 1.000 \cdot 50 + 800 \cdot 45}{2.500 + 1.500 + 1.000 + 800} = \frac{428.500}{5.800} = 73{,}88
+$$
+
+$$
+y^{*} = \frac{2.500 \cdot 30 + 1.500 \cdot 60 + 1.000 \cdot 60 + 800 \cdot 25}{5.800} = \frac{245.000}{5.800} = 42{,}24
+$$
+
+<Resultado etiqueta="Centro de gravedad" valor={`(${num(g.x, 2)}; ${num(g.y, 2)})`} nota="Es el punto del mapa alrededor del cual se buscan sitios concretos para instalar la planta o el centro de distribución." />
+
+<CentroGravedadChart />
+
+<Errata titulo="En el material de la cátedra">
+El numerador de x* escribe 2.500 × 25 para Buenos Aires, aunque su coordenada x es 95. El resultado publicado, 73,87, corresponde al valor correcto (73,879, truncado en lugar de redondeado); con 25 habría dado {num(g.xConErrata, 2)}. La coordenada y, 42,24, es correcta.
+</Errata>
+
+</Ejemplo>
+
+<Nota titulo="Una primera aproximación">
+El centro de gravedad no minimiza exactamente el costo de transporte, que crece con la distancia: lo que hace mínimo es la suma de las distancias **al cuadrado**, ponderadas por volumen y costo. En el ejemplo la diferencia es mínima: el punto que minimiza la suma de demanda × distancia en línea recta está en ({num(g.optimo.x, 1)}; {num(g.optimo.y, 1)}) y reduce ese total apenas un {pct(1 - g.optimo.carga / g.cargaCg, 1)}; instalarse directamente en Buenos Aires, el mayor centro de demanda, lo aumentaría un {pct(g.cargaEnBuenosAires / g.cargaCg - 1, 1)}. Además, el punto puede caer donde no hay un sitio disponible. Por eso se usa como una primera aproximación, que después se ajusta a los terrenos reales y se combina con los demás factores de localización.
+</Nota>

@@ -5,6 +5,8 @@
  */
 import { annuityPV, npv } from '../lib/finance';
 import {
+	cargaDistancia,
+	centroDeGravedad,
 	comparacionPareada,
 	costoAbastecimiento,
 	demandaPotencial,
@@ -13,7 +15,9 @@ import {
 	kIndiferencia,
 	medidaPreferencia,
 	puntajePonderado,
+	puntoMinimaCarga,
 	type Par,
+	type PuntoCarga,
 } from '../lib/cap09';
 
 // ---------------------------------------------------------------------------
@@ -68,6 +72,26 @@ export const puntos = (() => {
 		totales,
 		elegida,
 		libro: { moB: 1.6, totales: [5.5, 6.05, 5.35] },
+	};
+})();
+
+/** Ejemplo de factores ponderados de la cursada: cinco criterios y tres opciones (A, B y C). */
+export const factoresCatedra = (() => {
+	const factores = [
+		{ nombre: 'Costo del lugar', peso: 0.35, calif: [6, 4, 5] },
+		{ nombre: 'Planes de fomento a la industria', peso: 0.1, calif: [8, 9, 4] },
+		{ nombre: 'Disponibilidad de recursos técnicos', peso: 0.25, calif: [7, 8, 9] },
+		{ nombre: 'Acceso a rutas provinciales y nacionales', peso: 0.15, calif: [4, 6, 8] },
+		{ nombre: 'Costo de los insumos', peso: 0.15, calif: [4, 5, 5] },
+	];
+	const pesos = factores.map((f) => f.peso);
+	const totales = ZONAS.map((_, z) => puntajePonderado(pesos, factores.map((f) => f.calif[z])));
+	return {
+		factores,
+		totales,
+		elegida: totales.indexOf(Math.max(...totales)),
+		/** Lo que muestra el material de la cátedra */
+		catedra: { totales: [5.85, 5.95, 6.35] },
 	};
 })();
 
@@ -228,5 +252,34 @@ export const areas = (() => {
 			gastoPorAnillo: [91410, 46770, 22370, 17450],
 			ventas: 178000,
 		},
+	};
+})();
+
+// ---------------------------------------------------------------------------
+// Método del centro de gravedad (complemento de la cursada)
+// ---------------------------------------------------------------------------
+
+/** Empresa con demanda en cuatro localidades, ubicadas en una grilla de 0 a 100. Mismo costo unitario de transporte. */
+export const gravedad = (() => {
+	const ciudades: PuntoCarga[] = [
+		{ nombre: 'Buenos Aires', x: 95, y: 30, volumen: 2500 },
+		{ nombre: 'Santa Fe', x: 70, y: 60, volumen: 1500 },
+		{ nombre: 'Córdoba', x: 50, y: 60, volumen: 1000 },
+		{ nombre: 'La Pampa', x: 45, y: 25, volumen: 800 },
+	];
+	const cg = centroDeGravedad(ciudades);
+	const optimo = puntoMinimaCarga(ciudades);
+	const cargaCg = cargaDistancia(ciudades, cg.x, cg.y);
+	// La diapositiva escribe 2.500 × 25 en el numerador de x*, aunque Buenos Aires está en x = 95
+	const xConErrata = (cg.sumaX - 2500 * 95 + 2500 * 25) / cg.total;
+	return {
+		ciudades,
+		...cg,
+		cargaCg,
+		optimo,
+		cargaEnBuenosAires: cargaDistancia(ciudades, 95, 30),
+		xConErrata,
+		/** Lo que muestra el material de la cátedra */
+		catedra: { x: 73.87, y: 42.24 },
 	};
 })();

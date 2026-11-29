@@ -7,6 +7,9 @@ import {
 	analisisEstacional,
 	desviacionTipica,
 	errores,
+	medidasError,
+	pronosticoIngenuo,
+	pronosticoPonderado,
 	pronosticoPromedioMovil,
 	regresionLineal,
 	suavizadoExponencial,
@@ -187,5 +190,106 @@ export const comparacion = (() => {
 			s03: { total: 307.65, dt: 6.2, proximo: 37.03 },
 			s04: { total: 304.36, dt: 6.17, proximo: 35.53 },
 		},
+	};
+})();
+
+/** Las cuatro medidas de error aplicadas a las cuatro alternativas del libro. */
+export const erroresMercado = (() => {
+	const alternativas = [
+		{ label: 'Promedio móvil de 3 años', pron: comparacion.pm3.pron },
+		{ label: 'Promedio móvil de 5 años', pron: comparacion.pm5.pron },
+		{ label: 'Afinamiento, α = 0,30', pron: comparacion.s03.pron },
+		{ label: 'Afinamiento, α = 0,40', pron: comparacion.s04.pron },
+	].map((a) => ({ ...a, ...medidasError(mercado.y, a.pron) }));
+	const mejor = (f: (a: (typeof alternativas)[number]) => number) => {
+		const v = alternativas.map(f);
+		return v.indexOf(Math.min(...v));
+	};
+	return {
+		alternativas,
+		mejorMad: mejor((a) => a.mad),
+		mejorMse: mejor((a) => a.mse),
+		mejorMape: mejor((a) => a.mape),
+	};
+})();
+
+// ---------------------------------------------------------------------------
+// Complemento de la cursada: modelos ingenuos y medidas de error
+// ---------------------------------------------------------------------------
+
+export const TRIMESTRES = ['T1', 'T2', 'T3', 'T4'];
+
+/** Ventas trimestrales de una estación de servicio, del primer trimestre de 2005 al primero de 2010. */
+export const estacionServicio = (() => {
+	const anios = [2005, 2006, 2007, 2008, 2009, 2010];
+	const tabla = [
+		[500000, 350000, 250000, 400000],
+		[450000, 350000, 200000, 300000],
+		[350000, 200000, 150000, 400000],
+		[550000, 350000, 250000, 550000],
+		[550000, 400000, 350000, 600000],
+		[750000],
+	];
+	const serie = tabla.flat();
+	const etiquetas = serie.map((_, q) => `${anios[Math.floor(q / 4)]} ${TRIMESTRES[q % 4]}`);
+	const modelos = ([1, 2, 3] as const).map((m) => {
+		const pron = pronosticoIngenuo(serie, m);
+		return {
+			modelo: m,
+			pron,
+			err: errores(serie, pron),
+			...medidasError(serie, pron),
+			/** Mismo cálculo dividiendo siempre por los 21 trimestres del rango, como el material de la cátedra */
+			rango: medidasError(serie, pron, serie.length),
+		};
+	});
+	const mejor = (f: (m: (typeof modelos)[number]) => number) => {
+		const v = modelos.map(f);
+		return v.indexOf(Math.min(...v));
+	};
+	return {
+		anios,
+		tabla,
+		serie,
+		etiquetas,
+		modelos,
+		mejorMad: mejor((m) => m.mad),
+		mejorMse: mejor((m) => m.mse),
+		mejorMape: mejor((m) => m.mape),
+		menorSesgo: mejor((m) => Math.abs(m.me)),
+		/** Lo que muestra el material de la cátedra */
+		catedra: {
+			me: [12500, 14286, 28571],
+			mad: [126190, 161905, 76190],
+			mse: [22023809524, 39523809524, 10000000000],
+			mape: [0.36, 0.44, 0.22],
+		},
+	};
+})();
+
+/** Llamadas diarias a un centro de atención: pronóstico del día 13 con media móvil de 5 días y con pesos fijos. */
+export const llamadas = (() => {
+	const y = [159, 217, 186, 161, 173, 157, 203, 195, 188, 168, 198, 159];
+	const dias = y.map((_, k) => k + 1);
+	const pesos = [0.5, 0.25, 0.125, 0.0625, 0.0625];
+	const ultimos = y.slice(-pesos.length).reverse(); // días 12, 11, 10, 9 y 8
+	const pm5 = pronosticoPromedioMovil(y, 5)[y.length]!;
+	const ponderado = pronosticoPonderado(y, pesos)[y.length]!;
+	// Afinamiento con α = 0,5 que arranca con el pronóstico del día 9 igual al dato real del día 8
+	const corto = suavizadoExponencial(y.slice(8), 0.5, y[7]);
+	// Afinamiento con α = 0,5 desde el día 1, con el promedio de los 12 días como pronóstico inicial (como el libro)
+	const inicial = y.reduce((s, v) => s + v, 0) / y.length;
+	const largo = suavizadoExponencial(y, 0.5, inicial);
+	return {
+		dias,
+		y,
+		pesos,
+		ultimos,
+		productos: pesos.map((w, k) => w * ultimos[k]),
+		pm5,
+		ponderado,
+		recursivoCorto: corto[corto.length - 1],
+		inicial,
+		recursivoLibro: largo[largo.length - 1],
 	};
 })();

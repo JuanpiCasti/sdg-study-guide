@@ -1,0 +1,110 @@
+---
+/**
+ * Las cuatro localidades del ejemplo en la grilla de coordenadas, con un
+ * círculo de área proporcional a su demanda, y el centro de gravedad.
+ */
+import { esc, linear } from '../../lib/chart';
+import { num } from '../../lib/format';
+import { gravedad as g } from '../../data/cap09';
+
+const W = 560;
+const H = 400;
+const m = { top: 20, right: 24, bottom: 44, left: 44 };
+const x = linear([30, 100], [m.left, W - m.right]);
+const y = linear([10, 70], [H - m.bottom, m.top]);
+const xTicks = [30, 40, 50, 60, 70, 80, 90, 100];
+const yTicks = [10, 20, 30, 40, 50, 60, 70];
+const f = (v: number) => Math.round(v * 10) / 10;
+const radio = (v: number) => Math.sqrt(v) / 4;
+const coord = (a: number, b: number, d = 0) => `(${num(a, d)}; ${num(b, d)})`;
+
+// Posición de cada rótulo respecto del círculo
+const rotulos: Record<string, { dx: number; dy: number; anchor: 'start' | 'middle' | 'end' }> = {
+	'Buenos Aires': { dx: 0, dy: 34, anchor: 'end' },
+	'Santa Fe': { dx: 0, dy: -30, anchor: 'middle' },
+	Córdoba: { dx: 0, dy: -30, anchor: 'middle' },
+	'La Pampa': { dx: 14, dy: 26, anchor: 'start' },
+};
+
+const parts: string[] = [];
+for (const t of yTicks) {
+	parts.push(
+		`<line class="viz-grid" x1="${m.left}" x2="${W - m.right}" y1="${f(y(t))}" y2="${f(y(t))}"/>`,
+		`<text class="viz-tick" x="${m.left - 8}" y="${f(y(t))}" text-anchor="end" dominant-baseline="middle">${t}</text>`
+	);
+}
+for (const t of xTicks) {
+	parts.push(
+		`<line class="viz-grid" x1="${f(x(t))}" x2="${f(x(t))}" y1="${m.top}" y2="${H - m.bottom}"/>`,
+		`<text class="viz-tick" x="${f(x(t))}" y="${H - m.bottom + 18}" text-anchor="middle">${t}</text>`
+	);
+}
+parts.push(
+	`<line class="viz-axis" x1="${m.left}" x2="${W - m.right}" y1="${H - m.bottom}" y2="${H - m.bottom}"/>`,
+	`<text class="viz-axis-label" x="${m.left}" y="${m.top - 8}">y</text>`,
+	`<text class="viz-axis-label" x="${W - m.right}" y="${H - 6}" text-anchor="end">x</text>`
+);
+
+// “Tiro” de cada localidad hacia el centro de gravedad
+for (const c of g.ciudades) {
+	parts.push(`<line class="tiro" x1="${f(x(g.x))}" y1="${f(y(g.y))}" x2="${f(x(c.x))}" y2="${f(y(c.y))}"/>`);
+}
+
+// Localidades
+for (const c of g.ciudades) {
+	const cx = f(x(c.x));
+	const cy = f(y(c.y));
+	const r = rotulos[c.nombre];
+	parts.push(
+		`<circle class="viz-dot s-1 ciudad" cx="${cx}" cy="${cy}" r="${f(radio(c.volumen))}"><title>${esc(`${c.nombre} ${coord(c.x, c.y)}: demanda ${num(c.volumen)}`)}</title></circle>`,
+		`<text class="viz-dot-label" x="${cx + r.dx}" y="${cy + r.dy}" text-anchor="${r.anchor}">${esc(c.nombre)}</text>`,
+		`<text class="viz-ref-label" x="${cx + r.dx}" y="${cy + r.dy + 15}" text-anchor="${r.anchor}">${esc(`${coord(c.x, c.y)} · ${num(c.volumen)}`)}</text>`
+	);
+}
+
+// Centro de gravedad
+const gx = f(x(g.x));
+const gy = f(y(g.y));
+const d = 7;
+parts.push(
+	`<path class="cg" d="M${gx},${gy - d}L${gx + d},${gy}L${gx},${gy + d}L${gx - d},${gy}Z"><title>${esc(`Centro de gravedad ${coord(g.x, g.y, 2)}`)}</title></path>`,
+	`<text class="viz-dot-label" x="${gx + 12}" y="${gy - 20}" text-anchor="start">Centro de gravedad</text>`,
+	`<text class="viz-ref-label" x="${gx + 12}" y="${gy - 5}" text-anchor="start">${esc(coord(g.x, g.y, 2))}</text>`
+);
+
+const svg =
+	`<svg class="viz-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(
+		`Cuatro localidades con su demanda y el centro de gravedad en ${coord(g.x, g.y, 2)}`
+	)}" preserveAspectRatio="xMidYMid meet">` +
+	parts.join('') +
+	'</svg>';
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>Localidad (el área del círculo es proporcional a la demanda)</li>
+		<li><span class="viz-key s-2"></span>Centro de gravedad</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		Buenos Aires concentra el {num((g.ciudades[0].volumen / g.total) * 100, 0)}% de la demanda y tira del centro hacia la
+		derecha y hacia abajo; Santa Fe y Córdoba, con {num(((g.ciudades[1].volumen + g.ciudades[2].volumen) / g.total) * 100, 0)}%
+		entre las dos, lo suben hacia y = 60.
+	</figcaption>
+</figure>
+
+<style>
+	figure :global(.tiro) {
+		stroke: var(--text-3);
+		stroke-width: 1;
+		stroke-dasharray: 3 4;
+	}
+	figure :global(.ciudad) {
+		fill-opacity: 0.8;
+	}
+	figure :global(.cg) {
+		fill: var(--c-s2);
+		stroke: var(--sl-color-bg, #fff);
+		stroke-width: 1.5;
+	}
+</style>

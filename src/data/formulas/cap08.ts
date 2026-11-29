@@ -4,6 +4,9 @@ import type { FormulaDef } from './types';
 const OP = '/costos-y-estudio-tecnico/tamano/optimizacion/';
 const DC = '/costos-y-estudio-tecnico/tamano/demanda-constante/';
 
+const IX = '/costos-y-estudio-tecnico/tamano/';
+
+const G_CAP = 'Capacidad, utilización y eficiencia';
 const G_OPT = 'Optimización del tamaño';
 const G_CTE = 'Tamaño con demanda constante';
 
@@ -16,6 +19,32 @@ const IT = { s: 'I(T_o)', d: 'inversión necesaria para el tamaño T_o' };
 const CoT = { s: 'C_o(T_o)', d: 'costo de operación anual del tamaño T_o' };
 
 export const formulas: FormulaDef[] = [
+	// ---------- Capacidad (complemento de la cursada) ----------
+	{
+		id: 'c08-utilizacion',
+		nombre: 'Tasa de utilización',
+		tex: '\\text{Utilización} = \\dfrac{\\text{producción real}}{\\text{capacidad diseñada}} \\times 100\\%',
+		variables: [
+			{ s: '\\text{producción real}', d: 'unidades efectivamente producidas en el período' },
+			{ s: '\\text{capacidad diseñada}', d: 'producción máxima teórica para la que se diseñó la instalación, en la misma unidad de tiempo' },
+		],
+		regla: 'Lo que falta para llegar al 100% es la capacidad ociosa, en proporción de la diseñada.',
+		tema: IX,
+		grupo: G_CAP,
+	},
+	{
+		id: 'c08-eficiencia',
+		nombre: 'Eficiencia',
+		tex: '\\text{Eficiencia} = \\dfrac{\\text{producción real}}{\\text{capacidad efectiva}} \\times 100\\%',
+		variables: [
+			{ s: '\\text{producción real}', d: 'unidades efectivamente producidas en el período' },
+			{ s: '\\text{capacidad efectiva}', d: 'producción que se espera alcanzar con las limitaciones operativas actuales (personal, equipos, mantenimiento); es menor que la diseñada' },
+		],
+		regla: 'Como la capacidad efectiva es menor que la diseñada, la eficiencia es siempre mayor o igual que la utilización.',
+		tema: IX,
+		grupo: G_CAP,
+	},
+
 	// ---------- Optimización ----------
 	{
 		id: 'c08-van-tamano',

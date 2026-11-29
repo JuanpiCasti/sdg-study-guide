@@ -1,6 +1,6 @@
 ---
 title: Antecedentes económicos del estudio técnico
-description: Qué información económica aporta el estudio de ingeniería, cómo influye el proceso productivo en inversiones y costos, y cómo crecen la inversión y los costos con la capacidad de planta.
+description: Qué información económica aporta el estudio de ingeniería, cómo influye el proceso productivo en inversiones y costos, cómo crecen la inversión y los costos con la capacidad de planta y qué tipos de distribución en planta se usan.
 sidebar:
   label: El estudio técnico
   order: 1
@@ -14,6 +14,7 @@ import Tabla from '../../../../components/content/Tabla.astro';
 import Verificacion from '../../../../components/content/Verificacion.astro';
 import Atencion from '../../../../components/content/Atencion.astro';
 import Errata from '../../../../components/content/Errata.astro';
+import Nota from '../../../../components/content/Nota.astro';
 import EscalaInteractiva from '../../../../components/cap07/EscalaInteractiva.astro';
 import { escala as e } from '../../../../data/cap07';
 import { num, pct } from '../../../../lib/format';
@@ -130,6 +131,32 @@ Con esa estimación se puede proyectar la inversión de cualquier otro tamaño. 
 <Atencion titulo="Economías de escala no es lo mismo que rentabilidad">
 Que la inversión por unidad baje con el tamaño no significa que convenga la planta más grande: también importa poder vender lo que se produce. Cómo se elige el tamaño se trata en [La determinación del tamaño](/costos-y-estudio-tecnico/tamano/).
 </Atencion>
+
+## Como lo presenta la cátedra
+
+<Nota titulo="Complemento de la cursada">
+El libro trata la distribución en planta (_layout_) como un antecedente de las obras físicas, sin clasificarla. La cursada distingue cuatro tipos.
+</Nota>
+
+### Tipos de distribución en planta
+
+La distribución suele seguir al tipo de proceso: la producción **en serie** se organiza por producto, la producción **por pedido** por proceso y la producción **por proyecto** en posición fija. Como define el espacio y los recorridos, la distribución elegida pesa sobre las obras físicas y sobre costos como el manejo de materiales y el inventario en proceso.
+
+| Distribución | Cómo se organiza | Cuándo conviene |
+| --- | --- | --- |
+| **Por proceso** | El personal y los equipos que cumplen una misma función se agrupan en un área. Cada pieza pasa de un área a otra según su secuencia de operaciones. | Producción en lotes chicos de una gran variedad de piezas, de distintos tamaños o formas. |
+| **Por producto** | Las máquinas se colocan una junto a otra, en el orden en que se usan, y el producto recorre la línea de estación en estación. | Procesos de flujo lineal, con gran volumen de un producto estable. |
+| **De posición fija** | El producto se fabrica en un solo lugar y los trabajadores y equipos van hacia él. | El producto no se puede mover por su peso, tamaño o forma; producción por proyecto, como casas, barcos, puentes, túneles o aeronaves. |
+| **Celular** (por células de trabajo) | Híbrido de las dos primeras: los productos con características parecidas se agrupan en familias, y cada familia tiene su grupo de máquinas y trabajadores (la célula). | Variedad de productos que se pueden agrupar por similitudes de fabricación, forma o tamaño. |
+
+| Distribución | Ventajas | Desventajas |
+| --- | --- | --- |
+| **Por proceso** | Flexibilidad, por la versatilidad de los equipos y del personal calificado. La avería de una máquina no detiene todo el proceso. La variedad de tareas reduce la desmotivación. | Los pedidos avanzan más lento, porque programar y reajustar los equipos es difícil. Más inventario en proceso, con trabajos que esperan entre tareas. Baja productividad, porque cada pedido exige otra organización. |
+| **Por producto** | Menor tiempo de fabricación, tareas más simples, menos trabajo en proceso y menos manejo de materiales. | Poca flexibilidad: la parada de una máquina puede detener toda la línea. Trabajo monótono e inversión elevada. |
+| **De posición fija** | Es la única posible cuando el producto no se puede trasladar, y se adapta a productos únicos. | Hay que llevar personal, equipos y materiales hasta el lugar y coordinarlos en cada proyecto. |
+| **Celular** | Mejores relaciones de trabajo, menores tiempos de fabricación y de preparación, planificación más simple y supervisión y control visual más fáciles. | Costo de reorganizar la planta, menos flexibilidad y más tiempo inactivo de las máquinas. |
+
+Para armar células de trabajo hay que identificar los productos de una misma familia, definir las máquinas y los trabajadores de cada célula y decidir su distribución interna.
 
 ## Lo que sigue en el capítulo
 

@@ -1,0 +1,43 @@
+---
+/** Ventas trimestrales de la estación de servicio y los pronósticos de los modelos ingenuos 1 y 3. */
+import { lineChartSVG } from '../../lib/chart';
+import { num } from '../../lib/format';
+import { estacionServicio as es } from '../../data/cap05';
+
+const puntos = (vals: (number | null)[]): [number, number][] =>
+	vals.flatMap((v, q) => (v === null || q >= es.serie.length ? [] : [[q, v / 1000] as [number, number]]));
+
+const svg = lineChartSVG({
+	title: 'Ventas trimestrales y pronósticos de los modelos ingenuos 1 y 3, 2005 a 2010',
+	height: 300,
+	margin: { left: 48, right: 20 },
+	xDomain: [-0.5, es.serie.length - 0.5],
+	yDomain: [0, 800],
+	xTicks: es.anios.map((_, k) => 4 * k),
+	yTicks: [0, 200, 400, 600, 800],
+	xFormat: (v) => String(es.anios[Math.round(v / 4)]),
+	yFormat: (v) => num(v),
+	yLabel: 'Ventas (miles de $)',
+	endLabels: false,
+	series: [
+		{ id: 'm1', label: 'Modelo 1', cls: 's-muted', points: puntos(es.modelos[0].pron) },
+		{ id: 'm3', label: 'Modelo 3', cls: 's-2', points: puntos(es.modelos[2].pron) },
+		{ id: 'real', label: 'Ventas reales', cls: 's-1', points: puntos(es.serie) },
+	],
+	dots: es.serie.map((v, q) => ({ x: q, y: v / 1000, cls: 's-1' })),
+});
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>Ventas reales</li>
+		<li><span class="viz-key s-muted"></span>Modelo 1: el trimestre anterior</li>
+		<li><span class="viz-key s-2"></span>Modelo 3: el mismo trimestre del año anterior</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		El modelo 1 dibuja la misma curva corrida un trimestre, así que llega tarde a cada subida y a cada bajada. El modelo 3
+		copia el patrón estacional (primer trimestre alto, tercero bajo) y por eso se equivoca menos, aunque queda por debajo
+		cuando las ventas crecen de un año a otro.
+	</figcaption>
+</figure>

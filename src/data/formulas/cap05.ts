@@ -8,6 +8,11 @@ const ST = '/mercado/proyeccion-del-mercado/series-de-tiempo/';
 const G_MU = 'Tamaño de la muestra';
 const G_CA = 'Modelos causales';
 const G_ST = 'Series de tiempo';
+const G_CU = 'Pronóstico en la cursada';
+const G_ER = 'Medidas de error del pronóstico';
+
+const errorT = { s: 'e_t = Y_t - F_t', d: 'error del período t: el valor real menos el pronosticado' };
+const kPron = { s: 'k', d: 'cantidad de períodos que tienen pronóstico' };
 
 const nObs = { s: 'n', d: 'número de observaciones' };
 const x = { s: 'x', d: 'variable independiente (en una tendencia, el número de período)' };
@@ -260,5 +265,68 @@ export const formulas: FormulaDef[] = [
 		regla: 'Entre varios métodos o parámetros se elige el de menor DT.',
 		tema: ST,
 		grupo: G_ST,
+	},
+
+	// ---------- Complemento de la cursada ----------
+	{
+		id: 'c05-ingenuos',
+		nombre: 'Modelos ingenuos (naive)',
+		tex: '\\begin{aligned} &\\text{Modelo 1:} && F_{t+1} = Y_t \\\\ &\\text{Modelo 2:} && F_{t+1} = Y_t + (Y_t - Y_{t-1}) \\\\ &\\text{Modelo 3:} && F_{t+1} = Y_{t-3} \\end{aligned}',
+		variables: [
+			{ s: 'F_{t+1}', d: 'pronóstico para el período siguiente' },
+			{ s: 'Y_t,\\ Y_{t-1}', d: 'valor real del período actual y del anterior' },
+			{ s: 'Y_{t-3}', d: 'valor real de hace tres períodos; con datos trimestrales, el del mismo trimestre del año anterior al que se pronostica' },
+		],
+		regla: 'El modelo 1 repite el último dato; el 2 le suma el último cambio (sigue la tendencia); el 3 repite el dato de la misma estación del año anterior (sigue la estacionalidad).',
+		tema: ST,
+		grupo: G_CU,
+	},
+	{
+		id: 'c05-pesos-fijos',
+		nombre: 'Suavización con pesos fijos (promedio móvil ponderado)',
+		tex: 'F_{t+1} = \\sum_{k=0}^{4} w_k\\, Y_{t-k}',
+		variables: [
+			{ s: 'Y_{t-k}', d: 'valor real de hace k períodos (k = 0 es el último)' },
+			{ s: 'w_k', d: 'peso de cada período: 0,50; 0,25; 0,125; 0,0625 y 0,0625, del más reciente al más antiguo; suman 1' },
+		],
+		regla: 'Son los pesos del afinamiento exponencial con α = 0,5, cortados en el quinto período: el último peso absorbe a todos los datos más antiguos.',
+		tema: ST,
+		grupo: G_CU,
+	},
+	{
+		id: 'c05-error-medio',
+		nombre: 'Error medio (ME)',
+		tex: 'ME = \\dfrac{\\displaystyle\\sum_{t} e_t}{k}',
+		variables: [errorT, kPron],
+		regla: 'Mide el sesgo. Positivo: el método pronostica de menos; negativo: de más. Cerca de cero no implica precisión, porque los errores de distinto signo se compensan.',
+		tema: ST,
+		grupo: G_ER,
+	},
+	{
+		id: 'c05-mad',
+		nombre: 'Error medio absoluto (MAD)',
+		tex: 'MAD = \\dfrac{\\displaystyle\\sum_{t} \\lvert e_t \\rvert}{k}',
+		variables: [errorT, kPron],
+		regla: 'Distancia promedio entre pronóstico y realidad, en las mismas unidades que la variable. Se elige el método de menor MAD.',
+		tema: ST,
+		grupo: G_ER,
+	},
+	{
+		id: 'c05-mse',
+		nombre: 'Error cuadrático medio (MSE)',
+		tex: 'MSE = \\dfrac{\\displaystyle\\sum_{t} e_t^{2}}{k}',
+		variables: [errorT, kPron],
+		regla: 'Al elevar al cuadrado, penaliza más los errores grandes. Su raíz es la desviación típica del pronóstico: DT = √MSE.',
+		tema: ST,
+		grupo: G_ER,
+	},
+	{
+		id: 'c05-mape',
+		nombre: 'Error porcentual absoluto medio (MAPE)',
+		tex: 'MAPE = \\dfrac{1}{k}\\displaystyle\\sum_{t} \\left\\lvert \\dfrac{e_t}{Y_t} \\right\\rvert',
+		variables: [errorT, { s: 'Y_t', d: 'valor real del período t (no puede ser cero)' }, kPron],
+		regla: 'Error relativo promedio, sin unidades: permite comparar pronósticos de series de distinta escala.',
+		tema: ST,
+		grupo: G_ER,
 	},
 ];
