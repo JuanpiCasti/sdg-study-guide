@@ -1,0 +1,28 @@
+---
+/**
+ * Distribución normal del VAN del ejemplo de los tres escenarios, con la
+ * esperanza y el desvío de la distribución triangular y de la beta simplificada.
+ */
+import { normalVanSVG } from '../../lib/cursada-valuacion';
+import { escenarios as e } from '../../data/cursada-valuacion';
+import { num, pct } from '../../lib/format';
+
+const svg = normalVanSVG(
+	[
+		{ media: e.triangular.evan, desvio: e.triangular.sigma, label: 'Triangular', cls: 's-1' },
+		{ media: e.beta.evan, desvio: e.beta.sigma, label: 'Beta simplificada', cls: 's-2' },
+	],
+	'Distribución normal del VAN con las distribuciones triangular y beta simplificada'
+);
+---
+
+<figure class="viz not-content">
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span>Triangular: E(VAN) = {num(e.triangular.evan, 2)}, σ = {num(e.triangular.sigma, 2)}</li>
+		<li><span class="viz-key s-2"></span>Beta simplificada: E(VAN) = {num(e.beta.evan, 2)}, σ = {num(e.beta.sigma, 2)}</li>
+	</ul>
+	<Fragment set:html={svg} />
+	<figcaption class="viz-caption">
+		El área de cada curva a la izquierda de cero es la probabilidad de VAN negativo: {pct(1 - e.triangular.p, 2)} con la triangular y {pct(1 - e.beta.p, 2)} con la beta. La beta concentra más peso en el valor más probable, por eso su curva es más angosta.
+	</figcaption>
+</figure>

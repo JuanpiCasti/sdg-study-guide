@@ -1,0 +1,290 @@
+---
+/**
+ * Interactivo: criterio de Hurwicz con θ como índice de pesimismo. Se mueve θ
+ * y se ve el H de cada alternativa, la elegida y los umbrales donde cambia la
+ * elección. La matriz de resultados se puede editar; abajo se resumen los
+ * demás criterios para la misma matriz.
+ */
+import { criterios, hurwicz, hurwiczSVG, maximos, mejores, minimos, veredictoHurwicz } from '../../lib/cursada-valuacion';
+import { matrizInflacion as mi } from '../../data/cursada-valuacion';
+import { num } from '../../lib/format';
+
+interface Props {
+	theta?: number;
+}
+const { theta = 0.3 } = Astro.props;
+const r = mi.r;
+const nombres = mi.alternativas;
+const clases = ['s-1', 's-2', 's-in alt-c'];
+const svg = hurwiczSVG(r, theta, { nombres, clases });
+const hs = hurwicz(r, theta);
+const mn = minimos(r);
+const mx = maximos(r);
+const elegidas = mejores(hs, 'max');
+const crit = criterios(r, theta);
+---
+
+<incertidumbre-hurwicz
+	class="viz not-content"
+	data-ini={JSON.stringify({ r, theta })}
+	data-original={JSON.stringify(r)}
+	data-nombres={JSON.stringify(nombres)}
+	data-clases={JSON.stringify(clases)}
+>
+	<div class="viz-controls">
+		<label>
+			Índice de pesimismo θ
+			<input type="range" data-theta min="0" max="1" step="0.005" value={theta} aria-valuetext={num(theta, 2)} />
+			<output data-theta-out class="num">{num(theta, 2)}</output>
+		</label>
+		<span class="atajos">
+			<button type="button" data-atajo="0">θ = 0 (maximax)</button>
+			<button type="button" data-atajo="1">θ = 1 (Wald)</button>
+			<button type="button" data-reset>Volver a la matriz original</button>
+		</span>
+	</div>
+	<ul class="viz-legend">
+		{nombres.map((n, k) => <li><span class={`viz-key ${clases[k].split(' ')[0]}`}></span>Proyecto {n}</li>)}
+	</ul>
+	<div data-plot set:html={svg} />
+	<p class="cap">Resultados (VAN) de cada proyecto según el escenario. Las celdas se pueden editar.</p>
+	<div class="tabla-wrap">
+		<table class="matriz">
+			<thead>
+				<tr>
+					<th scope="col">Proyecto</th>
+					{mi.corto.map((e, j) => <th scope="col" title={mi.estados[j]}>{e}</th>)}
+					<th scope="col">Mínimo</th>
+					<th scope="col">Máximo</th>
+					<th scope="col">H(θ)</th>
+				</tr>
+			</thead>
+			<tbody>
+				{
+					r.map((fila, i) => (
+						<tr data-fila={i} class:list={{ elegida: elegidas.includes(i) }}>
+							<th scope="row">{nombres[i]}</th>
+							{fila.map((v, j) => (
+								<td>
+									<input
+										type="number"
+										step="any"
+										inputmode="decimal"
+										value={v}
+										data-celda={`${i}-${j}`}
+										aria-label={`Resultado de ${nombres[i]} en ${mi.corto[j]}`}
+									/>
+								</td>
+							))}
+							<td class="num" data-min={i}>{num(mn[i])}</td>
+							<td class="num" data-max={i}>{num(mx[i])}</td>
+							<td class="num h" data-h={i}>{num(hs[i], 1)}</td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+	</div>
+	<p class="veredicto" data-veredicto>{veredictoHurwicz(r, theta, nombres)}</p>
+	<p class="cap">Con esta matriz, cada criterio elige:</p>
+	<div class="tabla-wrap">
+		<table class="criterios">
+			<thead>
+				<tr>
+					<th scope="col">Criterio</th>
+					{nombres.map((n) => <th scope="col">{n}</th>)}
+					<th scope="col">Elige</th>
+				</tr>
+			</thead>
+			<tbody>
+				{
+					crit.map((c) => (
+						<tr data-crit={c.id}>
+							<th scope="row" data-crit-nombre>{c.nombre}</th>
+							{c.valores.map((v, k) => (
+								<td class:list={['num', { gana: c.elegidas.includes(k) }]} data-crit-v={k}>{num(v, 1)}</td>
+							))}
+							<td data-crit-elige>{c.elegidas.map((k) => nombres[k]).join(' = ')}</td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+	</div>
+</incertidumbre-hurwicz>
+
+<script>
+	import { criterios, hurwicz, hurwiczSVG, maximos, mejores, minimos, veredictoHurwicz, type Matriz } from '../../lib/cursada-valuacion';
+	import { num } from '../../lib/format';
+
+	class IncertidumbreHurwicz extends HTMLElement {
+		r!: Matriz;
+		theta!: number;
+		nombres!: string[];
+		clases!: string[];
+		connectedCallback() {
+			const ini = JSON.parse(this.dataset.ini!);
+			this.r = ini.r.map((f: number[]) => [...f]);
+			this.theta = ini.theta;
+			this.nombres = JSON.parse(this.dataset.nombres!);
+			this.clases = JSON.parse(this.dataset.clases!);
+			const rango = this.querySelector<HTMLInputElement>('input[data-theta]')!;
+			rango.addEventListener('input', () => {
+				this.theta = Number(rango.value);
+				this.render();
+			});
+			this.querySelectorAll<HTMLButtonElement>('[data-atajo]').forEach((b) =>
+				b.addEventListener('click', () => {
+					this.theta = Number(b.dataset.atajo);
+					rango.value = String(this.theta);
+					this.render();
+				})
+			);
+			this.querySelector<HTMLButtonElement>('[data-reset]')!.addEventListener('click', () => {
+				this.r = JSON.parse(this.dataset.original!);
+				this.querySelectorAll<HTMLInputElement>('input[data-celda]').forEach((inp) => {
+					const [i, j] = inp.dataset.celda!.split('-').map(Number);
+					inp.value = String(this.r[i][j]);
+				});
+				this.render();
+			});
+			this.querySelectorAll<HTMLInputElement>('input[data-celda]').forEach((inp) =>
+				inp.addEventListener('input', () => {
+					const v = Number(inp.value);
+					if (inp.value.trim() === '' || !Number.isFinite(v)) return;
+					const [i, j] = inp.dataset.celda!.split('-').map(Number);
+					this.r[i][j] = v;
+					this.render();
+				})
+			);
+		}
+		render() {
+			const r = this.r;
+			const hs = hurwicz(r, this.theta);
+			const mn = minimos(r);
+			const mx = maximos(r);
+			const elegidas = mejores(hs, 'max');
+			this.querySelector('[data-plot]')!.innerHTML = hurwiczSVG(r, this.theta, { nombres: this.nombres, clases: this.clases });
+			this.querySelector('[data-theta-out]')!.textContent = num(this.theta, 2);
+			this.querySelector<HTMLInputElement>('input[data-theta]')!.setAttribute('aria-valuetext', num(this.theta, 2));
+			r.forEach((_, i) => {
+				this.querySelector(`[data-min="${i}"]`)!.textContent = num(mn[i]);
+				this.querySelector(`[data-max="${i}"]`)!.textContent = num(mx[i]);
+				this.querySelector(`[data-h="${i}"]`)!.textContent = num(hs[i], 1);
+				this.querySelector(`[data-fila="${i}"]`)!.classList.toggle('elegida', elegidas.includes(i));
+			});
+			this.querySelector('[data-veredicto]')!.textContent = veredictoHurwicz(r, this.theta, this.nombres);
+			for (const c of criterios(r, this.theta)) {
+				const fila = this.querySelector(`[data-crit="${c.id}"]`)!;
+				fila.querySelector('[data-crit-nombre]')!.textContent = c.nombre;
+				c.valores.forEach((v, k) => {
+					const td = fila.querySelector(`[data-crit-v="${k}"]`)!;
+					td.textContent = num(v, 1);
+					td.classList.toggle('gana', c.elegidas.includes(k));
+				});
+				fila.querySelector('[data-crit-elige]')!.textContent = c.elegidas.map((k) => this.nombres[k]).join(' = ');
+			}
+		}
+	}
+	customElements.define('incertidumbre-hurwicz', IncertidumbreHurwicz);
+</script>
+
+<style>
+	incertidumbre-hurwicz {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+	incertidumbre-hurwicz :global(.viz-line.alt-c) {
+		stroke-dasharray: 7 4;
+	}
+	.atajos {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+	.atajos button {
+		font: inherit;
+		font-size: 0.8125rem;
+		padding: 0.25rem 0.6rem;
+		border-radius: 999px;
+		border: 1px solid var(--rule);
+		background: transparent;
+		color: var(--sl-color-text-accent);
+		cursor: pointer;
+	}
+	.atajos button:hover {
+		border-color: var(--sl-color-accent);
+	}
+	.tabla-wrap {
+		overflow-x: auto;
+	}
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.9rem;
+	}
+	.cap {
+		margin: 0.9rem 0 0.35rem;
+		font-size: 0.8125rem;
+		color: var(--text-2);
+	}
+	th,
+	td {
+		padding: 0.3rem 0.5rem;
+		border-bottom: 1px solid var(--sl-color-hairline-light);
+		text-align: right;
+		white-space: nowrap;
+	}
+	thead th {
+		color: var(--text-2);
+		font-weight: 600;
+		font-size: 0.8125rem;
+	}
+	tbody th,
+	thead th:first-child {
+		text-align: left;
+	}
+	tbody th {
+		font-weight: 500;
+		color: var(--sl-color-text);
+	}
+	.num {
+		font-variant-numeric: tabular-nums;
+	}
+	.matriz input {
+		width: 4.75rem;
+		font: inherit;
+		text-align: right;
+		padding: 0.2rem 0.35rem;
+		border-radius: var(--radius);
+		border: 1px solid var(--rule);
+		background: var(--sl-color-black);
+		color: var(--sl-color-white);
+		font-variant-numeric: tabular-nums;
+	}
+	.matriz tr.elegida :is(th, td) {
+		background: var(--highlight-bg);
+		font-weight: 700;
+		color: var(--sl-color-white);
+	}
+	.criterios td.gana {
+		font-weight: 700;
+		color: var(--sl-color-white);
+		background: var(--highlight-bg);
+	}
+	.criterios td:last-child {
+		font-weight: 650;
+		color: var(--sl-color-white);
+	}
+	.veredicto {
+		margin: 0.75rem 0 0;
+		padding: 0.6rem 0.8rem;
+		border-left: 4px solid var(--tone-def-bd);
+		background: var(--tone-def-bg);
+		border-radius: var(--radius);
+		font-size: 0.9375rem;
+		font-weight: 500;
+	}
+</style>

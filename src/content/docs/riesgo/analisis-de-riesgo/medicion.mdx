@@ -18,8 +18,19 @@ import Nota from '../../../../components/content/Nota.astro';
 import DistribucionDiscreta from '../../../../components/cap17/DistribucionDiscreta.astro';
 import DistribucionesVan from '../../../../components/cap17/DistribucionesVan.astro';
 import { distribucion as d, mismaSigma } from '../../../../data/cap17';
-import { num } from '../../../../lib/format';
+import { num, pct } from '../../../../lib/format';
 import { texNum } from '../../../../lib/cap17';
+import Puente from '../../../../components/content/Puente.astro';
+import IncertidumbreDistribucionVan from '../../../../components/cursada/IncertidumbreDistribucionVan.astro';
+import { escenarios as es, rectangular as re } from '../../../../data/cursada-valuacion';
+import { discountFactor } from '../../../../lib/finance';
+
+export const filasDist = (r) =>
+	r.mom.map((m, k) => ({
+		label: String(k + 1),
+		valores: [m.media, m.varianza, m.media * discountFactor(es.k, k + 1), m.varianza * discountFactor(es.k, 2 * (k + 1))],
+	}));
+export const COLS_DIST = ['E(x)', 'VAR(x)', 'E(x) / 1,1ᵗ', 'VAR(x) / 1,1²ᵗ'];
 
 Si el riesgo es la variabilidad de los flujos de caja efectivos respecto de los estimados en el caso base, medirlo es cuantificar esa variabilidad. Para eso, la falta de certeza sobre cada componente del flujo se describe con una **distribución de probabilidades**. Graficarla muestra la dispersión de los resultados: a mayor dispersión, más riesgoso el proyecto.
 
@@ -53,6 +64,10 @@ También llamada método de ensayos estadísticos, es una técnica de simulació
 El programa sortea un valor para cada variable incierta, según su distribución, y calcula el VAN. Repitiendo el sorteo, por ejemplo, mil veces, obtiene mil VAN posibles, que resume en un gráfico y en estadísticas, entre ellas el **porcentaje de escenarios con VAN igual o mayor que cero**.
 
 Con variables continuas, las combinaciones posibles son infinitas. Por eso presentar solo tres escenarios (normal, pesimista y optimista) es un enfoque superado. Lo correcto es analizar múltiples escenarios, no para mostrar miles de flujos de caja sino para estimar la **probabilidad de éxito** del proyecto: el porcentaje de combinaciones que dan, como mínimo, VAN igual a cero (es decir, que recuperan la inversión y obtienen la rentabilidad exigida).
+
+<Puente titulo="Puente con la cursada: los tres escenarios sí se usan">
+La cátedra trabaja con escenarios **pesimista, más probable y optimista**, pero no para mostrar tres flujos de caja sueltos: con ellos estima la media y la varianza de cada flujo (con una distribución triangular, beta o rectangular) y calcula el VAN esperado, su desvío y la probabilidad de que sea positivo. Es un cálculo a mano que llega al mismo tipo de respuesta que la simulación, y se desarrolla más abajo, en [sensibilización probabilística](#sensibilización-probabilística). La simulación de Monte Carlo aparece en la cursada como **modelo de Hertz**.
+</Puente>
 
 <Nota titulo="Para verlo funcionando">
 En el capítulo de sensibilidad hay una [simulación ilustrativa](/riesgo/analisis-de-sensibilidad/bidimensional-y-multidimensional/) con su histograma del VAN y su probabilidad de éxito.
@@ -142,5 +157,125 @@ Si dos alternativas tienen la misma desviación estándar pero distinto valor es
 />
 
 En general, se prefiere un proyecto más riesgoso **solo si su rendimiento esperado es suficientemente más alto** que el de uno menos riesgoso.
+
+## Sensibilización probabilística
+
+<Nota titulo="Complemento de la cursada">
+El libro mide el riesgo con la simulación de Monte Carlo. La cátedra agrega un cálculo a mano: cada flujo se estima con tres escenarios y una distribución, y de ahí salen el VAN esperado, su desviación estándar y la probabilidad de que sea positivo.
+</Nota>
+
+Si cada flujo neto $$X_t$$ es una variable aleatoria, el VAN también lo es: es una suma de variables aleatorias multiplicadas por sus factores de actualización. Como el valor esperado de una suma es la suma de los valores esperados, $$E(aX + bY) = a\,E(X) + b\,E(Y)$$, el VAN esperado es el VAN de los flujos esperados:
+
+<Formula id="cu-va-evan" />
+
+La varianza depende de cómo se relacionan los flujos entre sí. Si son **independientes**, la varianza de la suma es la suma de las varianzas, y como $$VAR(aX) = a^2\,VAR(X)$$, cada varianza se actualiza con el factor elevado al cuadrado:
+
+<Formula id="cu-va-varvan-indep" />
+
+Si están **perfectamente correlacionados** (coeficiente de correlación igual a 1), lo que se suman son los desvíos estándar, y el resultado se eleva al cuadrado:
+
+<Formula id="cu-va-varvan-corr" />
+
+<Nota titulo="Un signo en el apunte de la cátedra">
+En la fórmula con correlación perfecta, el apunte escribe el primer término como $$-\sigma(x_0)$$. Un desvío estándar nunca es negativo y, con correlación perfecta, todos los desvíos se suman: el término correcto es $$+\sigma(X_0)$$. En los ejercicios la inversión suele ser cierta, $$\sigma(X_0) = 0$$, y el error no cambia el resultado.
+</Nota>
+
+### Tres distribuciones para tres escenarios
+
+Cada flujo se estima con un valor **pesimista** ($$a$$), uno **más probable** o realista ($$b$$) y uno **optimista** ($$c$$). La distribución elegida define cómo se combinan:
+
+<Formula id="cu-va-triangular" />
+
+<Formula id="cu-va-beta" />
+
+La **rectangular** usa solo dos valores, un mínimo y un máximo, y supone que todo lo que está entre ellos es igual de probable. Sirve cuando solo se conocen los extremos:
+
+<Formula id="cu-va-rectangular" />
+
+### La probabilidad de que el VAN sea positivo
+
+Si se acepta que el VAN se distribuye en forma **normal**, con la media y el desvío se calcula la probabilidad de cualquier resultado. La que interesa es la de VAN mayor que cero, es decir, que el proyecto recupere la inversión y rinda al menos la tasa exigida:
+
+<Formula id="cu-va-prob-van" />
+
+<Ejemplo titulo="Proyecto a tres años con escenarios pesimista, realista y optimista">
+
+Un proyecto requiere una inversión de ${num(es.inversion)} (cierta) y su costo de capital es del {pct(es.k, 0)}. Para cada año se estiman tres flujos, independientes entre sí:
+
+<Tabla
+	primera="Año"
+	columnas={['Pesimista (a)', 'Realista (b)', 'Optimista (c)']}
+	contable={false}
+	filas={es.anios.map((x, k) => ({ label: String(k + 1), valores: [x.a, x.b, x.c] }))}
+/>
+
+**Con distribución triangular.** La media y la varianza de cada año salen de las fórmulas de la triangular; por ejemplo, para el año 1, $$E(x_1) = (120 + 150 + 210)/3 = 160$$ y $$VAR(x_1) = (120^2 + 150^2 + 210^2 - 120 \times 150 - 120 \times 210 - 150 \times 210)/18 = 350$$.
+
+<Tabla primera="Año" columnas={COLS_DIST} contable={false} decimales={2} filas={[...filasDist(es.triangular), { label: 'Suma', valores: [null, null, es.triangular.evan + es.inversion, es.triangular.varIndep], tipo: 'total' }]} />
+
+$$
+E(VAN) = -300 + \frac{160}{1{,}10} + \frac{135}{1{,}10^{2}} + \frac{140}{1{,}10^{3}} = 62{,}21
+$$
+
+$$
+\sigma(VAN) = \sqrt{920{,}74} = 30{,}34
+\qquad
+z = \frac{0 - 62{,}21}{30{,}34} = -2{,}05
+$$
+
+$$
+P(VAN > 0) = 1 - \Phi(-2{,}05) = 97{,}98\%
+$$
+
+<Resultado etiqueta="Distribución triangular" valor={`E(VAN) = ${num(es.triangular.evan, 2)}; σ = ${num(es.triangular.sigma, 2)}; P(VAN > 0) = ${pct(es.triangular.p, 2)}`} />
+
+Si los flujos estuvieran **perfectamente correlacionados**, el desvío sería la suma de los desvíos actualizados, $$\sqrt{350}/1{,}1 + \sqrt{704{,}17}/1{,}1^2 + \sqrt{266{,}67}/1{,}1^3 =$$ {num(es.triangular.sigmaCorr, 2)}, y la probabilidad de VAN positivo bajaría a {pct(es.triangular.corr.p, 2)}: cuando los años buenos y malos vienen juntos, el riesgo es mayor.
+
+**Con distribución beta simplificada.** El valor más probable pesa cuatro veces más. Para el año 3, $$E(x_3) = (100 + 4 \times 140 + 180)/6 = 140$$, y la varianza es $$\left(\tfrac{180 - 100}{6}\right)^2 = 177{,}78$$.
+
+<Tabla primera="Año" columnas={COLS_DIST} contable={false} decimales={2} filas={[...filasDist(es.beta), { label: 'Suma', valores: [null, null, es.beta.evan + es.inversion, es.beta.varIndep], tipo: 'total' }]} />
+
+<Resultado etiqueta="Distribución beta simplificada" valor={`E(VAN) = ${num(es.beta.evan, 2)}; σ = ${num(es.beta.sigma, 2)}; P(VAN > 0) = ${pct(es.beta.p, 2)}`} nota={`z = (0 − ${num(es.beta.evan, 2)}) / ${num(es.beta.sigma, 2)} = ${num(es.beta.z, 2)}.`} />
+
+<Nota titulo="Un error en el apunte de la cátedra">
+El apunte calcula la esperanza del año 3 con la beta como 123,33 y obtiene un VAN esperado de 45,13. Con la fórmula, $$(100 + 4 \times 140 + 180)/6 = 840/6 = 140$$, y el VAN esperado es {num(es.beta.evan, 2)}. Las varianzas y el desvío del VAN del apunte (606,94 y 24,63) sí son correctos, porque no dependen de la media.
+</Nota>
+
+<IncertidumbreDistribucionVan />
+
+</Ejemplo>
+
+<Ejemplo titulo="Expansión con flujos de distribución rectangular">
+
+Una empresa evalúa ampliar su activo fijo con una inversión de ${num(re.inversion)}. Durante {re.n} años, sus flujos netos, independientes, pueden tomar cualquier valor entre ${num(re.a)} y ${num(re.b)} con igual probabilidad. El costo de capital es del {pct(re.k, 0)}.
+
+$$
+E(x) = \frac{50.000 + 100.000}{2} = 75.000
+$$
+
+$$
+VAR(x) = \frac{(100.000 - 50.000)^2}{12} = 208.333.333
+$$
+
+$$
+E(VAN) = -200.000 + 75.000 \sum_{t=1}^{5} \frac{1}{1{,}1^{t}} = 84.309
+$$
+
+$$
+VAR(VAN) = 208.333.333 \sum_{t=1}^{5} \frac{1}{1{,}1^{2t}} = 609.580.070
+$$
+
+<Resultado etiqueta="Distribución rectangular" valor={`E(VAN) = ${num(re.evan)}; σ = ${num(re.sigma)}; P(VAN > 0) = ${pct(re.p, 2)}`} nota={`z = (0 − ${num(re.evan)}) / ${num(re.sigma)} = ${num(re.z, 2)}: es casi seguro que la inversión resulte rentable.`} />
+
+</Ejemplo>
+
+En resumen, el procedimiento de la cátedra tiene seis pasos:
+
+1. Plantear los escenarios de cada flujo (pesimista, más probable y optimista, o mínimo y máximo).
+2. Calcular el flujo esperado de cada año con la fórmula de la distribución elegida.
+3. Con esos flujos esperados, calcular el VAN esperado.
+4. Calcular la varianza de cada año con la misma distribución.
+5. Calcular la varianza del VAN según los flujos sean independientes o estén correlacionados.
+6. Con la media y el desvío, calcular la probabilidad de que el VAN sea positivo.
 
 Con el riesgo medido, queda decidir cómo incorporarlo a la evaluación: ese es el tema de los [métodos para tratar el riesgo](/riesgo/analisis-de-riesgo/metodos/).

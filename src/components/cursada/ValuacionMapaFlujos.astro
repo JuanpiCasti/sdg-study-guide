@@ -1,0 +1,212 @@
+---
+/**
+ * Mapa de los tres tipos de flujo: el tronco común desde el EBIT y, en cada
+ * rama, el impuesto que se resta, la tasa con la que se descuenta y el valor
+ * que se obtiene. Con las cifras del ejemplo de la cátedra.
+ */
+import { valuacion as v } from '../../data/cursada-valuacion';
+import { num, pct } from '../../lib/format';
+
+const tronco = [
+	{ t: 'EBIT', d: 'resultado operativo', n: v.entrada.ebit },
+	{ t: '+ depreciaciones y amortizaciones', d: `= EBITDA ${num(v.ebitda)}`, n: v.entrada.depreciacion },
+	{ t: '− CAPEX − aumento del capital de trabajo', d: 'inversiones del período', n: -(v.entrada.capex + v.entrada.capitalTrabajo) },
+	{ t: '= flujo operativo antes de impuestos', d: 'común a los tres', n: v.operativoAntes, fin: true },
+];
+const ramas = [
+	{
+		id: 'fcf',
+		cls: 's-1',
+		pasos: [{ t: '− impuesto sin deuda', d: 'EBIT × t', n: -v.impuestoSinDeuda }],
+		flujo: 'Free cash flow (FCF)',
+		valorFlujo: v.fcf,
+		tasa: 'WACC después de impuestos',
+		tasaValor: pct(v.wacc, 2),
+		da: 'Valor de la empresa',
+		daValor: `V = ${num(v.vFcf)}`,
+	},
+	{
+		id: 'ccf',
+		cls: 's-2',
+		pasos: [{ t: '− impuesto pagado', d: '(EBIT − intereses) × t', n: -v.impuestoPagado }],
+		flujo: 'Capital cash flow (CCF)',
+		valorFlujo: v.ccf,
+		tasa: 'WACC antes de impuestos',
+		tasaValor: pct(v.waccBt, 2),
+		da: 'Valor de la empresa',
+		daValor: `V = ${num(v.vCcf)}`,
+	},
+	{
+		id: 'ecf',
+		cls: 's-in',
+		pasos: [
+			{ t: '− impuesto pagado', d: '(EBIT − intereses) × t', n: -v.impuestoPagado },
+			{ t: '− intereses − amortización de deuda + deuda nueva', d: 'flujo de los acreedores', n: -v.flujoDeuda },
+		],
+		flujo: 'Equity cash flow (ECF)',
+		valorFlujo: v.ecf,
+		tasa: 'Ke del accionista',
+		tasaValor: pct(v.ke, 0),
+		da: 'Valor del patrimonio',
+		daValor: `E = ${num(v.e)}; V = E + D = ${num(v.v)}`,
+	},
+];
+const signo = (n: number) => (n < 0 ? `−${num(-n)}` : num(n));
+---
+
+<figure class="mapa not-content" aria-label="Del EBIT a los tres tipos de flujo y la tasa que corresponde a cada uno">
+	<ol class="tronco">
+		{
+			tronco.map((p) => (
+				<li class:list={{ fin: p.fin }}>
+					<span class="paso">{p.t}</span>
+					<span class="det">{p.d}</span>
+					<span class="cifra">{signo(p.n)}</span>
+				</li>
+			))
+		}
+	</ol>
+	<div class="ramas">
+		{
+			ramas.map((r) => (
+				<section class:list={['rama', r.id]}>
+					<ol class="pasos">
+						{r.pasos.map((p) => (
+							<li>
+								<span class="paso">{p.t}</span>
+								<span class="det">{p.d}</span>
+								<span class="cifra">{signo(p.n)}</span>
+							</li>
+						))}
+					</ol>
+					<p class="flujo">
+						<span class={`viz-key ${r.cls}`} />
+						{r.flujo}
+						<span class="cifra">{num(r.valorFlujo)}</span>
+					</p>
+					<p class="tasa">
+						se descuenta al <strong>{r.tasa}</strong> <span class="cifra">{r.tasaValor}</span>
+					</p>
+					<p class="da">
+						{r.da}: <strong>{r.daValor}</strong>
+					</p>
+				</section>
+			))
+		}
+	</div>
+	<figcaption class="viz-caption">
+		Cifras del ejemplo de la cátedra: EBIT {num(v.entrada.ebit)}, intereses {num(v.entrada.intereses)}, impuesto del {pct(v.entrada.t, 0)}, deuda {num(v.d)} al {pct(v.kd, 0)} y flujos perpetuos. Los tres caminos llegan al mismo valor de la empresa.
+	</figcaption>
+</figure>
+
+<style>
+	.mapa {
+		margin: 1.25rem 0;
+	}
+	ol {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	li {
+		margin: 0 !important;
+	}
+	.tronco {
+		max-width: 30rem;
+		margin: 0 auto;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		overflow: hidden;
+	}
+	.tronco li,
+	.pasos li {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 0 0.75rem;
+		padding: 0.4rem 0.75rem;
+		border-bottom: 1px solid var(--sl-color-hairline-light);
+		font-size: 0.875rem;
+	}
+	.tronco li:last-child,
+	.pasos li:last-child {
+		border-bottom: 0;
+	}
+	.tronco li.fin {
+		background: var(--highlight-bg);
+		font-weight: 650;
+	}
+	.paso {
+		color: var(--sl-color-white);
+		font-weight: 550;
+	}
+	.det {
+		grid-column: 1;
+		font-size: 0.8125rem;
+		color: var(--text-2);
+	}
+	.cifra {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+		align-self: center;
+		font-variant-numeric: tabular-nums;
+		font-weight: 650;
+		color: var(--sl-color-white);
+	}
+	.ramas {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+		gap: 0.75rem;
+		margin-top: 1.25rem;
+		position: relative;
+	}
+	.ramas::before {
+		content: '';
+		position: absolute;
+		top: -1.25rem;
+		left: 50%;
+		height: 1.25rem;
+		border-left: 2px solid var(--rule);
+	}
+	.rama {
+		display: flex;
+		flex-direction: column;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		overflow: hidden;
+	}
+	.pasos {
+		flex: 1;
+	}
+	.rama p {
+		margin: 0;
+		padding: 0.45rem 0.75rem;
+		font-size: 0.875rem;
+	}
+	.flujo {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		background: var(--highlight-bg);
+		color: var(--sl-color-white);
+		font-weight: 700;
+		border-top: 1px solid var(--rule);
+	}
+	.flujo .cifra {
+		margin-left: auto;
+	}
+	.tasa {
+		border-top: 1px solid var(--sl-color-hairline-light);
+		color: var(--sl-color-text);
+	}
+	.tasa .cifra {
+		float: right;
+	}
+	.da {
+		border-top: 1px solid var(--sl-color-hairline-light);
+		color: var(--text-2);
+	}
+	.da strong,
+	.tasa strong {
+		color: var(--sl-color-white);
+	}
+</style>

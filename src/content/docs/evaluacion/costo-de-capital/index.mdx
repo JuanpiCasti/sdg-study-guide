@@ -16,7 +16,10 @@ import Nota from '../../../../components/content/Nota.astro';
 import VanTasaAB from '../../../../components/cap16/VanTasaAB.astro';
 import Puente from '../../../../components/content/Puente.astro';
 import { proyectosAB as ab } from '../../../../data/cap16';
-import { pct } from '../../../../lib/format';
+import { pct, num } from '../../../../lib/format';
+import Formula from '../../../../components/content/Formula.astro';
+import Resultado from '../../../../components/content/Resultado.astro';
+import { componentes as comp } from '../../../../data/cursada-valuacion';
 
 La tasa con la que se descuentan los flujos de caja es una de las variables que más pesan en el resultado de una evaluación. Aunque las ventas, los costos y las inversiones estén bien proyectados, una tasa de descuento mal elegida lleva a una conclusión equivocada: puede recomendar un proyecto que no conviene o descartar uno que sí. Aun así, es frecuente ver estudios muy detallados en todo lo demás que fijan la tasa con una superficialidad sorprendente.
 
@@ -178,6 +181,41 @@ En [CAPM y beta](/evaluacion/costo-de-capital/capm/#sin-empresas-comparables-en-
 ### Conclusión
 
 No existe una metodología única que garantice un resultado confiable. La aproximación más razonable es considerar todos estos factores y que sea el propio inversionista, persona o empresa, quien con ese conocimiento adopte la tasa que mejor represente sus intereses.
+
+## La tasa de corte por suma de componentes
+
+<Nota titulo="Complemento de la cursada">
+La cátedra presenta una forma directa de armar la tasa, que convierte en primas explícitas varios de los factores anteriores. Es la que se usa en los ejercicios cuando no se dan los datos para el CAPM.
+</Nota>
+
+Se parte de la **tasa libre de riesgo** (la de los bonos del Tesoro de EE. UU.) y se le suma una prima por cada fuente de riesgo que se quiera reconocer:
+
+<Formula id="cu-va-tasa-componentes" />
+
+- **Riesgo país:** la seguridad jurídica y económica del país donde se hace el proyecto. Se publica en **puntos básicos**, que divididos por 100 dan la tasa: 1.000 puntos básicos son un 10%.
+- **Riesgo sector:** qué tan consolidado está el sector y en qué condiciones se encuentra, según estudios de la industria.
+- **Riesgo empresa:** la posición de la empresa frente a la competencia, su estrategia comercial y su solidez.
+- **Desconocimiento del negocio:** cuánto dominan los responsables el emprendimiento que se evalúa.
+
+No hace falta usar todos los componentes en cada caso, pero un análisis serio debería considerar la mayoría. La cátedra también aclara que el beta del CAPM es la forma de reunir varias de estas primas en una sola medida de riesgo.
+
+<Ejemplo titulo="Tasa libre de riesgo, riesgo país y riesgo empresa">
+
+La tasa libre de riesgo es del {pct(comp.rf, 0)}, el riesgo país de 2.000 puntos básicos (2.000 / 100 = {pct(comp.riesgoPais, 0)}) y el riesgo empresa del {pct(comp.riesgoEmpresa, 0)}:
+
+$$
+k = 10\% + 20\% + 2\% = 32\%
+$$
+
+<Resultado etiqueta="Tasa de corte" valor={pct(comp.k, 0)} />
+
+El enunciado de la guía también informa un beta de {num(comp.beta, 1)}, pero sin el retorno del mercado no se puede aplicar el CAPM, y la respuesta (32%) solo suma los componentes. Ver la nota sobre esta práctica en [CAPM y beta](/evaluacion/costo-de-capital/capm/#sin-empresas-comparables-en-la-bolsa-local).
+
+</Ejemplo>
+
+<Puente titulo="Puente con el libro">
+El libro no suma primas de esta manera, salvo el riesgo país (y un premio por liquidez) cuando la tasa se estimó con datos de otro mercado. Los demás factores (riesgo del sector, de la empresa, aversión al riesgo del inversionista) los menciona como elementos que influyen en la tasa, pero propone medir el riesgo sistemático con el beta y tratar los riesgos diversificables en el flujo de caja.
+</Puente>
 
 ## Cómo sigue el capítulo
 
