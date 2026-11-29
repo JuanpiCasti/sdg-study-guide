@@ -1,0 +1,165 @@
+---
+title: Capital de trabajo en la cursada
+description: Las cinco formas en que la guía de ejercicios pide el capital de trabajo, la tabla mensual del déficit máximo con condiciones comerciales y cómo se proyecta a los años siguientes.
+sidebar:
+  label: Capital de trabajo
+---
+
+import Nota from '../../../components/content/Nota.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Resultado from '../../../components/content/Resultado.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import Puente from '../../../components/content/Puente.astro';
+import KtCondicionesComerciales from '../../../components/cursada/KtCondicionesComerciales.astro';
+import { caso as c, condicionesKT, ktFormas as kf, periodos } from '../../../data/cursada-practica';
+import { ktMensual } from '../../../lib/cursada-practica';
+import { num, pct } from '../../../lib/format';
+
+export const kt = (o) => ktMensual({ ...condicionesKT, ...o }).maximo;
+export const p3 = ['0', '1', '2', '3'];
+export const vacio = (s) => s.map((v) => (Math.abs(v) < 0.5 ? null : v));
+export const filasMeses = (k, etiqueta) => [
+	{ label: 'Costo variable anual', valores: vacio(kf.cvAnual), tipo: 'tenue' },
+	{ label: etiqueta, valores: vacio(k.requerido) },
+	{ label: 'Inversión en KT', valores: vacio(k.inversion), tipo: 'subtotal' },
+	{ label: 'Recupero del KT', valores: vacio(k.recupero) },
+];
+export const inc = kf.incremental;
+
+<Nota titulo="Complemento de la cursada">
+El libro presenta tres métodos para calcular el capital de trabajo: el contable, el del período de desfase y el del déficit acumulado máximo (ver [Inversión en capital de trabajo](/estudio-financiero/inversiones/capital-de-trabajo/)). Los enunciados de la guía de la cátedra lo piden de cinco formas distintas, y en los casos integrales la más común es a partir de las **condiciones comerciales**. Esta página resuelve un ejemplo breve de cada una.
+</Nota>
+
+## Reglas que valen para todas las formas
+
+- El capital de trabajo (KT) es una **inversión**: va entre los egresos no afectos a impuestos y no se deprecia.
+- El KT que se necesita para operar el año 1 se invierte en el **momento 0**. Cada **aumento** posterior se invierte **un período antes** del año que lo necesita.
+- Al final del horizonte se **recupera** todo lo invertido, como ingreso no afecto, salvo que el enunciado indique un recupero parcial.
+- Solo cuenta el KT **que agrega el proyecto**. Si la empresa ya tiene un capital de trabajo, ese no entra.
+
+## Las cinco formas de enunciarlo
+
+| Forma | Cómo lo dice el enunciado | Cálculo |
+| --- | --- | --- |
+| Meses de costo | «dos meses de costo variable» | Meses / 12 × costo anual de cada año |
+| Porcentaje sobre meses de costo | «un 20% más que dos meses de costos» | (1 + 20%) × meses / 12 × costo anual |
+| Monto dado | «$2.500.000 para poner en marcha el negocio» | Ese monto en el momento 0 |
+| Porcentaje del KT actual | «aumentar un 50% el KT actual y recuperar el 80%» | Solo el aumento, con recupero parcial |
+| Condiciones comerciales | plazos de cobro, de pago y stock | Tabla mensual: el déficit acumulado máximo |
+
+### 1. Meses de costo
+
+<Formula id="cu-pr-kt-meses" />
+
+<Ejemplo titulo="Dos meses de costo variable">
+
+El costo variable es de {num(kf.cvAnual[1])} en el año 1 y de {num(kf.cvAnual[2])} en los años 2 y 3. El KT de cada año es la sexta parte de su costo variable:
+
+<Tabla titulo="KT de dos meses de costo variable" primera="Período" columnas={p3} separarCero filas={filasMeses(kf.meses, 'KT necesario (2/12)')} />
+
+El aumento del año 2 ({num(-kf.meses.inversion[1])}) se invierte en el momento 1, y en el año 3 se recupera el total acumulado.
+
+</Ejemplo>
+
+Hay que leer **qué costo** pide el enunciado: solo el variable, el variable sin comisiones, el total desembolsable… Lo que nunca entra es la depreciación, porque no es una salida de caja.
+
+### 2. Un porcentaje sobre meses de costo
+
+Es la misma cuenta con un recargo. «Un 20% más que dos meses de costo» es $$1{,}20 \cdot \tfrac{2}{12}$$ del costo anual:
+
+<Tabla titulo="KT de un 20% más que dos meses de costo variable" primera="Período" columnas={p3} separarCero filas={filasMeses(kf.recargo, 'KT necesario (1,2 × 2/12)')} />
+
+### 3. Un monto dado
+
+Si el enunciado da el monto («se requieren ${num(kf.monto.monto)} para que el negocio arranque»), se invierte en el momento 0 y se recupera al final. No hay aumentos, salvo que el enunciado los pida.
+
+### 4. Un porcentaje del capital de trabajo actual
+
+Es típico de un proyecto dentro de una empresa que ya funciona: el enunciado dice cuánto KT tiene hoy, cuánto tiene que crecer y qué parte se recupera.
+
+<Formula id="cu-pr-kt-incremental" />
+
+<Ejemplo titulo="Aumentar el KT un 50% y recuperar el 80%">
+
+La empresa tiene hoy un KT de ${num(inc.actual)}, el proyecto exige aumentarlo un {pct(inc.aumento, 0)} y al final se recupera el {pct(inc.recupera, 0)} de ese aumento.
+
+- Inversión en el momento 0: $$0{,}50 \cdot 3.000.000 = 1.500.000$$.
+- Recupero en el último año: $$0{,}80 \cdot 1.500.000 = 1.200.000$$.
+
+Los ${num(inc.actual)} que ya existían no aparecen en el flujo: se tendrían igual sin el proyecto.
+
+</Ejemplo>
+
+### 5. Condiciones comerciales: la tabla mensual
+
+Es el método del déficit acumulado máximo armado a partir de los **plazos de cobro y de pago**. Se proyecta mes a mes lo que efectivamente se cobra y se paga, y el KT es el mayor saldo acumulado negativo.
+
+<Formula id="cu-pr-kt-mensual" />
+
+Cómo se arma cada fila:
+
+- **Cobranzas.** La venta de cada mes se reparte según los plazos: el porcentaje al contado entra ese mismo mes, el de 30 días entra el mes siguiente, y así.
+- **Materiales.** Se pagan según el plazo del proveedor. Si hay **stock inicial**, esa compra se hace en el mes 0, antes de empezar a vender; después cada mes se repone lo que se vende, y el stock se mantiene.
+- **Sueldos y cargas.** «A mes vencido» quiere decir que el sueldo de cada mes se paga el siguiente. El **SAC**, con sus cargas, se paga en junio y en diciembre.
+- **Impuestos sobre las ventas.** Ingresos Brutos se paga el mes siguiente al de la venta.
+- **Otros costos fijos.** Según su plazo de pago (contado, 30 días).
+- **Lo que no va:** la depreciación y los costos de oportunidad, que no son pagos, y el IVA, porque todo el flujo se arma sin IVA. Si el enunciado aclara que el KT se calcula solo con ciertos rubros (por ejemplo, costos fijos y variables), se usan solo esos.
+
+<Ejemplo titulo="El año 1 del caso integral">
+
+Son los datos del [caso integral](/cursada/caso-integral/): ventas de ${num(condicionesKT.ventaMes)} por mes, cobradas {pct(condicionesKT.cobro[0], 0)} al contado, {pct(condicionesKT.cobro[1], 0)} a 30 días y {pct(condicionesKT.cobro[2], 0)} a 60 días; materiales de ${num(condicionesKT.materialesMes)} por mes, pagados a 30 días, con un mes de stock comprado antes de arrancar.
+
+<Tabla titulo="Tabla mensual del capital de trabajo" primera="Mes" columnas={c.ktTabla.columnas} filas={c.ktTabla.filas} />
+
+<Resultado etiqueta="Capital de trabajo" valor={`$${num(c.kt1.maximo)}`} nota={`Déficit acumulado máximo, en el mes ${c.kt1.mesMax}: el ${pct(c.kt1.ratio, 2)} de las ventas del año.`} />
+
+</Ejemplo>
+
+<Atencion titulo="Que el saldo mejore no devuelve el capital de trabajo">
+Desde el mes 3 el saldo acumulado sube y en el mes 6 pasa a positivo. Eso no reduce la inversión: el desfase entre cobros y pagos se repite todos los meses. Al cierre del año quedan sin cobrar parte de las ventas de noviembre y diciembre, y ese saldo es justamente capital de trabajo inmovilizado, que se recupera recién cuando el proyecto termina.
+</Atencion>
+
+## Interactivo: las condiciones comerciales
+
+El interactivo arranca con el año 1 del caso. Se pueden cambiar los porcentajes de cobro, el plazo de pago de los materiales y los meses de stock que se compran antes de empezar.
+
+<KtCondicionesComerciales base={condicionesKT} />
+
+Tres cosas para probar:
+
+- **Todo al contado.** Con estos márgenes el déficit desaparece: lo cobrado cada mes alcanza para pagar. Pero si además los materiales se pagan al contado, queda un KT de {num(kt({ cobro: [1, 0, 0, 0], plazoProveedores: 0 }))}, el stock del mes 0: comprar antes de vender siempre exige financiamiento.
+- **El plazo de los proveedores.** Con pago al contado el KT sube a {num(kt({ plazoProveedores: 0 }))}; a 60 días baja a {num(kt({ plazoProveedores: 2 }))}, y a 90 días desaparece. Cada mes de plazo es plata del proveedor que financia la operación.
+- **El stock.** Sin stock inicial el KT baja a {num(kt({ stockMeses: 0 }))}, lo mismo que con un mes más de plazo de los proveedores: un mes de stock comprado por adelantado anula un mes de crédito. Con dos meses de stock sube a {num(kt({ stockMeses: 2 }))}.
+
+De ahí salen las estrategias para **minimizar el capital de trabajo**: cobrar antes (descuento por pronto pago, cobro con tarjeta o adelanto de facturas), negociar más plazo con los proveedores y trabajar con menos stock.
+
+## El capital de trabajo de los años siguientes
+
+Cuando el KT del año 1 sale de la tabla mensual, para los años siguientes se mantiene la **relación entre el KT y las ventas**:
+
+<Formula id="cu-pr-kt-ratio" />
+
+<Tabla
+	titulo="KT del caso integral por año"
+	primera="Período"
+	columnas={periodos}
+	separarCero
+	filas={[
+		{ label: 'Ventas', valores: vacio(c.ventas), tipo: 'tenue' },
+		{ label: `KT necesario (${pct(c.ktRatio, 2)} de las ventas)`, valores: vacio(c.ktRequerido) },
+		{ label: 'Inversión en KT', valores: vacio(c.ktInversion), tipo: 'subtotal' },
+		{ label: 'Recupero del KT', valores: vacio(c.ktRecupero) },
+	]}
+/>
+
+- El KT del año 2 es {num(c.ktRequerido[2])}; el aumento de {num(-c.ktInversion[1])} se invierte en el **momento 1**.
+- Si en algún año las ventas bajaran, el KT necesario bajaría y la diferencia se anotaría como **recupero** en el período anterior.
+- En el último año se recupera el total acumulado, {num(c.ktRecupero[5])}, que es la suma de todas las inversiones en KT.
+
+Otra opción, más trabajosa, es rehacer la tabla mensual con el nivel de actividad de cada año. Con meses de costo, en cambio, basta con aplicar la fórmula al costo de cada año.
+
+<Puente titulo="El libro y la cursada">
+Lo que la cursada llama **meses de costo** es una versión del método del período de desfase del libro, que multiplica el costo diario por los días del ciclo: dos meses de costo son un desfase de unos 60 días. La tabla con **condiciones comerciales** es el método del déficit acumulado máximo, con cobros y pagos que salen de los plazos en lugar de venir dados.
+</Puente>

@@ -1,0 +1,221 @@
+---
+title: El business case del trabajo final
+description: Cómo se arma el trabajo final de la materia a partir del ejemplo de la cátedra, con tamaño de mercado, unit economics, el flujo de fondos libre, escenarios y Monte Carlo, y los errores del ejemplo que conviene no repetir.
+sidebar:
+  label: Business case
+---
+
+import Nota from '../../../components/content/Nota.astro';
+import Definicion from '../../../components/content/Definicion.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Resultado from '../../../components/content/Resultado.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import Puente from '../../../components/content/Puente.astro';
+import EsquemaFlujo from '../../../components/cap14/EsquemaFlujo.astro';
+import { ejemploTP as x, unitEconomics as u, mercado as m } from '../../../data/cursada-practica';
+import { num, pct } from '../../../lib/format';
+
+export const p3 = ['0', '1', '2', '3'];
+export const vacio = (s) => s.map((v) => (Math.abs(v) < 0.5 ? null : v));
+export const meses = (anios) => `${num(anios * 12, 1)} meses`;
+
+<Nota titulo="Complemento de la cursada">
+El trabajo final de la materia es un **caso de negocio** (business case) que se evalúa con las herramientas del Módulo I y se presenta como una venta a inversores en el Módulo II. Como ejemplo, la cátedra comparte el de **Cursify**, una plataforma por suscripción para que creadores independientes armen y vendan cursos en línea. Esta página toma su estructura, explica los cálculos que agrega un negocio digital y señala los errores del ejemplo que conviene no repetir.
+</Nota>
+
+## La estructura del documento
+
+| Sección | Qué tiene que responder | Cómo lo resuelve el ejemplo |
+| --- | --- | --- |
+| Resumen ejecutivo | En una página: problema, solución, mercado, inversión, resultados (VAN, TIR, payback) y recomendación | Estado del producto, mercado estimado, indicadores y Monte Carlo |
+| Problema y mercado | Por qué existe la oportunidad, cómo es el sector y cuánto mercado hay | Análisis dimensional, geográfico y competitivo; PESTEL con un factor institucional; FODA |
+| Solución y modelo de negocio | Qué se vende, a quién, cómo se cobra y cómo se llega al cliente | Producto, planes de suscripción, Lean Canvas, público objetivo, lanzamiento y expansión |
+| Evaluación | Inversiones, ingresos, costos, impuestos, capital de trabajo, tasa, flujo e indicadores | Flujo anual a 3 años en dólares, tasa por CAPM con riesgo país, VAN, TIR y payback |
+| Riesgos | Qué puede salir mal, cuánto pesa en el VAN y cómo se mitiga | Escenarios, Monte Carlo y matriz de riesgos (probabilidad, impacto, mitigación) |
+| Conclusiones | Si conviene o no, con qué condiciones y qué se hace después | Viabilidad comparada con indicadores de referencia del sector |
+
+Cada número del resumen ejecutivo tiene que salir de la evaluación y coincidir con la planilla. En el ejemplo no pasa, y es el error más fácil de evitar (se ve al final de esta página).
+
+## Tamaño de mercado
+
+<Definicion termino="TAM, SAM y SOM">
+El **TAM** es el mercado total del producto; el **SAM**, la parte a la que la propuesta puede llegar con su canal y su segmento; el **SOM**, lo que se espera captar dentro del horizonte. El SOM es el que alimenta la proyección de ventas.
+</Definicion>
+
+Se puede estimar **de arriba hacia abajo** (un mercado total y sucesivos porcentajes) o **de abajo hacia arriba** (contar clientes posibles en fuentes concretas). El ejemplo hace lo segundo: cuenta los creadores latinoamericanos de las plataformas competidoras, descuenta los que están en más de una y suma un margen por los que todavía no venden.
+
+<Ejemplo titulo="Un embudo de mercado (cifras propias)">
+
+- **TAM:** {num(m.tam)} personas compran cursos en línea en la región.
+- **SAM:** el {pct(m.fraccionSam, 0)} crea y vende sus propios cursos: {num(m.sam)} creadores.
+- **SOM:** se espera captar el {pct(m.participacion, 0)} al año 3: {num(m.som)} cuentas pagas.
+
+Con un abono de USD {num(u.arpu)} por mes, el SOM equivale a $$2.400 \cdot 240 =$$ USD {num(m.ingresoSom)} por año.
+
+</Ejemplo>
+
+Dos controles simples: que las unidades sean coherentes (un precio **mensual** no se justifica con un gasto **anual** por persona) y que la proyección de ventas **no supere el SOM** que el propio documento calculó. El ejemplo falla en los dos: justifica su abono mensual con un gasto anual por alumno, y sus ingresos del año 3 quedan por encima del techo de su propio rango de mercado.
+
+## Unit economics
+
+En un negocio por suscripción, la proyección de ventas se arma desde las cuentas: cuántas se suman por mes, cuántas se van y cuánto paga cada una.
+
+<Formula id="cu-pr-unit-economics" />
+
+<Ejemplo titulo="Una suscripción de USD 20 por mes (cifras propias)">
+
+Se invierten USD {num(u.gastoAdquisicion)} por mes en marketing y ventas, que traen {num(u.altas)} cuentas nuevas. Cada cuenta paga USD {num(u.arpu)} por mes con un margen bruto del {pct(u.margen, 0)}, y el {pct(u.churn, 0)} de las cuentas activas se da de baja cada mes.
+
+- $$CAC = \tfrac{30.000}{250} =$$ USD {num(u.cac)}.
+- Vida media: $$\tfrac{1}{0{,}05} =$$ {num(u.vida)} meses. $$LTV = \tfrac{20 \cdot 0{,}80}{0{,}05} =$$ USD {num(u.ltv)}.
+- $$\tfrac{LTV}{CAC} =$$ {num(u.ratio, 2)}, y el CAC se recupera en $$\tfrac{120}{16} =$$ {num(u.recuperoMeses, 1)} meses de margen.
+
+La relación está por debajo de 3, el umbral que suele pedirse: o se baja el CAC o se reduce el churn.
+
+</Ejemplo>
+
+Las cuentas activas evolucionan así:
+
+$$
+Activas_m = Activas_{m-1}\,(1 - churn) + Altas_m
+$$
+
+Con altas constantes, la base **se estabiliza** en $$\tfrac{Altas}{churn}$$: en el ejemplo propio, {num(u.altas / u.churn)} cuentas. Ese techo es lo que hace tan importante medir bien el churn, y es justamente lo que el ejemplo de la cátedra modela mal.
+
+## El flujo de fondos libre
+
+El ejemplo arma un **flujo de fondos libre** (FCF), el formato habitual en finanzas corporativas:
+
+<EsquemaFlujo
+	titulo="Flujo de fondos libre del ejemplo"
+	lineas={[
+		{ op: '+', texto: 'Ingresos' },
+		{ op: '−', texto: 'Costos directos y gastos operativos' },
+		{ op: '−', texto: 'Amortizaciones', nota: 'Gastos no desembolsables' },
+		{ op: '=', texto: 'EBIT' },
+		{ op: '−', texto: 'Impuesto a las ganancias' },
+		{ op: '=', texto: 'NOPAT' },
+		{ op: '+', texto: 'Amortizaciones' },
+		{ op: '−', texto: 'Inversiones y aumentos de capital de trabajo' },
+		{ op: '=', texto: 'Flujo de fondos libre (FCF)' },
+	]}
+/>
+
+<Formula id="cu-pr-fcf" />
+
+Es el mismo flujo que la cursada llama **puro** y el libro, **flujo del proyecto**, con otros nombres:
+
+| Flujo de fondos libre | Respuestas de la guía | Libro |
+| --- | --- | --- |
+| Ingresos | Ingresos afectos a impuestos | Ingresos afectos a impuesto |
+| Costos directos y gastos operativos | Egresos afectos a impuestos | Egresos afectos a impuesto |
+| Amortizaciones | Gastos no desembolsables | Gastos no desembolsables |
+| EBIT | Utilidad antes de impuestos (sin préstamo) | Resultado antes de impuesto |
+| NOPAT | Utilidad neta | Resultado después de impuesto |
+| + Amortizaciones | Ajuste por gastos no desembolsables | Ajuste por gastos no desembolsables |
+| Inversiones y variación del KT | Egresos no afectos a impuestos | Egresos no afectos a impuesto |
+| Recupero del KT, valor residual | Ingresos no afectos a impuestos | Beneficios no afectos a impuesto |
+
+Con préstamo, el EBIT deja de ser la base del impuesto: hay que restar los intereses antes del impuesto y la amortización de la deuda después, como en el [flujo del accionista](/cursada/caso-integral/#paso-9-el-flujo-del-accionista-y-el-apalancamiento).
+
+<Tabla
+	titulo="Flujo de fondos libre del ejemplo (USD)"
+	primera="Concepto"
+	columnas={p3}
+	separarCero
+	filas={[
+		{ label: 'Ingresos', valores: vacio(x.ingresos) },
+		{ label: 'Costos directos', valores: vacio(x.cogs) },
+		{ label: 'Marketing', valores: vacio(x.marketing) },
+		{ label: 'Sueldos y honorarios', valores: vacio(x.sueldos) },
+		{ label: 'Amortizaciones', valores: vacio(x.amort) },
+		{ label: 'EBIT', valores: [null, ...x.ebit.slice(1)], tipo: 'subtotal' },
+		{ label: `Impuesto a las ganancias (${pct(x.t, 0)})`, valores: [null, ...x.informado.imp.slice(1)] },
+		{ label: 'NOPAT', valores: [null, ...x.informado.nopat.slice(1)], tipo: 'subtotal' },
+		{ label: 'Ajuste por amortizaciones', valores: vacio(x.amort.map((a) => -a)) },
+		{ label: 'Inversiones', valores: vacio(x.inversiones) },
+		{ label: 'Capital de trabajo', valores: x.kt },
+		{ label: 'Flujo de fondos libre', valores: x.informado.fcf, tipo: 'total' },
+	]}
+	nota="Dólares constantes, sin IVA ni Ingresos Brutos y sin deuda."
+/>
+
+<Resultado etiqueta={`VAN al ${pct(x.k, 0)}`} valor={`USD ${num(x.informado.van)}`} nota={`TIR ${pct(x.tir, 1)}. La tasa sale del CAPM con riesgo país.`} />
+
+## Escenarios y Monte Carlo
+
+El ejemplo usa dos herramientas para el riesgo:
+
+- **Escenarios.** Mueve cuatro variables a la vez (precio, conversión, churn e inversión en pauta) un 20% hacia arriba y hacia abajo. El VAN va de USD 132.368 en el pesimista a USD 559.008 en el optimista.
+- **Monte Carlo.** Sortea esas mismas variables 1.000 veces y obtiene la distribución del VAN: media cercana a USD 343.000, desvío de unos USD 292.000 y una probabilidad de VAN negativo de alrededor del 11%.
+
+El procedimiento y su lectura están en [Análisis de sensibilidad](/riesgo/analisis-de-sensibilidad/) y en [La medición del riesgo](/riesgo/analisis-de-riesgo/medicion/). Para el trabajo final conviene:
+
+- Hacer primero una **sensibilidad de a una variable**, para saber cuál pesa más en el VAN, y calcular sus **valores de equilibrio** (el precio o el churn que dejan el VAN en cero).
+- En los escenarios, mover las variables en la dirección que realmente empeora o mejora el resultado. En el ejemplo, el escenario pesimista **sube** la inversión en pauta, que en su propio modelo aumenta el VAN.
+- En el Monte Carlo, declarar qué distribución tiene cada variable y por qué, e informar la media, el desvío, la probabilidad de VAN negativo y algún percentil. El ejemplo informa dos corridas distintas en secciones distintas.
+
+## Errores del ejemplo que conviene no repetir
+
+### 1. Un valor residual calculado que no entra en el VAN
+
+El texto calcula un valor residual como perpetuidad del último flujo, $$\tfrac{874.237}{0{,}20} =$$ USD {num(x.vr)}, y lo informa entre los resultados. Pero en la planilla esa fila está vacía: el VAN de USD {num(x.informado.van)} **no lo incluye**. Si se sumara tal como está calculado, el VAN pasaría a USD {num(x.vanConVr)}: casi todo el valor del proyecto vendría de después del horizonte.
+
+Además, la base está mal elegida: el flujo del último año incluye la recuperación del capital de trabajo y el ajuste por amortizaciones de activos que terminan de amortizarse. Una perpetuidad se calcula sobre un flujo **normal**, sin partidas que no se repiten (ver el [método económico](/estudio-financiero/beneficios/valores-de-desecho/#método-económico)).
+
+<Atencion titulo="Qué hacer en el trabajo final">
+O se incluye el valor de desecho en el flujo, de forma consistente con el método elegido, o no se lo informa como resultado. Si el valor residual pesa varias veces más que el VAN del horizonte, el horizonte es demasiado corto para el negocio. En los ejercicios de la cátedra el final del horizonte se resuelve vendiendo los activos o dando de baja su valor contable (ver el [caso integral](/cursada/caso-integral/#paso-8-el-final-del-horizonte)).
+</Atencion>
+
+### 2. El capital de trabajo: recuperarlo una sola vez
+
+El ejemplo sí recupera el capital de trabajo al final (USD {num(x.kt[3])}, la suma de lo invertido en los años 0 a 2) y lo invierte un período antes de cada nivel de ventas, como corresponde. Los problemas están alrededor:
+
+- El texto dice que el déficit máximo es de USD 43.629 en el mes 8, pero la tabla mensual da USD 46.298 en el mes 5.
+- Dice que relaciona el KT con las ventas de un año, pero divide por otra cifra.
+- Si se calculara el valor residual como perpetuidad del último flujo, el KT quedaría contado dos veces: recuperado y, a la vez, perpetuado dentro del negocio en marcha. Con el método económico el KT **no se recupera**.
+
+Lo que nunca debe faltar: si el valor de desecho se calcula por activos, el KT se **recupera** al final; si se calcula como negocio en marcha, no.
+
+### 3. Un quebranto que no se traslada
+
+En el año 1 el EBIT es de USD {num(x.ebit[1])} y el impuesto es cero, lo que está bien para una empresa nueva. Pero en el año 2 el impuesto se calcula sobre el EBIT completo, sin descontar esa pérdida:
+
+<Tabla
+	titulo="Impuesto del año 2 (USD)"
+	primera="Concepto"
+	columnas={['Como en el ejemplo', 'Con el quebranto']}
+	filas={[
+		{ label: 'EBIT del año 2', valores: [x.ebit[2], x.ebit[2]] },
+		{ label: 'Quebranto del año 1', valores: [null, x.ebit[1]] },
+		{ label: 'Base imponible', valores: [x.ebit[2], x.ebit[2] + x.ebit[1]] },
+		{ label: `Impuesto (${pct(x.t, 0)})`, valores: [x.informado.imp[2], x.conQuebranto.imp[2]], tipo: 'subtotal' },
+		{ label: 'VAN del proyecto', valores: [x.informado.van, x.conQuebranto.van], tipo: 'resultado' },
+	]}
+/>
+
+La diferencia es chica en este caso, pero en proyectos con pérdidas iniciales grandes cambia la conclusión. El tratamiento de la cátedra está en el [caso integral](/cursada/caso-integral/#qué-pasa-con-el-impuesto-del-año-1).
+
+### 4. Un payback que no coincide consigo mismo
+
+El documento da cinco cifras distintas para la recuperación: 25,2 meses, 17 meses, «menos de dos años», «a mediados del mes 26» y, en la planilla, 25 y 28 meses. El acumulado al final del año 2 es de USD {num(x.acum[2])}, y se recupera con el flujo del año 3:
+
+- **Correcto:** $$2 + \tfrac{30.230}{874.237} = 2{,}03$$ años, unos **{meses(x.payback)}**.
+- **Como lo calcula el documento:** divide lo que falta por el flujo del año 2, $$2 + \tfrac{30.230}{294.602}$$, y obtiene {meses(x.paybackDocumento)}.
+- **Descontado:** con los flujos actualizados al 20% da unos **{meses(x.paybackDesc)}**. La planilla informa 28 porque toma mal el flujo del año 0.
+
+### 5. El churn, el error que más pesa
+
+El texto habla de un churn **mensual** del 30%, pero la planilla le quita el 30% a cada grupo de cuentas **una sola vez**, en su sexto mes; el 70% restante queda para siempre. Son supuestos muy distintos. Con un 30% mensual de verdad, la vida media de una cuenta es de $$\tfrac{1}{0{,}30} = 3{,}3$$ meses y su LTV, de $$\tfrac{45}{0{,}30} =$$ USD {num(x.ltvChurnMensual)}, apenas por encima del costo de conseguirla por pauta (USD {num(x.cac, 1)}). Y la base de cuentas se estanca en unas $$\tfrac{\text{altas}}{\text{churn}}$$ = {num(x.baseEstable)} cuentas, que facturan unos USD {num(x.ingresoEstable)} por año: menos que los USD {num(x.fijosAnuales)} que el propio modelo gasta por año en marketing y sueldos. Con el churn que dice el texto, el proyecto no es rentable.
+
+### Otras inconsistencias
+
+- El modelo usa un precio promedio de USD 45 por mes, pero el propio anexo estima un promedio de USD 29 entre los planes.
+- La inversión de la tabla del texto (USD 348.000) no coincide con la de la planilla (USD 238.000).
+- El texto concluye que el VAN es muy sensible al churn, pero en el modelo es la variable que menos lo mueve: es consecuencia del error anterior.
+
+<Puente titulo="Lo que se evalúa en la presentación">
+En el Módulo II el trabajo se **vende**: se presenta como si fuera ante inversores o un directorio. Las herramientas de presentación, negociación y decisión están en [Módulo II](/cursada/modulo-ii/). Un business case sin contradicciones entre el resumen y la planilla es la mitad de esa venta.
+</Puente>
