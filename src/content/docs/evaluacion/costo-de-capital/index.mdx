@@ -14,6 +14,7 @@ import Errata from '../../../../components/content/Errata.astro';
 import Atencion from '../../../../components/content/Atencion.astro';
 import Nota from '../../../../components/content/Nota.astro';
 import VanTasaAB from '../../../../components/cap16/VanTasaAB.astro';
+import Puente from '../../../../components/content/Puente.astro';
 import { proyectosAB as ab } from '../../../../data/cap16';
 import { pct } from '../../../../lib/format';
 
@@ -128,6 +129,10 @@ Aunque se puede calcular el costo de cada fuente de deuda para elegir la más co
 <Atencion titulo="Qué tasa va con qué flujo">
 El flujo del proyecto puro se descuenta a la tasa exigida a los activos; el flujo del inversionista, que ya incluye el préstamo, los intereses y las amortizaciones, a la tasa exigida al patrimonio. Mezclarlos cuenta dos veces el financiamiento. La regla completa está en [escenarios de evaluación](/evaluacion/costo-de-capital/escenarios/#qué-tasa-va-con-qué-flujo).
 </Atencion>
+
+<Puente titulo="Puente con la cursada">
+En los ejercicios de la cátedra, el VAN puro y el VAN del accionista se calculan con **la misma tasa de corte**, y a la diferencia se la llama apalancamiento financiero. Cómo se concilia con la regla del libro está en [escenarios de evaluación](/evaluacion/costo-de-capital/escenarios/).
+</Puente>
 
 ## Factores que intervienen en la estimación
 

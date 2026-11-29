@@ -30,7 +30,7 @@ export const bloques: Bloque[] = [
 		renglones: [
 			{ n: 'Margen sobre el precio', tex: 'P = \\dfrac{C_u}{1 - j}' },
 			{ n: 'Margen sobre el costo', tex: 'P = C_u\\,(1 + h)' },
-			{ n: 'Elasticidad precio', tex: 'E_p = \\dfrac{\\Delta Q / Q}{\\Delta P / P}', nota: 'Bien normal: E < 0' },
+			{ n: 'Elasticidad precio', tex: 'E_p = \\dfrac{\\Delta Q / Q}{\\Delta P / P}', nota: 'La cátedra usa |E|: elástica si |E| > 1, inelástica si |E| < 1' },
 		],
 	},
 	{
@@ -141,9 +141,9 @@ export const bloques: Bloque[] = [
 		titulo: 'Qué tasa va con qué flujo',
 		fuente: 'Cap. 14 y 16',
 		renglones: [
-			{ nota: 'Flujo del proyecto (sin préstamo) → tasa de los activos o WACC.' },
-			{ nota: 'Flujo del inversionista (con préstamo, intereses y amortización) → Ke.' },
-			{ nota: 'El flujo del inversionista al WACC cuenta dos veces la deuda.' },
+			{ nota: 'Cátedra: VAN puro y VAN del accionista con la misma tasa de corte k.' },
+			{ n: 'Apalancamiento', tex: 'VAN_{acc} - VAN_{puro} = VAN_{deuda}(k)', nota: 'Positivo si la deuda cuesta, neta de impuestos, menos que k. Con la misma tasa, igual suma el ahorro tributario.' },
+			{ nota: 'Libro: el flujo del inversionista va a Ke (sube con la deuda); el del proyecto, a la tasa de los activos o WACC.' },
 			{ n: 'VAN ajustado', tex: 'VAN_{\\text{proyecto}} + VAN_{\\text{deuda}}' },
 			{ nota: 'Todo es incremental: entra solo lo que cambia con el proyecto.' },
 		],

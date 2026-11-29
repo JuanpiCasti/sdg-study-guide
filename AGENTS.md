@@ -87,7 +87,7 @@ Enlaces absolutos sin la base: `[VAN](/evaluacion/criterios/van-y-tir/)`. Un plu
 
 ## Complementos de la cursada
 
-Las páginas de `src/content/docs/cursada/` no resumen el libro: cubren lo que los ejercicios de la cursada necesitan (créditos, tasas, balance). Empiezan con una `<Nota titulo="Complemento de la cursada">`, sus fórmulas van en `src/data/formulas/cursada.ts` (ids `cu-…`) y su lógica en `src/lib/cursada.ts`. El machete de una hoja se arma desde `src/data/machete.ts`; la versión para imprimir es `src/pages/machete/imprimir.astro` y tiene que seguir saliendo en una sola hoja A4.
+Las páginas de `src/content/docs/cursada/` no resumen el libro: cubren lo que el programa y los ejercicios de la cursada necesitan y el libro no trata, o trata distinto. Empiezan con una `<Nota titulo="Complemento de la cursada">`. Sus fórmulas van en `src/data/formulas/cursada*.ts` (ids `cu-…`; cada bloque tiene su archivo: `cursada-entorno`, `cursada-contable`, `cursada-valuacion`, `cursada-practica`) y lo mismo el glosario en `src/data/glosario/cursada*.ts`. La lógica compartida está en `src/lib/cursada.ts`; la de cada bloque, en `src/lib/cursada-<bloque>.ts`, y sus componentes en `src/components/cursada/`. Cuando la cátedra define o resuelve algo distinto que el libro, se explican las dos versiones: la de la cátedra (con la que se corrige el parcial) y la del libro, sin declarar una "incorrecta" salvo que haya un error de cálculo. El machete de una hoja se arma desde `src/data/machete.ts`; la versión para imprimir es `src/pages/machete/imprimir.astro` y tiene que seguir saliendo en una sola hoja A4.
 
 ## Integración (la hace quien coordina)
 

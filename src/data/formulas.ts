@@ -25,8 +25,12 @@ import { formulas as c17 } from './formulas/cap17';
 import { formulas as c18 } from './formulas/cap18';
 import { formulas as c19 } from './formulas/cap19';
 import { formulas as cursada } from './formulas/cursada';
+import { formulas as cuEntorno } from './formulas/cursada-entorno';
+import { formulas as cuContable } from './formulas/cursada-contable';
+import { formulas as cuValuacion } from './formulas/cursada-valuacion';
+import { formulas as cuPractica } from './formulas/cursada-practica';
 
-export const formulas: FormulaDef[] = [...c01, ...c02, ...c03, ...c04, ...c05, ...c06, ...c07, ...c08, ...c09, ...c10, ...c11, ...c12, ...c13, ...c14, ...c15, ...c16, ...c17, ...c18, ...c19, ...cursada];
+export const formulas: FormulaDef[] = [...c01, ...c02, ...c03, ...c04, ...c05, ...c06, ...c07, ...c08, ...c09, ...c10, ...c11, ...c12, ...c13, ...c14, ...c15, ...c16, ...c17, ...c18, ...c19, ...cursada, ...cuEntorno, ...cuContable, ...cuValuacion, ...cuPractica];
 
 const ids = new Set<string>();
 for (const f of formulas) {

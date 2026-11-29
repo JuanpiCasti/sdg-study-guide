@@ -48,6 +48,20 @@ export const formulas: FormulaDef[] = [
 		tema: CR,
 		grupo: 'Créditos',
 	},
+	{
+		id: 'cu-apalancamiento-van',
+		nombre: 'Apalancamiento financiero (convención de la cátedra)',
+		tex: 'VAN_{\\text{accionista}}(k) - VAN_{\\text{puro}}(k) = VAN_{\\text{deuda}}(k)',
+		variables: [
+			{ s: 'k', d: 'tasa de corte del proyecto, la misma para los dos flujos' },
+			{ s: 'VAN_{\\text{puro}}', d: 'VAN del flujo sin préstamo' },
+			{ s: 'VAN_{\\text{accionista}}', d: 'VAN del flujo con préstamo, intereses y amortización' },
+			{ s: 'VAN_{\\text{deuda}}(k)', d: 'valor actual, a la tasa k, del préstamo menos las amortizaciones y los intereses netos de impuesto' },
+		],
+		regla: 'Apalancamiento positivo si es mayor que cero: el préstamo cuesta, neto de impuestos, menos que k.',
+		tema: CR,
+		grupo: 'Créditos',
+	},
 
 	// ---------- Tasas equivalentes ----------
 	{

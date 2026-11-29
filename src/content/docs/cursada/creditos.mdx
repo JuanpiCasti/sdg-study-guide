@@ -96,6 +96,24 @@ La razón es simple: con interés igual a saldo × _i_, cada cuota paga justo el
 - **Según los impuestos.** Los intereses se deducen del impuesto a las ganancias. Descontado a la tasa del préstamo, el valor actual del flujo de la deuda es el valor actual de ese ahorro tributario, el **VAN de la deuda** del [VAN ajustado](/evaluacion/criterios/van-y-tir-ajustados/). Más interés significa más ahorro, por eso el americano sale primero con impuestos. Descontado al costo efectivo de la deuda, _Kd_(1 − _t_), los tres vuelven a empatar.
 - **Según la liquidez.** El alemán exige la primera cuota más alta y el americano concentra todo al final. La [capacidad de pago](/fundamentos/estudio-de-proyectos/) del proyecto puede descartar un sistema aunque su valor actual sea mejor.
 
+## VAN puro, VAN del accionista y apalancamiento
+
+En los ejercicios de la cátedra se calculan dos VAN **con la misma tasa de corte**: el **VAN puro**, del flujo sin préstamo, y el **VAN del accionista**, del flujo con préstamo, intereses y amortización. A la diferencia se la llama **apalancamiento financiero**: si el VAN del accionista es mayor, endeudarse conviene.
+
+Como el flujo del accionista es el flujo puro más el flujo de la deuda, la diferencia es exactamente el valor actual del flujo de la deuda a la tasa de corte:
+
+<Formula id="cu-apalancamiento-van" />
+
+Por eso el comparador de arriba sirve para leer el apalancamiento: con la tasa para traer a valor actual igual a la tasa de corte del proyecto, el VAN del flujo de la deuda es lo que el préstamo le suma (o le resta) al VAN del accionista.
+
+- Si el préstamo cuesta, neto de impuestos, **menos** que la tasa de corte, el apalancamiento es **positivo**.
+- Si cuesta **lo mismo** que la tasa de corte, igual queda a favor el **ahorro tributario** de los intereses. Es la pregunta típica: «si la tasa del préstamo es igual a la de corte, ¿hay alguna ventaja?».
+- Si cuesta **más**, el apalancamiento es negativo y el préstamo baja el VAN del accionista.
+
+<Atencion titulo="El matiz del libro">
+El libro señala que con deuda el riesgo del accionista sube, y con él la tasa que exige ($$K_e$$). Por eso descuenta el flujo del inversionista a $$K_e$$ y no a la tasa del proyecto: con la misma tasa para los dos flujos, el beneficio de endeudarse queda sobrestimado. En el parcial conviene resolver con la convención de la cátedra y, si se pide justificar, mencionar este matiz. El desarrollo está en [escenarios de evaluación](/evaluacion/costo-de-capital/escenarios/).
+</Atencion>
+
 ## El préstamo en el flujo de fondos
 
 - El **préstamo** entra en el momento cero como ingreso que no paga impuesto.
