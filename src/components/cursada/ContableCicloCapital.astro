@@ -1,0 +1,120 @@
+---
+/**
+ * Diagrama estático del ciclo del capital circulante de una empresa
+ * industrial: el dinero se convierte en materias primas, producción en
+ * proceso, productos terminados y créditos por ventas, y vuelve a ser dinero.
+ */
+const W = 500;
+const H = 300;
+const cx = W / 2;
+const cy = 152;
+const rx = 178;
+const ry = 104;
+const bw = 128;
+const bh = 40;
+const nodos = ['Dinero', 'Materias primas', 'Producción en proceso', 'Productos terminados', 'Créditos por ventas'];
+const pasos = ['compra', 'consumo', 'terminación', 'venta', 'cobranza'];
+const r = (v: number) => Math.round(v * 10) / 10;
+const pos = nodos.map((_, k) => {
+	const a = ((-90 + 72 * k) * Math.PI) / 180;
+	return { x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) };
+});
+const borde = (c: { x: number; y: number }, dx: number, dy: number) => {
+	const t = Math.min(dx ? bw / 2 / Math.abs(dx) : Infinity, dy ? bh / 2 / Math.abs(dy) : Infinity);
+	return { x: c.x + dx * t, y: c.y + dy * t };
+};
+const flechas = pos.map((p, k) => {
+	const q = pos[(k + 1) % pos.length];
+	const L = Math.hypot(q.x - p.x, q.y - p.y);
+	const dx = (q.x - p.x) / L;
+	const dy = (q.y - p.y) / L;
+	const a = borde(p, dx, dy);
+	const b = borde(q, -dx, -dy);
+	const mx = (a.x + b.x) / 2;
+	const my = (a.y + b.y) / 2;
+	const ox = mx - cx;
+	const oy = my - cy;
+	const oL = Math.hypot(ox, oy) || 1;
+	return {
+		x1: a.x + dx * 4,
+		y1: a.y + dy * 4,
+		x2: b.x - dx * 7,
+		y2: b.y - dy * 7,
+		lx: mx + (ox / oL) * 16,
+		ly: my + (oy / oL) * 12,
+		anchor: Math.abs(ox) < 20 ? 'middle' : ox > 0 ? 'start' : 'end',
+		texto: pasos[k],
+	};
+});
+const partir = (s: string) => {
+	const w = s.split(' ');
+	return w.length > 1 && s.length > 14 ? [w.slice(0, Math.ceil(w.length / 2)).join(' '), w.slice(Math.ceil(w.length / 2)).join(' ')] : [s];
+};
+---
+
+<figure class="viz not-content ciclo">
+	<svg class="viz-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Ciclo del capital circulante: dinero, materias primas, producción en proceso, productos terminados, créditos por ventas y otra vez dinero">
+		<defs>
+			<marker id="cc-flecha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+				<path d="M0,0 L10,5 L0,10 z" class="cc-punta"></path>
+			</marker>
+		</defs>
+		<text class="cc-centro" x={cx} y={cy - 6} text-anchor="middle">Ciclo del</text>
+		<text class="cc-centro" x={cx} y={cy + 12} text-anchor="middle">capital circulante</text>
+		{flechas.map((f) => <line class="cc-flecha" x1={r(f.x1)} y1={r(f.y1)} x2={r(f.x2)} y2={r(f.y2)} marker-end="url(#cc-flecha)" />)}
+		{flechas.map((f) => <text class="cc-paso" x={r(f.lx)} y={r(f.ly)} text-anchor={f.anchor} dominant-baseline="middle">{f.texto}</text>)}
+		{
+			pos.map((p, k) => (
+				<g>
+					<rect class:list={['cc-caja', { 'cc-dinero': k === 0 }]} x={r(p.x - bw / 2)} y={r(p.y - bh / 2)} width={bw} height={bh} rx="6" />
+					{partir(nodos[k]).map((linea, j, arr) => (
+						<text class="cc-nodo" x={r(p.x)} y={r(p.y + (j - (arr.length - 1) / 2) * 15)} text-anchor="middle" dominant-baseline="middle">
+							{linea}
+						</text>
+					))}
+				</g>
+			))
+		}
+	</svg>
+	<figcaption class="viz-caption">
+		El tiempo que tarda una vuelta completa es el ciclo operativo. Mientras dura, la empresa tiene fondos inmovilizados en inventarios y créditos: esa es la inversión en capital de trabajo.
+	</figcaption>
+</figure>
+
+<style>
+	.ciclo svg {
+		max-width: 34rem;
+		margin: 0 auto;
+	}
+	.cc-caja {
+		fill: var(--surface-2);
+		stroke: var(--rule);
+		stroke-width: 1.5;
+	}
+	.cc-dinero {
+		stroke: var(--c-in);
+		stroke-width: 2;
+	}
+	.cc-nodo {
+		fill: var(--sl-color-white);
+		font-size: 13.5px;
+		font-weight: 600;
+	}
+	.cc-centro {
+		fill: var(--text-2);
+		font-size: 13px;
+		font-weight: 600;
+	}
+	.cc-paso {
+		fill: var(--text-2);
+		font-size: 12.5px;
+		font-style: italic;
+	}
+	.cc-flecha {
+		stroke: var(--text-2);
+		stroke-width: 1.5;
+	}
+	.cc-punta {
+		fill: var(--text-2);
+	}
+</style>

@@ -12,12 +12,43 @@ import Ejemplo from '../../../components/content/Ejemplo.astro';
 import Resultado from '../../../components/content/Resultado.astro';
 import Atencion from '../../../components/content/Atencion.astro';
 import ConversorTasas from '../../../components/cursada/ConversorTasas.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Errata from '../../../components/content/Errata.astro';
 import { teaDesdeTna, equivalente, tnaDesdeTea, tasaReal } from '../../../lib/cursada';
-import { pct } from '../../../lib/format';
+import { annuityPV } from '../../../lib/finance';
+import { num, pct } from '../../../lib/format';
+
+export const teaDias = (tna, d) => Math.pow(1 + (tna * d) / 365, 365 / d) - 1;
+export const vaVenc = 1000 * annuityPV(0.02, 12);
+export const vaAdel = vaVenc * 1.02;
 
 <Nota titulo="Complemento de la cursada">
 Esta página no resume un capítulo del libro. Todas las fórmulas de la guía piden la tasa **efectiva del mismo período que los flujos**; en los ejercicios las tasas suelen venir como nominales anuales, y esta página muestra cómo convertirlas.
 </Nota>
+
+## Interés simple e interés compuesto
+
+<Definicion termino="Interés simple e interés compuesto">
+En el **interés simple** la tasa se aplica siempre sobre el capital inicial: los intereses no generan nuevos intereses. En el **compuesto**, los intereses de cada período se suman al capital (se capitalizan) y desde el período siguiente también ganan intereses.
+</Definicion>
+
+<Formula id="cu-co-interes-simple" />
+
+Con interés simple, $100 al 6% anual durante 3 años se convierten en $$100\,(1 + 0{,}06 \times 3) = 118$$; durante 42 meses, que son 3,5 años, en $$100\,(1 + 0{,}06 \times 3{,}5) = 121$$. Con interés compuesto al 5% anual, $100 llegan a $$100 \times 1{,}05^{2} = 110{,}25$$ en dos años y a $$100 \times 1{,}05^{2{,}25} = 111{,}60$$ en 27 meses: el exponente también puede ser fraccionario.
+
+<Tabla
+	titulo="$1.000 al 10% por período"
+	primera="Período"
+	columnas={['Interés simple', 'Interés compuesto', 'Diferencia']}
+	decimales={2}
+	filas={[1, 2, 3, 5, 10, 20].map((n) => ({ label: String(n), valores: [1000 * (1 + 0.1 * n), 1000 * Math.pow(1.1, n), 1000 * Math.pow(1.1, n) - 1000 * (1 + 0.1 * n)] }))}
+/>
+
+El simple crece en progresión aritmética (suma 100 por período) y el compuesto en progresión geométrica (multiplica por 1,1): al principio casi no se distinguen, pero con muchos períodos la diferencia es enorme. En el régimen simple, además, las tasas proporcionales son equivalentes: ganar 6% semestral da lo mismo que 12% anual. En el compuesto no, y por eso existe todo lo que sigue en esta página. Las fórmulas del libro y de la cursada usan siempre interés compuesto.
+
+## Tasa activa y tasa pasiva
+
+La **tasa activa** es la que cobra un banco por los préstamos que otorga; la **tasa pasiva**, la que paga por los depósitos, como los plazos fijos. La diferencia (el *spread*) cubre los costos operativos del banco y su ganancia. Para un proyecto, financiarse con un préstamo cuesta la tasa activa; dejar el dinero en un plazo fijo rinde la pasiva, que es menor.
 
 ## Nominal y efectiva
 
@@ -75,6 +106,35 @@ Capitalizar más seguido sube la TEA, pero cada vez menos: el límite es la capi
 
 <Formula id="cu-continua" />
 
+## Año civil y año comercial
+
+Cuando el plazo está en días, hay que decidir cuántos días tiene el año:
+
+<Formula id="cu-co-anio-comercial" />
+
+Un depósito de $10.000 a 180 días con una TNA del 12% gana $$10.000 \times 0{,}12 \times \tfrac{180}{365} = 591{,}78$$ con año civil y $$10.000 \times 0{,}12 \times \tfrac{180}{360} = 600$$ con año comercial. En el mercado financiero argentino los depósitos se calculan con año civil. El apunte de la cátedra, en cambio, trabaja con año comercial de 360 días: un préstamo al 18% nominal anual con capitalización mensual paga 1,5% por mes, y su TEA es $$(1{,}015)^{12} - 1 = 19{,}56\%$$.
+
+Con año comercial, 30 días son exactamente un mes y 60 días, un bimestre: «capitalizable cada 60 días» equivale a m = 6. Con año civil serían 365 / 60 = 6,08 capitalizaciones por año, y la fórmula con días de arriba (que usa 365) da un resultado apenas distinto: para una TNA del 12% cada 60 días, una TEA de {pct(teaDias(0.12, 60), 3)} en lugar de {pct(teaDesdeTna(0.12, 6), 3)}. En los ejercicios se usa m = 6.
+
+## Cómo leer las tasas de los enunciados
+
+Los enunciados de la guía de ejercicios usan algunas expresiones abreviadas:
+
+| En el enunciado | Significa | Tasa del subperíodo |
+| --- | --- | --- |
+| «TNA del 25% con pago de intereses mensuales» | TNA capitalizable mensualmente (m = 12) | 25% / 12 = 2,083% mensual |
+| «11,7% semestral» | TNA del 11,7% capitalizable semestralmente (m = 2) | 11,7% / 2 = 5,85% semestral |
+| «11,5% mensual» | TNA del 11,5% capitalizable mensualmente (m = 12) | 11,5% / 12 = 0,958% mensual |
+| «TNA del 8% capitalizable a 60 días» | TNA capitalizable bimestralmente (m = 6) | 8% / 6 = 1,333% bimestral |
+| «Tasa efectiva semestral del 10%» | Ya es la tasa efectiva del semestre | 10% semestral |
+| «Préstamo al 18% EA» | Tasa efectiva anual | 18% anual |
+
+Es decir, «X% semestral» o «X% mensual» **no** es una tasa efectiva de ese plazo, sino una TNA con esa capitalización. Entre invertir $10.000 al 12% anual, al 11,7% semestral o al 11,5% mensual, al cabo de un año se obtienen ${num(10000 * (1 + teaDesdeTna(0.12, 1)))}, ${num(10000 * (1 + teaDesdeTna(0.117, 2)))} y ${num(10000 * (1 + teaDesdeTna(0.115, 12)))}: conviene la tercera, aunque tenga la tasa más baja. Si «11,5% mensual» fuera una tasa efectiva mensual, la TEA sería de {pct(Math.pow(1.115, 12) - 1, 0)}.
+
+<Errata titulo="TNA equivalente a una TEA del 10%, cada 30 días">
+En el ejercicio que pasa una TEA del 10% a una TNA, el material de la cursada da como respuesta 9,57% para capitalización cada 30 días, pero en la resolución escribe 9,53%. El valor correcto es $$12\,[(1{,}10)^{1/12} - 1] = 9{,}57\%$$ (con más decimales, {pct(tnaDesdeTea(0.1, 12), 3)}). El 9,53% es otra cosa: el límite con capitalización continua, $$\ln(1{,}10)$$.
+</Errata>
+
 ## Conversor
 
 <ConversorTasas />
@@ -97,3 +157,15 @@ Por ejemplo, una TEA de {pct(teaDesdeTna(0.08, 6), 2)} con una inflación espera
 </Atencion>
 
 Una vez que la tasa está en el período correcto, se usa en la [cuota de un préstamo](/cursada/creditos/), en el [VAN](/evaluacion/criterios/van-y-tir/) o en el [costo de la deuda](/evaluacion/costo-de-capital/costo-de-la-deuda/).
+
+## Anualidades adelantadas y perpetuas
+
+Las fórmulas de [anualidades](/evaluacion/criterios/matematica-financiera/) del libro suponen cuotas **vencidas**: la primera llega al final del primer período. Hay otros dos casos frecuentes.
+
+<Formula id="cu-co-anualidad-adelantada" />
+
+En una anualidad **adelantada** cada cuota llega un período antes, así que vale (1 + i) veces la vencida. Un alquiler de $1.000 por mes durante 12 meses, al 2% mensual, vale ${num(vaVenc, 2)} si se paga al final de cada mes y ${num(vaAdel, 2)} si se paga al principio.
+
+<Formula id="cu-co-perpetuidad" />
+
+Una **renta perpetua** paga la misma cuota sin fin. Como las cuotas lejanas valen casi nada hoy, la suma converge: una renta de $1.000 por año al 10% vale 1.000 / 0,10 = $10.000. El libro usa esta fórmula para el [valor de desecho económico](/estudio-financiero/beneficios/valores-de-desecho/) de un proyecto.

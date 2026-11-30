@@ -1,0 +1,286 @@
+---
+title: Elementos de economía
+description: Costo de oportunidad, oferta y demanda, elasticidades e ingreso total, precios máximos y mínimos, estructuras de mercado y los conceptos macroeconómicos básicos que usa la cursada.
+sidebar:
+  label: Elementos de economía
+---
+
+import Nota from '../../../components/content/Nota.astro';
+import Definicion from '../../../components/content/Definicion.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Resultado from '../../../components/content/Resultado.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import Errata from '../../../components/content/Errata.astro';
+import Puente from '../../../components/content/Puente.astro';
+import EconomiaElasticidad from '../../../components/cursada/EconomiaElasticidad.astro';
+import EconomiaMercado from '../../../components/cursada/EconomiaMercado.astro';
+import { elasticidadArco, equilibrio } from '../../../lib/cursada-contable';
+import { num, pct } from '../../../lib/format';
+
+export const el = elasticidadArco(5, 100, 6, 50);
+export const elVuelta = elasticidadArco(6, 50, 5, 100);
+export const inel = elasticidadArco(2, 100, 5, 80);
+export const eq0 = equilibrio(175, 25, 25, 25);
+export const eq1 = equilibrio(225, 25, 25, 25);
+export const sgn = (x) => (x > 0 ? '+' : '') + pct(x, 0);
+
+<Nota titulo="Complemento de la cursada">
+El libro da por conocidos estos conceptos: los usa al estudiar el mercado, los precios y la inflación, pero no los explica. Esta página reúne lo que la cursada ve en las clases de análisis económico, con sus ejemplos numéricos.
+</Nota>
+
+## Escasez y costo de oportunidad
+
+La economía parte de un problema: los recursos son escasos y tienen usos alternativos. Toda sociedad, y toda empresa, tiene que decidir **qué** producir, **cómo** producirlo y **quién** se queda con lo producido. Elegir un uso implica renunciar a los demás.
+
+<Definicion termino="Costo de oportunidad">
+Lo que se deja de ganar en la mejor alternativa a la que se renuncia al destinar un recurso a un uso. No siempre implica una salida de dinero, pero es un costo real de la decisión.
+</Definicion>
+
+<Ejemplo titulo="Un galpón abandonado">
+
+Un proyecto de ampliación del depósito usaría un galpón que la empresa tiene sin uso. Como no hay que comprarlo, no hay salida de caja, pero eso no lo vuelve gratuito: si no se usara en el proyecto, el galpón podría alquilarse o venderse. Ese alquiler, o el valor de venta neto, es el costo de oportunidad que hay que cargarle al proyecto.
+
+</Ejemplo>
+
+El libro desarrolla la idea en el capítulo de costos, con activos que ya se tienen, como un terreno comprado años atrás: ver [Estimación de costos](/costos-y-estudio-tecnico/estimacion-de-costos/). Para el dinero, el costo de oportunidad es lo que podría rendir en otra inversión de riesgo parecido: esa es la base de la [tasa de descuento](/evaluacion/costo-de-capital/).
+
+## Demanda y oferta
+
+<Definicion termino="Demanda y oferta">
+La **demanda** del mercado es la cantidad de un bien que los consumidores están dispuestos a comprar a cada precio para satisfacer una necesidad. La **oferta** es la cantidad que los productores están dispuestos a vender a cada precio. Se dibujan con la cantidad en el eje horizontal y el precio en el vertical.
+</Definicion>
+
+Cuando sube el precio, la cantidad demandada baja y la ofrecida sube. Conviene distinguir dos movimientos:
+
+- Si cambia **el precio del propio bien**, se recorre la curva: cambia la **cantidad** demandada u ofrecida.
+- Si cambia **cualquier otro factor**, la curva entera se desplaza: cambia la **demanda** o la **oferta**.
+
+### Qué desplaza la demanda
+
+| Factor | Efecto |
+| --- | --- |
+| **Ingreso de los consumidores** | Si sube, la demanda aumenta en los bienes normales (la cursada los llama superiores), no cambia en los neutros y baja en los inferiores |
+| **Cantidad de consumidores** | Más consumidores, más demanda |
+| **Precio de los complementarios** | Si sube, la demanda baja: se usan juntos, como los autos y el combustible |
+| **Precio de los sustitutos** | Si sube, la demanda aumenta: se usan uno en lugar del otro, como el té y el café |
+| **Gustos y preferencias** | Difíciles de predecir; mueven la demanda en cualquier sentido |
+| **Expectativas** | Si se espera que el precio suba, se adelantan compras y la demanda de hoy aumenta |
+
+### Qué desplaza la oferta
+
+La oferta refleja la conducta de los productores:
+
+| Factor | Efecto |
+| --- | --- |
+| **Costo de producción** | Si suben los insumos, los salarios o los impuestos, a cada precio se ofrece menos |
+| **Tecnología y flexibilidad de la producción** | Producir más barato, o poder adaptar la producción más rápido, aumenta la oferta |
+| **Cantidad de empresas y barreras de entrada** | Más empresas, más oferta; las barreras limitan la llegada de competidores |
+| **Precio de bienes relacionados** | Si otro bien que se hace con los mismos recursos se vuelve más rentable, se ofrece menos de este |
+| **Expectativas** | Si se espera un precio mayor, se retiene producción hoy |
+
+La cursada también menciona la capacidad adquisitiva de los consumidores: los productores la tienen en cuenta al decidir cuánto ofrecer, aunque en el gráfico su efecto directo es sobre la demanda.
+
+### Equilibrio
+
+<Definicion termino="Equilibrio de mercado">
+El precio al que la cantidad que los consumidores quieren comprar es igual a la que los productores quieren vender. A un precio mayor sobra producto (excedente) y los vendedores tienden a bajarlo; a uno menor falta (escasez) y el precio tiende a subir.
+</Definicion>
+
+<Formula id="cu-co-equilibrio" />
+
+<Ejemplo titulo="Equilibrio y desplazamiento de la demanda">
+
+En un mercado la demanda es $$Q_d = 175 - 25\,P$$ y la oferta, $$Q_s = 25 + 25\,P$$. Igualando las dos:
+
+$$
+\begin{aligned}
+175 - 25\,P &= 25 + 25\,P\\
+P^{*} &= \frac{175 - 25}{25 + 25} = 3\\
+Q^{*} &= 25 + 25 \cdot 3 = 100
+\end{aligned}
+$$
+
+Si sube el ingreso de los consumidores y el bien es normal, la demanda se desplaza a la derecha. Si a cada precio se compran 50 unidades más, la nueva demanda es $$Q_d = 225 - 25\,P$$ y el equilibrio pasa a ser:
+
+$$
+\begin{aligned}
+P^{*} &= \frac{225 - 25}{25 + 25} = 4\\
+Q^{*} &= 25 + 25 \cdot 4 = 125
+\end{aligned}
+$$
+
+<EconomiaMercado
+	paneles={[
+		{ caso: 'equilibrio', titulo: 'Equilibrio' },
+		{ caso: 'desplazamiento', titulo: 'Aumento de la demanda' },
+	]}
+	caption="Un aumento de la demanda sube el precio y la cantidad de equilibrio. La línea tenue es la demanda original."
+/>
+
+<Resultado etiqueta="Equilibrio" valor={`$${num(eq0.p)} y ${num(eq0.q)} unidades → $${num(eq1.p)} y ${num(eq1.q)} unidades`} />
+
+</Ejemplo>
+
+## Elasticidades
+
+La elasticidad mide **cuánto reacciona** una variable ante el cambio de otra, en términos porcentuales. Como usa porcentajes, no depende de las unidades: se puede comparar la reacción de la demanda de pan, en kilos, con la de nafta, en litros.
+
+### Elasticidad precio de la demanda
+
+<Definicion termino="Elasticidad precio de la demanda">
+La variación porcentual de la cantidad demandada que provoca una variación porcentual del precio, con lo demás constante.
+</Definicion>
+
+<Formula id="cu-co-elasticidad-precio" />
+
+Por ejemplo, si el precio sube 10% y la cantidad demandada baja 20%, la elasticidad es 20% / 10% = **2**: la cantidad reacciona el doble que el precio.
+
+| Demanda | Elasticidad | Qué significa |
+| --- | --- | --- |
+| **Elástica** | $$\lvert E \rvert > 1$$ | La cantidad cambia proporcionalmente más que el precio |
+| **Inelástica** | $$\lvert E \rvert < 1$$ | La cantidad cambia proporcionalmente menos que el precio |
+| **Unitaria** | $$\lvert E \rvert = 1$$ | Cambian en la misma proporción |
+| **Perfectamente inelástica** | $$\lvert E \rvert = 0$$ | La cantidad no cambia aunque suba el precio: la demanda es una recta vertical |
+| **Perfectamente elástica** | $$\lvert E \rvert \to \infty$$ | A un precio dado se compra cualquier cantidad y por encima, nada: la demanda es horizontal |
+
+La demanda es más elástica cuando el bien tiene **sustitutos** cercanos, cuando no es de primera necesidad, cuando pesa mucho en el presupuesto del consumidor y cuanto más largo es el plazo que se considera, porque da tiempo a cambiar de hábitos. En las estimaciones que muestra la cursada, los alimentos y los diarios y revistas están entre los bienes más inelásticos, y los metales, los vehículos y la vivienda, entre los elásticos.
+
+<Puente titulo="Con signo o en valor absoluto">
+El libro escribe la elasticidad con su signo, que es negativo para casi todos los bienes porque precio y cantidad se mueven en sentidos opuestos (ver [La demanda](/mercado/estudio-de-mercado/)). La cursada usa el **valor absoluto**: una elasticidad de −2 en el libro es $$\lvert E \rvert = 2$$ en la cursada. La clasificación y las conclusiones son las mismas.
+</Puente>
+
+<Atencion titulo="La base del porcentaje cambia el resultado">
+Con variaciones simples, la elasticidad depende del punto que se toma como base. Pasar de $5 a $6 con una caída de 100 a 50 unidades da {num(el.simple, 2)}; recorrer el mismo tramo al revés, de $6 a $5, da {num(elVuelta.simple, 2)}. El **método del punto medio** divide cada variación por el promedio de los dos valores y da {num(el.puntoMedio, 2)} en los dos sentidos. Los ejemplos de la cursada usan variaciones simples respecto del punto de partida.
+</Atencion>
+
+### Elasticidad e ingreso total
+
+El ingreso total de los vendedores (que es el gasto total de los compradores) es el precio por la cantidad. Cuando sube el precio, cada unidad deja más pero se venden menos unidades: cuál de los dos efectos gana depende de la elasticidad.
+
+<Formula id="cu-co-ingreso-total" />
+
+<Ejemplo titulo="Los dos casos de la cursada">
+
+<Tabla
+	primera="Demanda"
+	columnas={['Precio', 'Cantidad', 'Ingreso total', 'Var. precio', 'Var. cantidad', '|E|']}
+	contable={false}
+	filas={[
+		{ label: 'Elástica', valores: ['$5 → $6', '100 → 50', '$500 → $300', sgn(el.dp), sgn(el.dq), num(el.simple, 2)] },
+		{ label: 'Inelástica', valores: ['$2 → $5', '100 → 80', '$200 → $400', sgn(inel.dp), sgn(inel.dq), num(inel.simple, 2)] },
+	]}
+/>
+
+Con la demanda elástica, una suba de precio del 20% hace caer la cantidad a la mitad y el ingreso baja de $500 a $300. Con la inelástica, el precio sube 150% pero la cantidad baja solo 20%, y el ingreso se duplica.
+
+</Ejemplo>
+
+En una demanda lineal la pendiente es la misma en toda la recta, pero la elasticidad no: depende de en qué punto se esté.
+
+<Formula id="cu-co-elasticidad-lineal" />
+
+En la mitad superior de la recta (precios altos, cantidades chicas) la demanda es elástica; en la mitad inferior, inelástica; en el punto medio, unitaria, y ahí el ingreso total es **máximo**. El interactivo usa dos rectas que pasan por los ejemplos de la tabla.
+
+<EconomiaElasticidad />
+
+Una empresa que puede fijar su precio no debería quedarse en el tramo inelástico: subir el precio le daría más ingreso, y al vender menos también gastaría menos. En los ejercicios, una elasticidad dada se usa para proyectar la cantidad: con $$\lvert E \rvert = 2$$, una suba del precio del 5% reduce la cantidad demandada un 10%.
+
+### Elasticidad ingreso
+
+<Formula id="cu-co-elasticidad-ingreso" />
+
+| Elasticidad ingreso | Tipo de bien | Cuando sube el ingreso |
+| --- | --- | --- |
+| $$E_I < 0$$ | Inferior | Se compra menos (se reemplaza por algo mejor) |
+| $$0 < E_I < 1$$ | Normal, de primera necesidad | Se compra más, pero proporcionalmente menos que lo que subió el ingreso |
+| $$E_I > 1$$ | Normal, de lujo | Se compra proporcionalmente más |
+
+Lo que la cursada llama bien **superior** (la demanda aumenta con el ingreso) es el bien normal; el bien **neutro** tiene elasticidad ingreso cero. El libro destaca la elasticidad ingreso en las economías que crecen rápido, donde el aumento del ingreso cambia mucho la composición de la demanda.
+
+### Elasticidad cruzada
+
+<Formula id="cu-co-elasticidad-cruzada" />
+
+Si el precio del café sube 10% y la demanda de té aumenta 4%, la elasticidad cruzada es 4% / 10% = 0,4: positiva, son **sustitutos**. Si al subir el precio de las impresoras baja la demanda de cartuchos, la elasticidad es negativa: son **complementarios**. Para un proyecto, indica qué pasará con sus ventas si cambian los precios de la competencia o de los productos asociados.
+
+## Precios máximos y mínimos
+
+El Estado a veces fija por ley el precio de un bien cuando considera que el de mercado no es justo. El efecto depende de dónde quede el precio legal respecto del de equilibrio:
+
+- Un precio máximo **por encima** del equilibrio, o un precio mínimo **por debajo**, no tiene efecto: el mercado sigue en equilibrio.
+- Un **precio máximo por debajo del equilibrio** genera **escasez** o exceso de demanda: a ese precio se quiere comprar más de lo que se ofrece. Aparecen colas, racionamiento y mercado negro; el faltante de gasoil es el ejemplo clásico.
+- Un **precio mínimo por encima del equilibrio** genera un **excedente** o exceso de oferta: se ofrece más de lo que se compra. El caso típico es el salario mínimo: si queda por encima del salario de equilibrio, se ofrecen más horas de trabajo que las que las empresas demandan, y esa diferencia es desempleo.
+
+<EconomiaMercado
+	paneles={[
+		{ caso: 'maximo', titulo: 'Precio máximo de $2' },
+		{ caso: 'minimo', titulo: 'Precio mínimo de $4' },
+	]}
+	caption="El mismo mercado del ejemplo, con equilibrio en $3 y 100 unidades. Con un tope de $2 se demandan 125 unidades y se ofrecen 75; con un piso de $4, al revés."
+/>
+
+<Errata titulo="Precio mínimo: exceso de oferta, no de demanda">
+El material de la cursada dice que un precio mínimo "produce un exceso de demanda", y lo mismo del salario mínimo. Es al revés: un precio mínimo por encima del equilibrio produce un **exceso de oferta**, que es lo que muestra su propio gráfico (a $4 se ofrecen 125 unidades y se demandan 75). En el mercado de trabajo, ese exceso de oferta es el desempleo. El mismo gráfico se titula "precio máximo mayor que el de equilibrio", pero un tope así no tendría efecto: lo que dibuja es un precio mínimo. Además tiene intercambiados los rótulos: a $4 la cantidad demandada es 75 y la ofrecida, 125.
+</Errata>
+
+## Estructuras de mercado
+
+Cuánto puede influir una empresa en el precio depende de cuántos competidores tiene, de si su producto se distingue del de los demás y de lo difícil que es entrar al mercado.
+
+| | Competencia perfecta | Competencia monopolística | Oligopolio | Monopolio |
+| --- | --- | --- | --- | --- |
+| **Vendedores** | Muchos | Muchos | Pocos | Uno |
+| **Producto** | Homogéneo | Diferenciado | Homogéneo o diferenciado | Sin sustitutos cercanos |
+| **Barreras de entrada** | No hay | Bajas | Altas | Muy altas: legales, tecnológicas o de escala |
+| **Control del precio** | Ninguno: toma el precio del mercado | Algo, gracias a la diferenciación | Importante, pero depende de lo que hagan los rivales | Alto: fija el precio o la cantidad |
+| **Ejemplos** | Productos agrícolas, divisas | Restaurantes, ropa, servicios profesionales | Telefonía móvil, acero, aerolíneas | Distribución de agua o de electricidad en una zona |
+
+En competencia perfecta cada empresa produce hasta que el [costo marginal](/costos-y-estudio-tecnico/estimacion-de-costos/funciones-de-costos/) iguala al precio, y en el largo plazo la entrada de competidores lleva la ganancia extraordinaria a cero. El monopolista, en cambio, elige la cantidad donde el ingreso que le deja la última unidad iguala a su costo marginal y cobra un precio mayor, con una cantidad menor. En el oligopolio cada decisión de precio provoca una respuesta de los rivales: por eso suele competirse más por diferenciación y publicidad que por precio.
+
+Para el proyecto, la estructura del mercado define cuánto margen hay para fijar el precio y cómo va a reaccionar la competencia: es parte del análisis del [mercado competidor](/mercado/estudio-de-mercado/).
+
+## Conceptos macroeconómicos
+
+### Dinero y nivel de precios
+
+El **dinero** cumple tres funciones: es medio de cambio (se acepta en pago de cualquier bien), unidad de cuenta (en él se expresan los precios) y reserva de valor (permite postergar el consumo). La inflación erosiona sobre todo la tercera.
+
+El **nivel de precios** es un promedio ponderado de los precios de la economía. Se mide con índices, como el índice de precios al consumidor (IPC), que sigue el costo de una canasta de bienes y servicios representativa. La relación entre el dinero y los precios se resume en la ecuación cuantitativa:
+
+<Formula id="cu-co-cuantitativa" />
+
+### Inflación
+
+<Definicion termino="Inflación">
+El aumento sostenido y generalizado del nivel de precios. Que suba un precio en particular no es inflación; que suban todos, de manera persistente, sí.
+</Definicion>
+
+<Formula id="cu-co-inflacion" />
+
+Se origina por presión de la demanda (se gasta más de lo que la economía puede producir), por aumento de costos (salarios, insumos importados, tipo de cambio), por la emisión de dinero por encima del crecimiento de la producción y por las expectativas, que la vuelven inercial. Sus efectos: pierde poder adquisitivo quien tiene ingresos fijos o dinero sin interés, se distorsionan los precios relativos y suben las tasas de interés nominales, porque los prestamistas exigen compensación (a mayor inflación, mayor tasa).
+
+Una inflación mensual del 3% no es una inflación anual del 36%: compuesta, da $$(1{,}03)^{12} - 1 = 42{,}6\%$$. Cómo se trata la inflación en los flujos de un proyecto, y cómo pasar de una tasa nominal a una real, se ve en [Inflación](/evaluacion/criterios/inflacion/) y en [Tasas equivalentes](/cursada/tasas-equivalentes/).
+
+### Desempleo
+
+<Formula id="cu-co-desempleo" />
+
+Está desocupado quien no trabaja y busca trabajo activamente; quien no busca no forma parte de la población económicamente activa. Se distinguen tres tipos: **friccional** (el tiempo que lleva pasar de un empleo a otro), **estructural** (las calificaciones de los trabajadores no coinciden con las que piden las empresas) y **cíclico** (cae la actividad y con ella la demanda de trabajo). Como se vio en los precios mínimos, un salario mínimo por encima del de equilibrio también genera desempleo.
+
+### Flujos y stocks
+
+<Definicion termino="Flujo y stock">
+Un **stock** es una magnitud medida en un momento: la cantidad de dinero, la deuda, el capital. Un **flujo** se mide por unidad de tiempo: el ingreso del mes, la producción del año, la inversión del período.
+</Definicion>
+
+| Stock (en una fecha) | Flujo (en un período) |
+| --- | --- |
+| Balance: activo, pasivo y patrimonio neto | Estado de resultados: ventas, costos, utilidad |
+| Saldo de caja | Flujo de caja: cobros y pagos |
+| Deuda pendiente | Intereses y amortizaciones pagados |
+| Capital de trabajo | Variación del capital de trabajo |
+| Cantidad de dinero, población desocupada | PBI, inflación del año |
+
+Los flujos modifican los stocks: el resultado del ejercicio cambia el patrimonio neto, y la inversión del año aumenta el stock de activos. La diferencia es la misma que separa al [balance](/cursada/balance/), que es una foto, del [estado de resultados y el flujo de caja](/cursada/estados-contables-y-ratios/), que son películas.

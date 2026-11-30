@@ -13,7 +13,11 @@ import Atencion from '../../../../components/content/Atencion.astro';
 import Puente from '../../../../components/content/Puente.astro';
 import PaybackChart from '../../../../components/charts/PaybackChart.astro';
 import { paybackSimple, paybackFlujos as pb, roaRoe as r } from '../../../../data/cap15';
+import { indiceRentabilidad } from '../../../../lib/cursada-contable';
 import { pct, num, years } from '../../../../lib/format';
+
+export const irA = indiceRentabilidad([-100, 200], 0.1);
+export const irB = indiceRentabilidad([-10000, 15000], 0.1);
 
 Además del VAN y la TIR se usan otros criterios, más simples o con otro horizonte. Ninguno reemplaza al VAN, pero cada uno aporta información distinta.
 
@@ -147,6 +151,10 @@ Las depreciaciones se restan para calcular el impuesto y se vuelven a sumar porq
 Igual que la TIR, ROA y ROE apuntan a la rentabilidad de la inversión. La diferencia es que miden **un período determinado**, mientras que la TIR considera todo el horizonte y la variabilidad de los flujos futuros.
 </Atencion>
 
+<Puente titulo="ROA y ROE contables">
+En la cursada, ROA y ROE son **ratios contables** que se calculan con los estados de un período, sin volver a sumar la depreciación: ROA = resultado operativo / activo total (antes de impuestos) y ROE = resultado neto / patrimonio neto. Con los datos del ejemplo, el ROA sería {num(r.ebitda + r.dep)} / {num(r.activos)} = {pct((r.ebitda + r.dep) / r.activos, 1)} y el ROE, {num(r.con.rdi)} / {num(r.patrimonio)} = {pct(r.con.rdi / r.patrimonio, 1)}. Ver [Estados contables y ratios](/cursada/estados-contables-y-ratios/).
+</Puente>
+
 ## Razón beneficio-costo (RBC)
 
 Calculada con flujos sin descontar, la RBC tiene los mismos problemas que el payback respecto del valor del dinero en el tiempo. Por eso se usa con flujos **descontados**:
@@ -159,3 +167,18 @@ El libro presenta también una variante que deja la inversión fuera del denomin
 - **RBC > 1** si el VAN es positivo.
 
 Frente al VAN tiene desventajas: entrega un **índice** en lugar de un monto, exige **dos actualizaciones** en vez de una y una **división** en lugar de una resta.
+
+<Puente titulo="Índice de rentabilidad">
+En lugar de la RBC, la cursada usa el **índice de rentabilidad**: el valor actual de los flujos posteriores a la inversión dividido por la inversión inicial, $$IR = \tfrac{VA}{-C_0} = 1 + \tfrac{VAN}{-C_0}$$. A diferencia de la RBC, trabaja con flujos **netos** y deja en el denominador solo la inversión inicial, en vez de separar beneficios y egresos. Igual que la RBC, es mayor que 1 si el VAN es positivo; y tampoco sirve para elegir entre proyectos excluyentes:
+
+<Tabla
+	primera="Proyecto"
+	columnas={['Inversión', 'Flujo del año 1', 'VA al 10%', 'IR', 'VAN al 10%']}
+	filas={[
+		{ label: 'A', valores: [-100, 200, irA.va, num(irA.ir, 2), irA.van] },
+		{ label: 'B', valores: [-10000, 15000, irB.va, num(irB.ir, 2), irB.van] },
+	]}
+/>
+
+Por índice de rentabilidad se elegiría A ({num(irA.ir, 2)} contra {num(irB.ir, 2)}); por VAN, B, que agrega ${num(irB.van)} de riqueza contra ${num(irA.van)}. Si son excluyentes, manda el VAN: el índice mide la rentabilidad por peso invertido, no cuánto se gana.
+</Puente>

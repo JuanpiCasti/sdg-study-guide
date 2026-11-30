@@ -1,0 +1,256 @@
+---
+/**
+ * Interactivo: elasticidad precio e ingreso total sobre una demanda lineal.
+ * Se mueve el precio (con el control o sobre el gráfico) y se ven la cantidad,
+ * el ingreso total, la elasticidad en ese punto y el tramo de la curva. Las
+ * dos demandas de partida pasan por los ejemplos numéricos de la cursada.
+ */
+import {
+	PRESETS_DEMANDA,
+	cantidadDemandada,
+	elasticidadPunto,
+	elasticidadArco,
+	elasticidadSVG,
+	lecturaTramo,
+	nAuto,
+	tramo,
+} from '../../lib/cursada-contable';
+import { num, pct } from '../../lib/format';
+
+interface Props {
+	preset?: string;
+}
+const pr = PRESETS_DEMANDA.find((x) => x.id === (Astro.props.preset ?? 'elastica')) ?? PRESETS_DEMANDA[0];
+const { d, p0, p, paso } = pr;
+const q = cantidadDemandada(d, p);
+const q0 = cantidadDemandada(d, p0);
+const e = elasticidadPunto(d, p);
+const arco = elasticidadArco(p0, q0, p, q);
+const fmtE = (v: number) => (Number.isFinite(v) ? num(v, 2) : '∞');
+---
+
+<economia-elasticidad class="viz not-content" data-ini={JSON.stringify({ preset: pr.id, p })}>
+	<div class="viz-controls el-controles">
+		<label>
+			<span class="el-label">Demanda</span>
+			<select data-preset>
+				{PRESETS_DEMANDA.map((x) => <option value={x.id} selected={x.id === pr.id}>{x.nombre}</option>)}
+			</select>
+		</label>
+		<label>
+			<span class="el-label">Precio</span>
+			<input type="range" data-p min="0" max={d.pMax} step={paso} value={p} aria-valuetext={`$${num(p, 2)}`} />
+			<output data-out-p class="num">${num(p, 2)}</output>
+		</label>
+	</div>
+	<ul class="viz-legend">
+		<li><span class="viz-key el-key-e"></span>Tramo elástico (|E| &gt; 1)</li>
+		<li><span class="viz-key el-key-i"></span>Tramo inelástico (|E| &lt; 1)</li>
+		<li><span class="viz-key s-in"></span>Ingreso total (P × Q)</li>
+		<li><span class="viz-key el-key-ref"></span>Punto de partida</li>
+	</ul>
+	<div class="viz-plot" data-plot set:html={elasticidadSVG(d, p, p0)} />
+	<dl class="viz-readout">
+		<div><dt>Cantidad demandada</dt><dd data-o="q">{nAuto(q)}</dd></div>
+		<div><dt>Ingreso total</dt><dd data-o="it">${nAuto(p * q)}</dd></div>
+		<div><dt>|E| en el punto</dt><dd data-o="e">{fmtE(e)}</dd></div>
+		<div><dt>Desde el punto de partida</dt><dd data-o="arco" class="el-arco">{`P ${pct(arco.dp, 1)} · Q ${pct(arco.dq, 1)}`}</dd></div>
+		<div><dt>|E| con variaciones simples</dt><dd data-o="simple">{Number.isFinite(arco.simple) ? num(arco.simple, 2) : '—'}</dd></div>
+		<div><dt>Ingreso total vs. partida</dt><dd data-o="dit">{`${nAuto(p0 * q0)} → ${nAuto(p * q)}`}</dd></div>
+	</dl>
+	<p class="veredicto" data-veredicto data-tipo={tramo(e)}>{lecturaTramo(e)}</p>
+	<p class="viz-caption">
+		El precio también se elige tocando el gráfico. El rectángulo sombreado mide el ingreso total (precio por cantidad); el de borde punteado, el del
+		punto de partida. La elasticidad del punto usa la pendiente de la recta; la de variaciones simples compara con el punto de partida, como en los
+		ejemplos de la cursada.
+	</p>
+</economia-elasticidad>
+
+<script>
+	import {
+		PRESETS_DEMANDA,
+		cantidadDemandada,
+		elasticidadPunto,
+		elasticidadArco,
+		elasticidadSVG,
+		elasticidadEscalaQ,
+		lecturaTramo,
+		nAuto,
+		tramo,
+		type PresetDemanda,
+	} from '../../lib/cursada-contable';
+	import { num, pct } from '../../lib/format';
+
+	class EconomiaElasticidad extends HTMLElement {
+		pr!: PresetDemanda;
+		p = 0;
+		width = 560;
+
+		connectedCallback() {
+			const ini = JSON.parse(this.dataset.ini!);
+			this.pr = PRESETS_DEMANDA.find((x) => x.id === ini.preset) ?? PRESETS_DEMANDA[0];
+			this.p = ini.p;
+			const rango = this.querySelector<HTMLInputElement>('input[data-p]')!;
+			rango.addEventListener('input', () => {
+				this.p = Number(rango.value);
+				this.render();
+			});
+			const sel = this.querySelector<HTMLSelectElement>('select[data-preset]')!;
+			sel.addEventListener('change', () => {
+				this.pr = PRESETS_DEMANDA.find((x) => x.id === sel.value) ?? PRESETS_DEMANDA[0];
+				this.p = this.pr.p;
+				rango.max = String(this.pr.d.pMax);
+				rango.step = String(this.pr.paso);
+				this.render();
+			});
+			const plot = this.querySelector<HTMLElement>('[data-plot]')!;
+			const scrub = (ev: PointerEvent) => {
+				const rect = plot.getBoundingClientRect();
+				const sx = ((ev.clientX - rect.left) / rect.width) * this.width;
+				const d = this.pr.d;
+				const { x } = elasticidadEscalaQ(d, this.width);
+				const q = Math.min(d.qMax, Math.max(0, x.invert(sx)));
+				const p = d.pMax * (1 - q / d.qMax);
+				this.p = Math.min(d.pMax, Math.max(0, Math.round(p / this.pr.paso) * this.pr.paso));
+				this.render();
+			};
+			plot.addEventListener('pointerdown', scrub);
+			plot.addEventListener('pointermove', (ev) => {
+				if (ev.buttons) scrub(ev);
+			});
+			new ResizeObserver(() => {
+				const w = Math.round(Math.min(720, Math.max(320, plot.clientWidth)));
+				if (Math.abs(w - this.width) > 8) {
+					this.width = w;
+					this.render();
+				}
+			}).observe(plot);
+		}
+
+		render() {
+			const { d, p0 } = this.pr;
+			const p = this.p;
+			const q = cantidadDemandada(d, p);
+			const q0 = cantidadDemandada(d, p0);
+			const e = elasticidadPunto(d, p);
+			const arco = elasticidadArco(p0, q0, p, q);
+			const set = (sel: string, v: string) => (this.querySelector(sel)!.textContent = v);
+			const rango = this.querySelector<HTMLInputElement>('input[data-p]')!;
+			rango.value = String(p);
+			rango.setAttribute('aria-valuetext', `$${num(p, 2)}`);
+			set('[data-out-p]', `$${num(p, 2)}`);
+			set('[data-o="q"]', nAuto(q));
+			set('[data-o="it"]', `$${nAuto(p * q)}`);
+			set('[data-o="e"]', Number.isFinite(e) ? num(e, 2) : '∞');
+			set('[data-o="arco"]', `P ${pct(arco.dp, 1)} · Q ${pct(arco.dq, 1)}`);
+			set('[data-o="simple"]', Number.isFinite(arco.simple) ? num(arco.simple, 2) : '—');
+			set('[data-o="dit"]', `${nAuto(p0 * q0)} → ${nAuto(p * q)}`);
+			const v = this.querySelector<HTMLElement>('[data-veredicto]')!;
+			v.dataset.tipo = tramo(e);
+			v.textContent = lecturaTramo(e);
+			this.querySelector('[data-plot]')!.innerHTML = elasticidadSVG(d, p, p0, this.width);
+		}
+	}
+	customElements.define('economia-elasticidad', EconomiaElasticidad);
+</script>
+
+<style>
+	economia-elasticidad {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+	.el-controles {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+		gap: 0.5rem 1.5rem;
+	}
+	.el-controles label {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 0.15rem 0.6rem;
+		align-items: center;
+	}
+	.el-controles select {
+		grid-column: 1 / -1;
+		max-width: none;
+	}
+	.el-label {
+		grid-column: 1 / -1;
+		font-size: 0.875rem;
+		color: var(--text-2);
+	}
+	.el-controles input[type='range'] {
+		max-width: none;
+		width: 100%;
+	}
+	.el-controles output {
+		min-width: 4.5rem;
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+	.el-arco {
+		font-size: 0.95rem !important;
+	}
+	.viz-plot :global(.el-zona-e) {
+		fill: var(--c-s1);
+		opacity: 0.1;
+	}
+	.viz-plot :global(.el-zona-i) {
+		fill: var(--c-s2);
+		opacity: 0.1;
+	}
+	.viz-plot :global(.el-demanda) {
+		stroke: var(--sl-color-white);
+		stroke-width: 2.5;
+		stroke-linecap: round;
+	}
+	.viz-plot :global(.el-it) {
+		fill: var(--c-in);
+		opacity: 0.22;
+	}
+	.viz-plot :global(.el-it-ref) {
+		fill: none;
+		stroke: var(--text-2);
+		stroke-width: 1.5;
+		stroke-dasharray: 5 4;
+	}
+	.viz-plot :global(.el-dot-ref) {
+		fill: var(--sl-color-black);
+		stroke: var(--text-2);
+		stroke-width: 2;
+	}
+	.el-key-e {
+		color: var(--c-s1);
+		opacity: 0.45;
+		height: 0.75rem !important;
+	}
+	.el-key-i {
+		color: var(--c-s2);
+		opacity: 0.45;
+		height: 0.75rem !important;
+	}
+	.el-key-ref {
+		height: 0.6rem !important;
+		width: 0.6rem !important;
+		border-radius: 50% !important;
+		border: 2px solid var(--text-2);
+		background: transparent !important;
+	}
+	.veredicto {
+		margin: 0.75rem 0 0;
+		padding: 0.6rem 0.8rem;
+		border-left: 4px solid var(--tone-note-bd);
+		background: var(--tone-note-bg);
+		border-radius: var(--radius);
+		font-size: 0.9375rem;
+		font-weight: 500;
+	}
+	.veredicto[data-tipo='elastica'] {
+		border-left-color: var(--c-s1);
+	}
+	.veredicto[data-tipo='inelastica'] {
+		border-left-color: var(--c-s2);
+	}
+</style>

@@ -1,0 +1,98 @@
+---
+/**
+ * Diagrama estático: cómo se comporta el costo total ante el volumen en los
+ * costos fijos, los variables y los semifijos (escalonados y mixtos).
+ */
+import { lineChartSVG, type LineChartSpec } from '../../lib/chart';
+
+const vacio = () => '';
+const base = (title: string, series: LineChartSpec['series']): LineChartSpec => ({
+	title,
+	width: 280,
+	height: 210,
+	margin: { left: 22, right: 12, top: 18, bottom: 30 },
+	xDomain: [0, 10],
+	yDomain: [0, 10],
+	xTicks: [],
+	yTicks: [0],
+	xFormat: vacio,
+	yFormat: vacio,
+	xLabel: 'Volumen',
+	yLabel: 'Costo total',
+	series,
+	endLabels: false,
+});
+const escalon: [number, number][] = [];
+for (let k = 0; k < 4; k++) {
+	const nivel = 2 + 2 * k;
+	escalon.push([k * 2.5, nivel], [(k + 1) * 2.5 - 0.0001, nivel]);
+}
+const paneles = [
+	{ titulo: 'Fijo', svg: lineChartSVG(base('Costo fijo: el total no cambia con el volumen', [{ id: 'f', label: 'Fijo', cls: 's-1', points: [[0, 6], [10, 6]] }])) },
+	{ titulo: 'Variable', svg: lineChartSVG(base('Costo variable: el total crece en proporción al volumen', [{ id: 'v', label: 'Variable', cls: 's-1', points: [[0, 0], [10, 9]] }])) },
+	{
+		titulo: 'Semifijo',
+		svg: lineChartSVG(
+			base('Costos semifijos: escalonado y mixto', [
+				{ id: 'e', label: 'Escalonado', cls: 's-1', points: escalon },
+				{ id: 'm', label: 'Mixto', cls: 's-2', points: [[0, 3], [10, 8]] },
+			])
+		),
+		leyenda: true,
+	},
+];
+---
+
+<figure class="viz not-content comportamiento">
+	<div class="paneles">
+		{
+			paneles.map((p) => (
+				<div>
+					<p class="panel-titulo">{p.titulo}</p>
+					{p.leyenda && (
+						<ul class="viz-legend">
+							<li><span class="viz-key s-1" />Escalonado</li>
+							<li><span class="viz-key s-2" />Mixto</li>
+						</ul>
+					)}
+					<div set:html={p.svg} />
+				</div>
+			))
+		}
+	</div>
+	<figcaption class="viz-caption">
+		El costo fijo total no cambia con el volumen (dentro de la capacidad instalada), aunque por unidad baja a medida que se produce más. El variable
+		total acompaña al volumen y por unidad es constante. El semifijo escalonado salta por tramos; el mixto tiene una parte fija y otra variable.
+	</figcaption>
+</figure>
+
+<style>
+	.paneles {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem;
+		align-items: end;
+	}
+	@media (max-width: 40rem) {
+		.paneles {
+			grid-template-columns: 1fr;
+		}
+		.paneles > div {
+			max-width: 20rem;
+			margin: 0 auto;
+			width: 100%;
+		}
+	}
+	.panel-titulo {
+		margin: 0 0 0.25rem;
+		font-size: 0.875rem;
+		font-weight: 650;
+		color: var(--text-2);
+		text-align: center;
+	}
+	.viz-legend {
+		justify-content: center;
+		font-size: 0.8125rem;
+		margin-bottom: 0.25rem;
+	}
+</style>

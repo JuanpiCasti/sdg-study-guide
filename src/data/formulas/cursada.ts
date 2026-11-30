@@ -147,10 +147,13 @@ export const formulas: FormulaDef[] = [
 	},
 	{
 		id: 'cu-autonomia',
-		nombre: 'Razón de autonomía (no es el ROE)',
-		tex: '\\text{Autonomía} = \\dfrac{PN}{\\text{Activo}} \\qquad \\text{Endeudamiento} = \\dfrac{\\text{Pasivo}}{\\text{Activo}}',
-		variables: [{ s: '\\tfrac{PN}{\\text{Activo}}', d: 'qué parte del activo financian los dueños: un ratio de estructura, no de rentabilidad' }],
-		regla: 'El ROE es utilidad neta / PN. Dividir PN por Activo no mide ninguna rentabilidad.',
+		nombre: 'Razón de autonomía y deuda sobre activo (no son el ROE)',
+		tex: '\\begin{aligned} \\text{Autonomía} &= \\dfrac{PN}{\\text{Activo}}\\\\ \\text{Deuda sobre activo} &= \\dfrac{\\text{Pasivo}}{\\text{Activo}} \\end{aligned}',
+		variables: [
+			{ s: '\\tfrac{PN}{\\text{Activo}}', d: 'qué parte del activo financian los dueños: un ratio de estructura, no de rentabilidad' },
+			{ s: '\\tfrac{\\text{Pasivo}}{\\text{Activo}}', d: 'qué parte del activo financian los terceros; las dos razones suman 1' },
+		],
+		regla: 'El ROE es utilidad neta / PN. La cursada llama endeudamiento a Deuda / PN, no a Pasivo / Activo.',
 		tema: BA,
 		grupo: 'Balance y apalancamiento',
 	},

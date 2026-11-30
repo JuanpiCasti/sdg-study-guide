@@ -1,0 +1,299 @@
+---
+title: Contabilidad básica
+description: Partida doble y variaciones patrimoniales, costo de la mercadería vendida, bienes de uso (costo, mejoras, reparaciones, venta y baja) y los métodos de amortización, con un comparador.
+sidebar:
+  label: Contabilidad básica
+---
+
+import Nota from '../../../components/content/Nota.astro';
+import Definicion from '../../../components/content/Definicion.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Resultado from '../../../components/content/Resultado.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import Puente from '../../../components/content/Puente.astro';
+import ContableAmortizacion from '../../../components/cursada/ContableAmortizacion.astro';
+import { tablaAmortizacion, amortizacionUnidades, tasaSaldoExacta, METODOS_AMORT } from '../../../lib/cursada-contable';
+import { num, pct } from '../../../lib/format';
+
+export const VO = 8000;
+export const VR = 500;
+export const VU = 5;
+export const IDS = ['lineal', 'sdCreciente', 'sdDecreciente', 'saldo'];
+export const tablas = IDS.map((id) => tablaAmortizacion(id, VO, VR, VU, 0.2));
+export const corto = (id) => METODOS_AMORT.find((m) => m.id === id).corto;
+export const tExacta = tasaSaldoExacta(VO, VR, VU);
+export const un = amortizacionUnidades(12800, 1000, 100000, [35000, 38000, 30000]);
+export const ops = [
+	{ label: '1. Aporte de los dueños en efectivo', v: [10000, null, null, null, null, null, 10000] },
+	{ label: '2. Depósito en el banco', v: [-9000, 9000, null, null, null, null, null] },
+	{ label: '3. Compra de mercadería: 4.500 con cheque, el resto a 30 días', v: [null, -4500, 11000, null, null, 6500, null] },
+	{ label: '4. Pago de sueldos: 500 en efectivo y 500 con cheque', v: [-500, -500, null, null, null, null, -1000] },
+	{ label: '5. Alquiler de marzo a mayo pagado por adelantado', v: [null, -3000, null, 3000, null, null, null] },
+	{ label: '6. Venta a crédito por 14.000 de mercadería que costó 10.000', v: [null, null, -10000, null, 14000, null, 4000] },
+];
+export const saldos = [0, 1, 2, 3, 4, 5, 6].map((k) => ops.reduce((s, o) => s + (o.v[k] ?? 0), 0));
+export const totalActivo = saldos.slice(0, 5).reduce((s, v) => s + v, 0);
+
+<Nota titulo="Complemento de la cursada">
+El libro usa la contabilidad solo para lo que afecta a los flujos: depreciaciones, valores libro e impuestos. La cursada repasa la técnica contable básica, que hace falta para leer los estados de una empresa y entender de dónde salen esos números.
+</Nota>
+
+## Partida doble
+
+<Definicion termino="Partida doble">
+Cada operación afecta por lo menos a dos cuentas, por el mismo importe y en sentidos que se compensan. Por eso, después de cualquier registro, sigue valiendo la ecuación patrimonial: Activo = Pasivo + Patrimonio neto.
+</Definicion>
+
+El activo muestra en qué está invertido el patrimonio (bienes y derechos a cobrar); el pasivo y el patrimonio neto muestran cómo se financió: con fondos de terceros o con fondos propios, es decir, el capital aportado más los resultados acumulados. Los conceptos del balance se repasan en [El balance y el apalancamiento](/cursada/balance/).
+
+Las cuentas de **resultado** registran por qué cambia el patrimonio neto: los ingresos y ganancias (resultados positivos) lo aumentan; los gastos y pérdidas (resultados negativos) lo disminuyen. Al cierre del ejercicio, su saldo se traslada al patrimonio neto como resultado del ejercicio.
+
+## Variaciones patrimoniales
+
+Toda operación cambia el patrimonio de alguna de estas dos maneras:
+
+<Definicion termino="Variación permutativa">
+Cambia la composición del activo o del pasivo, pero no el patrimonio neto: es una reclasificación. Comprar mercadería a crédito cambia una deuda por un bien; cobrar a un cliente cambia un crédito por dinero.
+</Definicion>
+
+<Definicion termino="Variación modificativa">
+Aumenta o disminuye el patrimonio neto. Las que provienen de resultados son positivas (una comisión cobrada, una venta con ganancia) o negativas (un alquiler, los sueldos, una reparación).
+</Definicion>
+
+| | Situación | Ejemplo |
+| --- | --- | --- |
+| **Permutativa** | Aumenta el activo y aumenta el pasivo | Compra de mercadería en cuenta corriente |
+| | Aumenta un activo y disminuye otro | Compra de una computadora al contado |
+| | Disminuye el activo y disminuye el pasivo | Pago de una deuda |
+| | Aumenta un pasivo y disminuye otro | Se documenta una deuda con un proveedor (la cuenta corriente pasa a ser un pagaré) |
+| **Modificativa** | Aumenta el activo sin que cambie el pasivo | Se cobra una comisión |
+| | Disminuye el activo sin que cambie el pasivo | Se paga el alquiler de la oficina |
+| | Aumenta el pasivo sin que cambie el activo | Se adeuda un mes de alquiler |
+| | Sale un activo y entra otro de mayor valor | Se vende en cuenta corriente a $1.500 mercadería que costó $500: la ganancia de $1.000 aumenta el patrimonio neto |
+
+Los **aportes** y los **retiros** de los dueños también modifican el patrimonio neto, pero no son resultados: no surgen de la actividad de la empresa.
+
+<Ejemplo titulo="Seis operaciones de una empresa que empieza">
+
+Los dueños constituyen la empresa y en el primer mes hacen estas operaciones. Cada fila muestra cómo cambia cada cuenta; la ecuación tiene que cerrar después de cada una.
+
+<Tabla
+	primera="Operación"
+	columnas={['Caja', 'Banco', 'Mercadería', 'Alquiler anticipado', 'Créditos por ventas', 'Proveedores', 'Capital y resultados']}
+	contable={false}
+	filas={[
+		...ops.map((o) => ({ label: o.label, valores: o.v })),
+		{ label: 'Saldos', valores: saldos, tipo: 'total' },
+	]}
+	nota="Las cinco primeras columnas son cuentas del activo; Proveedores es pasivo y la última columna, patrimonio neto."
+/>
+
+- La 1 modifica el patrimonio neto, pero es un **aporte**, no un resultado.
+- La 2, la 3 y la 5 son **permutativas**. En la 5 el alquiler todavía no es un gasto: es un derecho (un activo) que se va consumiendo. A fin de cada mes se devengan $1.000, que pasan de alquiler anticipado a resultado negativo: esa sí es una variación modificativa.
+- La 4 es **modificativa** negativa: los sueldos son un gasto del período.
+- La 6 combina las dos: sale mercadería por su costo (10.000), entra un crédito por el precio (14.000) y la diferencia de 4.000 es la ganancia que aumenta el patrimonio neto.
+
+<Resultado etiqueta="Ecuación patrimonial al final" valor={`Activo ${num(totalActivo)} = Pasivo ${num(saldos[5])} + Patrimonio neto ${num(saldos[6])}`} />
+
+</Ejemplo>
+
+Para practicar, conviene clasificar cada operación antes de mirar la respuesta.
+
+<details>
+<summary>Catorce operaciones para clasificar (con respuestas)</summary>
+
+| Operación | Efecto | Variación |
+| --- | --- | --- |
+| Compra de una máquina a crédito | Activo +, pasivo + | Permutativa |
+| Cobro de una cuenta a un cliente | Activo + (caja), activo − (créditos) | Permutativa |
+| Venta a crédito de un equipo en desuso por su valor contable | Activo + (créditos), activo − (bienes de uso) | Permutativa |
+| Llega la factura del teléfono, todavía sin pagar | Pasivo +, patrimonio neto − | Modificativa |
+| Pago de los sueldos del mes | Activo −, patrimonio neto − | Modificativa |
+| Emisión y venta de acciones a inversionistas | Activo +, patrimonio neto + | Modifica el PN, pero es un aporte |
+| Compra al contado de un equipo | Activo +, activo − | Permutativa |
+| Venta por $800.000 de cemento que costó $300.000 | Activo + 800.000, activo − 300.000, PN + 500.000 | Modificativa |
+| Compra de mercadería con crédito de proveedores | Activo +, pasivo + | Permutativa |
+| Pago del alquiler del mes del local | Activo −, patrimonio neto − | Modificativa |
+| Venta de un camión por menos de su valor contable | Activo +, activo −, PN − (pérdida) | Modificativa |
+| Pago de la factura de teléfono ya registrada | Activo −, pasivo − | Permutativa |
+| Pago anticipado de un seguro anual | Activo + (seguro a devengar), activo − | Permutativa |
+| Aprobación de un préstamo bancario | Ninguno: hasta que el banco acredita el dinero no hay operación | Al acreditarse: permutativa |
+
+</details>
+
+## Costo de la mercadería vendida
+
+Con inventario periódico, el costo de lo vendido no se registra venta por venta: se deduce al cierre a partir de lo que había, lo que se compró y lo que quedó.
+
+<Formula id="cu-co-cmv" />
+
+Si una empresa empezó el año con mercadería por $20.000, compró por $90.000 y al cierre el inventario vale $25.000, el costo de lo vendido es 20.000 + 90.000 − 25.000 = **$85.000**. La misma relación, despejada, sirve para estimar las compras del año cuando solo se conocen el CMV y los inventarios: así se calcula la rotación de proveedores en el [ciclo de efectivo](/cursada/estados-contables-y-ratios/). En una empresa industrial la cuenta tiene tres etapas (materias primas, producción en proceso y productos terminados), que también se ven en esa página.
+
+## Bienes de uso
+
+<Definicion termino="Bien de uso">
+Un bien tangible que se usa en la actividad principal de la empresa, con una vida útil de más de un año, y que no está a la venta: edificios, máquinas, rodados, muebles, equipos. En el libro y en los flujos de caja se los llama activos fijos.
+</Definicion>
+
+### Costo de adquisición
+
+<Formula id="cu-co-costo-adquisicion" />
+
+Según el tipo de bien, el costo incluye: en los **terrenos**, demoliciones, relleno, desagües, comisiones y escrituración; en los **edificios** en construcción, todos los gastos de la obra, incluidos seguros e impuestos; en las **máquinas**, la instalación, el montaje, los cimientos y las pruebas previas a la puesta en marcha; en los **rodados**, los accesorios, la transferencia y el patentamiento.
+
+<Ejemplo titulo="Una máquina comprada al contado y a plazo">
+
+Una empresa compra una máquina a $6.000 de contado y paga además $400 de flete, $150 de montaje y $80 de honorarios técnicos:
+
+$$
+VO = 6.000 + 400 + 150 + 80 = 6.630
+$$
+
+Entra un bien de uso por 6.630 y sale caja por 6.630: variación **permutativa**.
+
+Si en cambio la máquina se paga a un año, con un recargo del 10% por la financiación, la deuda con el proveedor es de $6.600, pero el bien se sigue registrando por **6.630**: los $600 de recargo son intereses, no costo del bien. Se registran como intereses a devengar (una cuenta que resta del pasivo) y se van reconociendo como gasto financiero a medida que pasa el tiempo: $600 / 12 = $50 por mes. Al mes, la deuda neta es 6.600 − 550 = $6.050. La compra es permutativa; cada devengamiento mensual de intereses es modificativo.
+
+</Ejemplo>
+
+La excepción son los bienes que se construyen o montan durante un plazo largo: mientras no estén en condiciones de usarse, se pueden sumar a su costo los intereses de la financiación.
+
+### Mejoras, reparaciones y mantenimiento
+
+| | Qué hace | Tratamiento | Variación |
+| --- | --- | --- | --- |
+| **Mejora** | Aumenta la capacidad de servicio o alarga la vida útil | Se suma al costo del bien (se activa) | Permutativa |
+| **Reparación** | Recupera la capacidad perdida por un daño ajeno al uso normal | Resultado negativo del período | Modificativa |
+| **Mantenimiento** | Conserva la capacidad; es habitual e imprescindible | Gasto del período o, si el bien produce, costo de producción | Modificativa (o permutativa, si va al costo de lo producido) |
+
+<Ejemplo titulo="La misma máquina, un año después">
+
+- Se le agrega un suplemento de $1.500 que aumenta un 40% la producción por hora: es una **mejora**. La máquina pasa a valer 6.630 + 1.500 = **$8.130**.
+- Un corte de energía daña el encendido y la reparación cuesta $350: es una **pérdida** del período.
+- Se contrata un abono de mantenimiento de $200 por mes: si la máquina se usa para fabricar, el abono es un **costo indirecto de fabricación** y forma parte del costo de lo producido; si no, es un gasto.
+
+El material de la cursada parte de una máquina de $6.600 al presentar la mejora y llega a $8.100, pero en los ejemplos siguientes usa $8.130, que es lo que corresponde a 6.630 + 1.500.
+
+</Ejemplo>
+
+### Qué se amortiza
+
+El desgaste por el uso y por el paso del tiempo se reconoce repartiendo el costo del bien a lo largo de su vida útil: la **amortización** (o depreciación). No todos los bienes se amortizan:
+
+- **No se amortizan** los terrenos ni los bienes en construcción, montaje o tránsito.
+- **Se deprecian** los edificios, las máquinas, los equipos, los rodados, las herramientas y los muebles.
+- **Se agotan** los recursos naturales (minas, canteras, yacimientos, bosques): se amortizan según lo extraído.
+
+Si se compra un inmueble sin un valor separado para el terreno, el criterio tradicional asigna el 20% al terreno y el 80% al edificio, que se amortiza en 50 años. Las vidas útiles usuales son:
+
+| Bien | Vida útil | Amortización anual |
+| --- | --- | --- |
+| Muebles y útiles, máquinas y equipos, instalaciones, herramientas | 10 años | 10% |
+| Rodados | 5 años | 20% |
+| Edificios | 50 años | 2% |
+
+La amortización se registra como un resultado negativo. Puede restarse directamente del bien (método directo) o acumularse en una cuenta regularizadora, **amortización acumulada**, que se muestra restando del bien (método indirecto, el habitual). En el año de compra hay dos criterios: **año de alta completo** (se amortiza el año entero en el ejercicio de la compra) o **año de baja completo** (se empieza a amortizar en el ejercicio siguiente, útil para compras cercanas al cierre).
+
+### Venta y baja
+
+<Formula id="cu-co-valor-libro" />
+
+<Ejemplo titulo="Un rodado con tres años de amortización">
+
+Un rodado costó $6.000 y tiene amortizaciones acumuladas por $3.600 (tres años de $1.200). Su valor residual contable es 6.000 − 3.600 = $2.400.
+
+<Tabla
+	primera="Caso"
+	columnas={['Precio de venta', 'Valor contable', 'Resultado']}
+	filas={[
+		{ label: 'Se vende en $2.750', valores: [2750, 2400, 350] },
+		{ label: 'Se vende en $2.200', valores: [2200, 2400, -200] },
+		{ label: 'Se da de baja (motor fundido, sin venta)', valores: [0, 2400, -2400] },
+	]}
+/>
+
+En los tres casos salen de las cuentas el bien (6.000) y su amortización acumulada (3.600), y la variación es modificativa.
+
+</Ejemplo>
+
+En la evaluación de proyectos, ese resultado por venta paga impuesto a las ganancias (o genera un ahorro si es pérdida): se ve en [Costos contables e IVA](/costos-y-estudio-tecnico/estimacion-de-costos/costos-contables-e-iva/) y en [Valores de desecho](/estudio-financiero/beneficios/valores-de-desecho/).
+
+## Métodos de amortización
+
+Hay dos criterios para repartir el valor amortizable (valor de origen menos valor residual):
+
+- Según la **vida útil**, es decir, el tiempo: lineal, suma de dígitos creciente o decreciente, y porcentaje fijo sobre el saldo.
+- Según la **capacidad productiva**, es decir, el uso: unidades producidas, horas trabajadas, kilómetros recorridos o unidades extraídas.
+
+### Lineal
+
+<Formula id="cu-co-amort-lineal" />
+
+Una camioneta incorporada por $8.000, con un valor residual final de $500 y una vida útil de 5 años, se amortiza (8.000 − 500) / 5 = **$1.500** por año. Al cabo de 5 años la amortización acumulada es de $7.500 (el valor amortizable) y el bien queda con un valor contable de $500, su valor residual.
+
+### Suma de dígitos
+
+<Formula id="cu-co-amort-digitos" />
+
+Con 5 años, la suma de los dígitos es 1 + 2 + 3 + 4 + 5 = 15; con 6 años sería 21. El método **creciente** supone que un bien nuevo se desgasta menos al principio; el **decreciente**, que rinde y se usa más en los primeros años.
+
+### Porcentaje fijo sobre el saldo
+
+<Formula id="cu-co-amort-saldo" />
+
+Es el único método que no parte del valor amortizable: cada año aplica el mismo porcentaje al valor que todavía no se amortizó.
+
+<Ejemplo titulo="La camioneta con los cuatro métodos">
+
+Valor de origen $8.000, valor residual $500, vida útil 5 años y, para el porcentaje fijo, 20% anual.
+
+<Tabla
+	primera="Año"
+	columnas={IDS.map(corto)}
+	decimales={2}
+	contable={false}
+	filas={[
+		...tablas[0].map((_, k) => ({ label: String(k + 1), valores: tablas.map((t) => t[k].cuota) })),
+		{ label: 'Total amortizado', valores: tablas.map((t) => t[VU - 1].acumulada), tipo: 'total' },
+		{ label: 'Valor libro final', valores: tablas.map((t) => t[VU - 1].valorLibro), tipo: 'tenue' },
+	]}
+/>
+
+Los tres primeros métodos amortizan exactamente $7.500 en los 5 años. El porcentaje fijo no: aplicado al saldo (8.000 × 20% = 1.600; 6.400 × 20% = 1.280, y así), al final de la vida útil deja un valor libro de {num(tablas[3][VU - 1].valorLibro, 2)}, muy por encima del residual. La cursada sigue amortizando el 20% del saldo hasta completar el valor amortizable. La tasa que llega exactamente al residual en 5 años es
+
+$$
+t = 1 - \left(\frac{500}{8.000}\right)^{1/5} = 42{,}57\%
+$$
+
+</Ejemplo>
+
+### Por unidades producidas
+
+<Formula id="cu-co-amort-unidades" />
+
+<Ejemplo titulo="Una máquina con capacidad para 100.000 unidades">
+
+La máquina costó $12.000 más $800 de instalación, tiene un valor residual de $1.000 y puede producir 100.000 unidades en toda su vida. La amortización por unidad es (12.800 − 1.000) / 100.000 = **${num(un.porUnidad, 3)}**.
+
+<Tabla
+	primera="Año"
+	columnas={['Producidas', 'Computables', 'Amortización', 'Valor libro']}
+	filas={un.filas.map((f) => ({ label: String(f.anio), valores: [f.producidas, f.computables, f.cuota, f.valorLibro] }))}
+/>
+
+En el tercer año se produjeron 30.000 unidades, pero solo quedaban 27.000 de vida útil: el bien queda totalmente amortizado aunque siga produciendo. La amortización acumulada llega a $11.800, el valor amortizable.
+
+</Ejemplo>
+
+### Comparador
+
+El comparador parte del ejemplo de la camioneta. Se pueden cambiar los datos y elegir dos métodos para ver su valor libro año por año; la línea gris es la lineal sin valor residual que usa el libro.
+
+<ContableAmortizacion />
+
+Ningún método cambia el total que se amortiza: cambia **cuándo**. Para un proyecto, amortizar más al principio adelanta el ahorro de impuestos y mejora el VAN, aunque la suma sea la misma.
+
+<Puente titulo="Con o sin valor residual">
+El libro, y los flujos de caja de este sitio, deprecian en línea recta **sin valor residual**: el valor de origen dividido por la vida útil, hasta llegar a cero (ver [Estructura del flujo](/estudio-financiero/flujos-de-caja/estructura/)). La cursada usa $$\tfrac{VO - VR}{VU}$$. Si el bien se vende al final, las dos versiones descuentan del impuesto lo mismo en total, pero en distinto momento: con valor residual la cuota anual es menor, y al vender se resta un valor libro igual a VR. Cuando un enunciado da solo la vida útil, se deprecia sin valor residual.
+</Puente>

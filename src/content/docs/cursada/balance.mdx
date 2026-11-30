@@ -12,6 +12,7 @@ import Ejemplo from '../../../components/content/Ejemplo.astro';
 import Resultado from '../../../components/content/Resultado.astro';
 import Tabla from '../../../components/content/Tabla.astro';
 import Atencion from '../../../components/content/Atencion.astro';
+import Puente from '../../../components/content/Puente.astro';
 import BalanceApalancamiento from '../../../components/cursada/BalanceApalancamiento.astro';
 import { resultadoApalancado } from '../../../lib/cursada';
 import { num, pct } from '../../../lib/format';
@@ -98,6 +99,10 @@ La evaluación trabaja con **flujos de caja**, no con saldos contables. Pero var
 <Atencion titulo="PN sobre activo no es el ROE">
 En el ejemplo, PN / Activo = {num(pn)} / {num(activo)} = {pct(pn / activo, 1)}. Ese número dice qué parte del activo financian los dueños; **no** es una rentabilidad. El [ROE](/evaluacion/criterios/payback-roa-roe-rbc/) necesita un resultado: es la utilidad neta (o el flujo neto, según el libro) dividida por el patrimonio. Con los supuestos del gráfico de abajo, la utilidad neta sería {num(ilustr.un)} y el ROE, {pct(ilustr.roe, 1)}.
 </Atencion>
+
+<Puente titulo="Los nombres de los ratios en la cursada">
+La cursada llama **endeudamiento** a Deuda / PN, no a Pasivo / Activo: en el ejemplo, {num(pasivo)} / {num(pn)} = {num(pasivo / pn, 2)}. Usa además el **multiplicador**, Activo / PN = {num(activo / pn, 2)}, y la **solvencia**, PN / Deuda = {num(pn / pasivo, 2)}. Los tres miden lo mismo desde distintos lados: el multiplicador es 1 + endeudamiento. Los demás ratios y sus definiciones están en [Estados contables y ratios](/cursada/estados-contables-y-ratios/).
+</Puente>
 
 ## Apalancamiento financiero
 
