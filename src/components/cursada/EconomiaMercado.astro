@@ -1,0 +1,80 @@
+---
+/**
+ * Diagramas de oferta y demanda (estáticos, se dibujan en el build). Usan el
+ * mismo mercado de los gráficos de la cursada: equilibrio en $3 y 100 unidades.
+ */
+import { mercadoSVG, type CasoMercado } from '../../lib/cursada-contable';
+
+interface Props {
+	paneles: { caso: CasoMercado; titulo: string }[];
+	caption?: string;
+}
+const { paneles, caption } = Astro.props;
+---
+
+<figure class="viz not-content mercado">
+	<div class="paneles" style={`--cols: ${paneles.length}`}>
+		{
+			paneles.map((p) => (
+				<div class="panel">
+					<p class="panel-titulo">{p.titulo}</p>
+					<div class="panel-svg" set:html={mercadoSVG(p.caso)} />
+				</div>
+			))
+		}
+	</div>
+	{caption && <figcaption class="viz-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+	.paneles {
+		display: grid;
+		grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+		gap: 1rem;
+	}
+	@media (max-width: 40rem) {
+		.paneles {
+			grid-template-columns: 1fr;
+		}
+		.panel {
+			max-width: 22rem;
+			margin: 0 auto;
+			width: 100%;
+		}
+	}
+	.panel-titulo {
+		margin: 0 0 0.25rem;
+		font-size: 0.875rem;
+		font-weight: 650;
+		color: var(--text-2);
+		text-align: center;
+	}
+	.panel-svg :global(.mer-demanda) {
+		stroke: var(--c-s1);
+		stroke-width: 2.5;
+		stroke-linecap: round;
+	}
+	.panel-svg :global(.mer-oferta) {
+		stroke: var(--c-s2);
+		stroke-width: 2.5;
+		stroke-linecap: round;
+	}
+	.panel-svg :global(.mer-tenue) {
+		opacity: 0.35;
+		stroke-dasharray: 5 4;
+	}
+	.panel-svg :global(.mer-control) {
+		stroke: var(--sl-color-white);
+		stroke-width: 2;
+	}
+	.panel-svg :global(.mer-brecha) {
+		stroke: var(--sl-color-white);
+		stroke-width: 1.5;
+		marker-start: none;
+	}
+	.panel-svg :global(.el-dot-ref) {
+		fill: var(--sl-color-black);
+		stroke: var(--text-2);
+		stroke-width: 2;
+	}
+</style>

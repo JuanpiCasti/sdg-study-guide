@@ -1,0 +1,216 @@
+---
+title: Costos industriales y de servicios
+description: Costo y gasto, el ciclo del capital circulante, costos directos e indirectos, componentes del costo de fabricación, costos fijos, semifijos y variables, y el costeo variable frente al costeo por absorción, con la contribución marginal.
+sidebar:
+  label: Costos
+---
+
+import Nota from '../../../components/content/Nota.astro';
+import Definicion from '../../../components/content/Definicion.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Resultado from '../../../components/content/Resultado.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import Puente from '../../../components/content/Puente.astro';
+import ContableCicloCapital from '../../../components/cursada/ContableCicloCapital.astro';
+import ContableComportamientoCostos from '../../../components/cursada/ContableComportamientoCostos.astro';
+import { costeo } from '../../../lib/cursada-contable';
+import { num, pct } from '../../../lib/format';
+
+export const dc = { precio: 100, cvProd: 40, cvVenta: 5, cfProd: 20000, cfAdm: 10000, periodos: [{ produccion: 1000, ventas: 800 }, { produccion: 1000, ventas: 1200 }] };
+export const cs = costeo(dc);
+export const tot = (f) => cs.reduce((s, p) => s + f(p), 0);
+export const COLS = ['Período 1', 'Período 2', 'Total'];
+export const fila = (label, f, tipo) => ({ label, valores: [...cs.map(f), tot(f)], tipo });
+export const cmu = dc.precio - dc.cvProd - dc.cvVenta;
+export const cfTot = dc.cfProd + dc.cfAdm;
+export const qEq = cfTot / cmu;
+export const comp = { mp: 40000, mod: 25000, cif: 15000, comerc: 12000, adm: 8000 };
+export const cprod = comp.mp + comp.mod + comp.cif;
+export const ctotal = cprod + comp.comerc + comp.adm;
+
+<Nota titulo="Complemento de la cursada">
+El capítulo de costos del libro se concentra en los costos que sirven para decidir: diferenciales, de oportunidad, hundidos, y el análisis costo-volumen-utilidad (ver [Estimación de costos](/costos-y-estudio-tecnico/estimacion-de-costos/)). La cursada agrega la clasificación de la contabilidad de costos y la comparación entre costeo variable y costeo por absorción, que esta página resume.
+</Nota>
+
+## Costo, gasto y pérdida
+
+<Definicion termino="Costo y gasto">
+El **costo** es el valor de lo que se consume para producir un bien o prestar un servicio: se incorpora al producto y queda en el inventario hasta que se vende. El **gasto** es lo que se consume en el período para vender, administrar o financiarse: no se asocia a los productos y va directo a resultados.
+</Definicion>
+
+La materia prima y los sueldos de los operarios son costos: forman parte de lo que se fabrica. La publicidad, el sueldo del contador o los intereses son gastos. Es la misma distinción entre costo del producto y costo del período del [estado de resultados](/cursada/estados-contables-y-ratios/). Conviene separar otros tres conceptos que suelen confundirse:
+
+| Concepto | Qué es | Ejemplo |
+| --- | --- | --- |
+| **Erogación o desembolso** | Salida de dinero, sin importar a qué corresponde | Pagar en marzo una factura de febrero |
+| **Inversión** | Erogación que crea un activo que se usará en varios períodos | Comprar una máquina: se convierte en costo a medida que se amortiza |
+| **Pérdida** | Consumo de valor sin ninguna contraprestación | Mercadería destruida en un incendio sin seguro |
+
+Costo y erogación no coinciden en el tiempo: la máquina se paga hoy y se vuelve costo durante diez años; los sueldos de diciembre son costo de diciembre aunque se paguen en enero. Esa diferencia es la que separa el resultado contable del flujo de caja.
+
+## El ciclo del capital circulante
+
+La empresa invierte en dos tipos de capital. El **capital fijo** (edificios, máquinas) se usa durante muchos ciclos y se recupera de a poco, a través de las amortizaciones. El **capital circulante** o de trabajo se transforma en cada ciclo: el dinero se convierte en materias primas, estas en productos, los productos en créditos por ventas y los créditos otra vez en dinero, aumentado por la ganancia.
+
+<ContableCicloCapital />
+
+En una empresa comercial el ciclo es más corto (dinero, mercadería, créditos, dinero) y en una de servicios casi no hay inventarios. La duración del ciclo se mide con el [ciclo operativo y el ciclo de efectivo](/cursada/estados-contables-y-ratios/), y los fondos que inmoviliza son la [inversión en capital de trabajo](/estudio-financiero/inversiones/capital-de-trabajo/) del proyecto.
+
+## Costos directos e indirectos
+
+La clasificación depende del **objeto de costo**: el producto, la orden de trabajo o el servicio cuyo costo se quiere medir.
+
+<Definicion termino="Costos directos e indirectos">
+Un costo es **directo** si se puede identificar de manera económica con cada unidad del objeto de costo: la madera de una mesa, las horas del operario que la arma. Es **indirecto** si es común a varios productos y hay que repartirlo con algún criterio: el sueldo del supervisor de planta, la energía, la depreciación de las máquinas.
+</Definicion>
+
+Los costos indirectos se asignan con una **base de prorrateo** que refleje cómo los consume cada producto: horas máquina, horas de mano de obra directa, unidades producidas, metros cuadrados ocupados. Si en un mes los costos indirectos de la planta son $30.000 y el producto A usa 600 horas máquina y el B, 400, a A se le asignan $18.000 y a B, $12.000. Una base mal elegida distorsiona el costo de cada producto, y con él las decisiones de precio y de mezcla.
+
+## Componentes del costo
+
+<Definicion termino="Costos indirectos de fabricación (CIF)">
+Todos los costos de producción que no son materia prima ni mano de obra directa: materiales indirectos (lubricantes, repuestos, insumos de limpieza), mano de obra indirecta (supervisión, mantenimiento, control de calidad) y otros costos de la planta (energía, alquiler, seguros, depreciación de las máquinas).
+</Definicion>
+
+Los **costos de fabricación** tienen tres elementos: la **materia prima** (los materiales que forman parte del producto y se identifican con él), la **mano de obra directa** (el trabajo aplicado directamente a transformarla) y los **costos indirectos de fabricación**. Agrupados de distintas maneras, dan los componentes del costo:
+
+<Formula id="cu-co-componentes-costo" />
+
+<Ejemplo titulo="Del costo primo al precio">
+
+Una fábrica produce un lote con $40.000 de materia prima, $25.000 de mano de obra directa y $15.000 de costos indirectos. Además, le asigna $12.000 de gastos de comercialización y $8.000 de administración.
+
+<Tabla
+	primera="Concepto"
+	columnas={['Importe ($)']}
+	filas={[
+		{ label: 'Materia prima', valores: [comp.mp] },
+		{ label: 'Mano de obra directa', valores: [comp.mod] },
+		{ label: 'Costo primo', valores: [comp.mp + comp.mod], tipo: 'subtotal' },
+		{ label: 'Costos indirectos de fabricación', valores: [comp.cif] },
+		{ label: 'Costo de producción', valores: [cprod], tipo: 'subtotal' },
+		{ label: 'Gastos de comercialización', valores: [comp.comerc] },
+		{ label: 'Gastos de administración', valores: [comp.adm] },
+		{ label: 'Costo total', valores: [ctotal], tipo: 'total' },
+		{ label: 'Costo de conversión (MOD + CIF)', valores: [comp.mod + comp.cif], tipo: 'tenue' },
+	]}
+/>
+
+Con un margen del 20% sobre el costo total, el precio del lote sería $$100.000 \times 1{,}20 = 120.000$$: es el método de precio por [margen sobre el costo](/mercado/estudio-de-mercado/) que presenta el libro.
+
+</Ejemplo>
+
+## Costos fijos, semifijos y variables
+
+Según cómo reaccionan ante el volumen de producción, dentro de la capacidad instalada:
+
+- **Variables**: el total crece en proporción al volumen y el costo por unidad es constante. Materia prima, envases, comisiones sobre ventas, energía de las máquinas.
+- **Fijos**: el total no cambia con el volumen dentro de un rango; por unidad, baja a medida que se produce más. Alquiler, seguros, sueldos de administración, depreciación lineal.
+- **Semifijos** (o semivariables): no encajan en ninguno de los dos. Los **escalonados** son fijos por tramos y saltan al superar cierto volumen, como un supervisor cada diez operarios. Los **mixtos** tienen una parte fija y una variable, como un servicio con abono mensual más consumo.
+
+<ContableComportamientoCostos />
+
+En la práctica, los semifijos se separan en su parte fija y su parte variable para poder analizar el negocio con la contribución marginal. El libro desarrolla las funciones de costo total, medio y marginal en [Funciones de costos](/costos-y-estudio-tecnico/estimacion-de-costos/funciones-de-costos/).
+
+## Costeo variable y costeo por absorción
+
+La pregunta es qué costos de producción se cargan a cada unidad y, por lo tanto, quedan en el inventario mientras no se vende.
+
+<Definicion termino="Costeo por absorción">
+Carga al producto **todos** los costos de producción, fijos y variables. El costo fijo de la planta se reparte entre las unidades producidas, y la parte que corresponde a las que no se vendieron queda en el inventario. También se llama costeo integral o completo, y es el que exigen las normas contables y el fisco.
+</Definicion>
+
+<Definicion termino="Costeo variable">
+Carga al producto **solo los costos variables** de producción. Los costos fijos de producción se tratan como costos del período: van enteros a resultados aunque parte de lo producido no se haya vendido. También se llama costeo directo.
+</Definicion>
+
+| | Costeo por absorción | Costeo variable |
+| --- | --- | --- |
+| **Costo unitario del producto** | Variable de producción + fijo de producción por unidad | Solo el variable de producción |
+| **Costos fijos de producción** | Se reparten entre las unidades y viajan con el inventario | Van a resultados en el período |
+| **Estado de resultados** | Ventas − costo de lo vendido = margen bruto − gastos | Ventas − costos variables = contribución marginal − costos fijos |
+| **Para qué sirve** | Estados contables, impuestos | Decisiones: precios, mezcla, pedidos especiales, punto de equilibrio |
+
+<Ejemplo titulo="El mismo negocio con los dos costeos">
+
+Una empresa vende a ${num(dc.precio)} por unidad. El costo variable de producción es ${num(dc.cvProd)} por unidad y el gasto variable de comercialización, ${num(dc.cvVenta)} por unidad vendida. Los costos fijos de producción son ${num(dc.cfProd)} por período y los gastos fijos de administración y comercialización, ${num(dc.cfAdm)}. Produce 1.000 unidades por período; en el primero vende 800 y en el segundo, 1.200. No hay inventario inicial.
+
+Con absorción, cada unidad cuesta $$40 + \tfrac{20.000}{1.000} = 60$$. Con costeo variable, cuesta 40.
+
+<Tabla
+	titulo="Costeo por absorción"
+	primera="Concepto"
+	columnas={COLS}
+	filas={[
+		fila('Ventas', (p) => p.absorcion.ventas),
+		fila('Costo de lo vendido (a $60)', (p) => -p.absorcion.cmv),
+		fila('Margen bruto', (p) => p.absorcion.margenBruto, 'subtotal'),
+		fila('Gastos variables de comercialización', (p) => -p.absorcion.gastosVar),
+		fila('Gastos fijos de administración y comercialización', (p) => -p.absorcion.gastosFijos),
+		fila('Resultado', (p) => p.absorcion.resultado, 'total'),
+		{ label: 'Inventario final', valores: [...cs.map((p) => p.absorcion.invFinal), null], tipo: 'tenue' },
+	]}
+/>
+
+<Tabla
+	titulo="Costeo variable"
+	primera="Concepto"
+	columnas={COLS}
+	filas={[
+		fila('Ventas', (p) => p.variable.ventas),
+		fila('Costo variable de producción de lo vendido (a $40)', (p) => -p.variable.cvProd),
+		fila('Gastos variables de comercialización', (p) => -p.variable.gastosVar),
+		fila('Contribución marginal', (p) => p.variable.cm, 'subtotal'),
+		fila('Costos fijos de producción', (p) => -p.variable.cfProd),
+		fila('Gastos fijos de administración y comercialización', (p) => -p.variable.cfAdm),
+		fila('Resultado', (p) => p.variable.resultado, 'total'),
+		{ label: 'Inventario final', valores: [...cs.map((p) => p.variable.invFinal), null], tipo: 'tenue' },
+	]}
+/>
+
+En el período 1 la empresa produce 200 unidades más de las que vende. Con absorción, cada una se lleva $20 de costo fijo al inventario: 200 × 20 = **{num(cs[0].diferencia)}** de costo fijo que no pasa por resultados, y por eso la utilidad es mayor ({num(cs[0].absorcion.resultado)} contra {num(cs[0].variable.resultado)}). En el período 2 vende esas 200 unidades y el costo fijo diferido aparece en el costo de lo vendido: ahora el costeo variable muestra más utilidad. En los dos períodos juntos, sin inventario al final, los resultados coinciden.
+
+<Resultado etiqueta="Diferencia de resultados (absorción − variable)" valor={`${num(cs[0].diferencia)} en el período 1, ${num(cs[1].diferencia)} en el período 2, ${num(cs[0].diferencia + cs[1].diferencia)} en total`} />
+
+</Ejemplo>
+
+<Formula id="cu-co-diferencia-costeo" />
+
+<Atencion titulo="Fabricar para el stock">
+Con costeo por absorción, producir más de lo que se vende mejora el resultado del período sin vender una unidad más: el costo fijo se queda en el inventario. Es una mejora contable, no económica; por eso las decisiones de gestión se analizan con el costeo variable.
+</Atencion>
+
+## Contribución marginal
+
+<Definicion termino="Contribución marginal">
+Lo que cada unidad vendida deja después de cubrir sus costos variables: precio menos costo variable unitario. Primero cubre los costos fijos; una vez cubiertos, cada unidad adicional suma su contribución a la utilidad.
+</Definicion>
+
+<Formula id="cu-co-contribucion" />
+
+<Formula id="cu-co-equilibrio-cm" />
+
+En el ejemplo anterior la contribución marginal unitaria es 100 − 40 − 5 = **${num(cmu)}** y la razón de contribución, {pct(cmu / dc.precio, 0)}. Los costos fijos del período suman {num(cfTot)}, así que el punto de equilibrio es
+
+$$
+\begin{aligned}
+Q^{*} &= \frac{30.000}{55} = 545{,}5 \text{ unidades}\\
+V^{*} &= \frac{30.000}{0{,}55} = 54.545
+\end{aligned}
+$$
+
+<Ejemplo titulo="Un pedido especial">
+
+Un cliente nuevo ofrece comprar 200 unidades a $60 cada una, por única vez. Hay capacidad ociosa y el pedido no afecta las demás ventas. El costo completo por unidad es 60 de producción por absorción, más 5 de comercialización variable, más los gastos fijos de administración repartidos: a $60 parece que se pierde.
+
+Con la contribución marginal: cada unidad deja 60 − 40 − 5 = **15**. Los costos fijos no cambian si se acepta, así que el pedido aumenta el resultado en 200 × 15 = **$3.000**. Conviene aceptarlo, siempre que no lleve a los demás clientes a pedir el mismo precio.
+
+</Ejemplo>
+
+Es el mismo razonamiento de los [costos diferenciales](/costos-y-estudio-tecnico/estimacion-de-costos/) del libro: lo que decide es lo que cambia con la decisión, y los costos fijos que no cambian son irrelevantes. Cuando hay un recurso escaso (horas máquina, por ejemplo), la mezcla de productos se ordena por contribución marginal **por unidad del recurso escaso**, no por contribución por unidad de producto.
+
+<Puente titulo="Margen de contribución y costeo variable">
+El libro usa el **margen de contribución**, los costos fijos y variables y el punto de equilibrio en [Punto de equilibrio](/costos-y-estudio-tecnico/estimacion-de-costos/punto-de-equilibrio/): es la lógica del costeo variable, aunque no use ese nombre. La cursada lo llama **contribución marginal** y agrega la comparación con el costeo por absorción. En la evaluación de proyectos la diferencia entre costeos se diluye, porque el flujo de caja registra los costos cuando se pagan, no cuando se vende lo producido; lo que sí puede cambiar es el **impuesto**, que se calcula sobre el resultado contable por absorción.
+</Puente>

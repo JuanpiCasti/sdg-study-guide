@@ -1,0 +1,318 @@
+---
+/**
+ * Interactivo: comparador de métodos de amortización. Con el valor de origen,
+ * el valor residual, la vida útil y la tasa del método del saldo, muestra el
+ * valor libro año por año de dos métodos elegidos (más la lineal sin valor
+ * residual del libro como referencia) y una tabla con todos los métodos.
+ */
+import {
+	METODOS_AMORT,
+	amortChartSVG,
+	amortTablaHTML,
+	tablaAmortizacion,
+	tasaSaldoExacta,
+	type MetodoAmort,
+} from '../../lib/cursada-contable';
+import { num, pct } from '../../lib/format';
+
+interface Props {
+	vo?: number;
+	vr?: number;
+	n?: number;
+	tasa?: number;
+	a?: MetodoAmort;
+	b?: MetodoAmort;
+}
+const { vo = 8000, vr = 500, n = 5, tasa = 0.2, a = 'lineal', b = 'sdDecreciente' } = Astro.props;
+const ver = 'cuota';
+const fa = tablaAmortizacion(a, vo, vr, n, tasa);
+const fb = tablaAmortizacion(b, vo, vr, n, tasa);
+const exacta = tasaSaldoExacta(vo, vr, n);
+const nombre = (m: MetodoAmort) => METODOS_AMORT.find((x) => x.id === m)!.corto;
+const opciones = METODOS_AMORT.filter((x) => x.id !== 'linealSinVR');
+---
+
+<contable-amortizacion class="viz not-content" data-ini={JSON.stringify({ vo, vr, n, tasa, a, b, ver })}>
+	<div class="viz-controls am-campos">
+		<label>Valor de origen ($) <input type="number" data-k="vo" min="1" step="100" value={vo} inputmode="decimal" /></label>
+		<label>Valor residual ($) <input type="number" data-k="vr" min="0" step="100" value={vr} inputmode="decimal" /></label>
+		<label>Vida útil (años) <input type="number" data-k="n" min="1" max="30" step="1" value={n} inputmode="numeric" /></label>
+		<label>Tasa del % fijo (%) <input type="number" data-k="tasa" min="1" max="95" step="0.5" value={tasa * 100} inputmode="decimal" /></label>
+	</div>
+	<div class="viz-controls am-sel">
+		<label>
+			<span class="viz-key s-1"></span> Método A
+			<select data-m="a">{opciones.map((o) => <option value={o.id} selected={o.id === a}>{o.nombre}</option>)}</select>
+		</label>
+		<label>
+			<span class="viz-key s-2"></span> Método B
+			<select data-m="b">{opciones.map((o) => <option value={o.id} selected={o.id === b}>{o.nombre}</option>)}</select>
+		</label>
+	</div>
+	<ul class="viz-legend">
+		<li><span class="viz-key s-1"></span><span data-leg="a">{nombre(a)}</span></li>
+		<li><span class="viz-key s-2"></span><span data-leg="b">{nombre(b)}</span></li>
+		<li><span class="viz-key s-muted"></span>Lineal sin valor residual (libro)</li>
+	</ul>
+	<div class="viz-plot" data-plot set:html={amortChartSVG(vo, vr, n, tasa, a, b)} />
+	<p class="viz-caption">La línea horizontal marca el valor residual, donde terminan la lineal y la suma de dígitos; la lineal del libro termina en cero.</p>
+	<dl class="viz-readout">
+		<div><dt>Cuota del año 1 (A)</dt><dd data-o="a1">{num(fa[0].cuota, 2)}</dd></div>
+		<div><dt>Cuota del año 1 (B)</dt><dd data-o="b1">{num(fb[0].cuota, 2)}</dd></div>
+		<div><dt>Valor libro final (A)</dt><dd data-o="avl">{num(fa[n - 1].valorLibro, 2)}</dd></div>
+		<div><dt>Valor libro final (B)</dt><dd data-o="bvl">{num(fb[n - 1].valorLibro, 2)}</dd></div>
+	</dl>
+	<p class="am-nota" data-nota>
+		{
+			exacta === null
+				? 'Sin valor residual, el método del porcentaje fijo nunca llega a cero: queda un saldo que se amortiza después de la vida útil.'
+				: `Con ${pct(tasa, 1)}, el % fijo termina la vida útil con un valor libro de ${num(tablaAmortizacion('saldo', vo, vr, n, tasa)[n - 1].valorLibro, 2)}. La tasa que llega justo al residual es ${pct(exacta, 2)}.`
+		}
+		{exacta !== null && <button type="button" class="am-btn" data-exacta>Usar esa tasa</button>}
+	</p>
+	<div class="am-tabla-cab">
+		<span>Tabla con todos los métodos</span>
+		<label>
+			Mostrar
+			<select data-ver>
+				<option value="cuota" selected>Cuota anual</option>
+				<option value="vl">Valor libro al cierre</option>
+			</select>
+		</label>
+	</div>
+	<div class="am-tabla" data-tabla set:html={amortTablaHTML(vo, vr, n, tasa, ver, a, b)} />
+</contable-amortizacion>
+
+<script>
+	import {
+		METODOS_AMORT,
+		amortChartSVG,
+		amortTablaHTML,
+		tablaAmortizacion,
+		tasaSaldoExacta,
+		type MetodoAmort,
+	} from '../../lib/cursada-contable';
+	import { num, pct } from '../../lib/format';
+
+	interface Estado {
+		vo: number;
+		vr: number;
+		n: number;
+		tasa: number;
+		a: MetodoAmort;
+		b: MetodoAmort;
+		ver: 'cuota' | 'vl';
+	}
+
+	class ContableAmortizacion extends HTMLElement {
+		s!: Estado;
+		width = 560;
+
+		connectedCallback() {
+			this.s = JSON.parse(this.dataset.ini!);
+			this.querySelectorAll<HTMLInputElement>('input[data-k]').forEach((inp) =>
+				inp.addEventListener('input', () => {
+					const k = inp.dataset.k as 'vo' | 'vr' | 'n' | 'tasa';
+					const v = Number(inp.value);
+					if (!Number.isFinite(v) || inp.value === '') return;
+					if (k === 'vo' && (v <= 0 || v <= this.s.vr)) return;
+					if (k === 'vr' && (v < 0 || v >= this.s.vo)) return;
+					if (k === 'n' && (v < 1 || v > 30 || !Number.isInteger(v))) return;
+					if (k === 'tasa' && (v <= 0 || v >= 100)) return;
+					this.s[k] = k === 'tasa' ? v / 100 : v;
+					this.render();
+				})
+			);
+			this.querySelectorAll<HTMLSelectElement>('select[data-m]').forEach((sel) =>
+				sel.addEventListener('change', () => {
+					this.s[sel.dataset.m as 'a' | 'b'] = sel.value as MetodoAmort;
+					this.render();
+				})
+			);
+			const ver = this.querySelector<HTMLSelectElement>('select[data-ver]')!;
+			ver.addEventListener('change', () => {
+				this.s.ver = ver.value as 'cuota' | 'vl';
+				this.render();
+			});
+			this.addEventListener('click', (ev) => {
+				const t = ev.target as HTMLElement;
+				if (!t.closest('[data-exacta]')) return;
+				const ex = tasaSaldoExacta(this.s.vo, this.s.vr, this.s.n);
+				if (ex === null) return;
+				this.s.tasa = Math.round(ex * 10000) / 10000;
+				this.querySelector<HTMLInputElement>('input[data-k="tasa"]')!.value = String(Math.round(ex * 1000000) / 10000);
+				this.render();
+			});
+			const plot = this.querySelector<HTMLElement>('[data-plot]')!;
+			new ResizeObserver(() => {
+				const w = Math.round(Math.min(720, Math.max(320, plot.clientWidth)));
+				if (Math.abs(w - this.width) > 8) {
+					this.width = w;
+					this.render();
+				}
+			}).observe(plot);
+		}
+
+		render() {
+			const { vo, vr, n, tasa, a, b, ver } = this.s;
+			const fa = tablaAmortizacion(a, vo, vr, n, tasa);
+			const fb = tablaAmortizacion(b, vo, vr, n, tasa);
+			const nombre = (m: MetodoAmort) => METODOS_AMORT.find((x) => x.id === m)!.corto;
+			const set = (sel: string, v: string) => (this.querySelector(sel)!.textContent = v);
+			set('[data-leg="a"]', nombre(a));
+			set('[data-leg="b"]', nombre(b));
+			set('[data-o="a1"]', num(fa[0].cuota, 2));
+			set('[data-o="b1"]', num(fb[0].cuota, 2));
+			set('[data-o="avl"]', num(fa[n - 1].valorLibro, 2));
+			set('[data-o="bvl"]', num(fb[n - 1].valorLibro, 2));
+			const ex = tasaSaldoExacta(vo, vr, n);
+			const nota = this.querySelector<HTMLElement>('[data-nota]')!;
+			const vlSaldo = tablaAmortizacion('saldo', vo, vr, n, tasa)[n - 1].valorLibro;
+			nota.innerHTML =
+				ex === null
+					? 'Sin valor residual, el método del porcentaje fijo nunca llega a cero: queda un saldo que se amortiza después de la vida útil.'
+					: `Con ${pct(tasa, 1)}, el % fijo termina la vida útil con un valor libro de ${num(vlSaldo, 2)}. La tasa que llega justo al residual es ${pct(ex, 2)}. <button type="button" class="am-btn" data-exacta>Usar esa tasa</button>`;
+			this.querySelector('[data-plot]')!.innerHTML = amortChartSVG(vo, vr, n, tasa, a, b, this.width);
+			this.querySelector('[data-tabla]')!.innerHTML = amortTablaHTML(vo, vr, n, tasa, ver, a, b);
+		}
+	}
+	customElements.define('contable-amortizacion', ContableAmortizacion);
+</script>
+
+<style>
+	contable-amortizacion {
+		display: block;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: 1rem;
+	}
+	.am-campos {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+		gap: 0.5rem 1rem;
+	}
+	.am-campos label {
+		display: grid;
+		gap: 0.2rem;
+		font-size: 0.875rem;
+		color: var(--text-2);
+	}
+	.am-campos input {
+		font: inherit;
+		font-size: 0.9375rem;
+		padding: 0.3rem 0.5rem;
+		border-radius: var(--radius);
+		border: 1px solid var(--rule);
+		background: var(--sl-color-black);
+		color: var(--sl-color-white);
+		width: 100%;
+		font-variant-numeric: tabular-nums;
+	}
+	.am-sel {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+		gap: 0.5rem 1rem;
+	}
+	.am-sel label {
+		font-size: 0.875rem;
+	}
+	.am-sel select {
+		flex: 1 1 100%;
+	}
+	.am-nota {
+		margin: 0.75rem 0 0;
+		font-size: 0.875rem;
+		color: var(--text-2);
+	}
+	.am-nota :global(.am-btn),
+	.am-btn {
+		margin-left: 0.4rem;
+		font: inherit;
+		font-size: 0.8125rem;
+		padding: 0.15rem 0.6rem;
+		border-radius: var(--radius);
+		border: 1px solid var(--rule);
+		background: var(--surface-2);
+		color: var(--sl-color-white);
+		cursor: pointer;
+	}
+	.am-tabla-cab {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 1rem 0 0.4rem;
+		font-size: 0.875rem;
+		font-weight: 650;
+		color: var(--text-2);
+	}
+	.am-tabla-cab label {
+		font-weight: 500;
+		display: flex;
+		gap: 0.4rem;
+		align-items: center;
+	}
+	.am-tabla-cab select {
+		font: inherit;
+		padding: 0.2rem 0.4rem;
+		border-radius: var(--radius);
+		border: 1px solid var(--rule);
+		background: var(--sl-color-black);
+		color: var(--sl-color-white);
+	}
+	.am-tabla {
+		overflow-x: auto;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+	}
+	.am-tabla :global(table) {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.875rem;
+		font-variant-numeric: tabular-nums;
+		margin: 0;
+		display: table;
+	}
+	.am-tabla :global(th),
+	.am-tabla :global(td) {
+		padding: 0.38rem 0.6rem;
+		white-space: nowrap;
+		text-align: right;
+		border: 0;
+	}
+	.am-tabla :global(thead th) {
+		font-size: 0.8125rem;
+		font-weight: 600;
+		color: var(--text-2);
+		background: var(--surface-2);
+		border-bottom: 1px solid var(--rule);
+	}
+	.am-tabla :global(.lbl) {
+		text-align: left;
+		font-weight: 500;
+	}
+	.am-tabla :global(tbody tr + tr > *) {
+		border-top: 1px solid var(--sl-color-hairline-light);
+	}
+	.am-tabla :global(tr.total > *) {
+		font-weight: 700;
+		border-top: 2px solid var(--sl-color-white);
+		background: var(--surface-2);
+	}
+	.am-tabla :global(tr.tenue > *) {
+		color: var(--text-2);
+	}
+	.am-tabla :global(.sel-a) {
+		box-shadow: inset 0 3px 0 -1px var(--c-s1);
+		background: color-mix(in srgb, var(--c-s1) 9%, transparent);
+	}
+	.am-tabla :global(.sel-b) {
+		box-shadow: inset 0 3px 0 -1px var(--c-s2);
+		background: color-mix(in srgb, var(--c-s2) 9%, transparent);
+	}
+	.am-tabla :global(td.sel-a),
+	.am-tabla :global(td.sel-b) {
+		box-shadow: none;
+	}
+</style>

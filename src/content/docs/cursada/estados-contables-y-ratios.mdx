@@ -1,0 +1,462 @@
+---
+title: Estados contables y ratios
+description: El estado de resultados y su paso al flujo de caja, el presupuesto económico y el financiero, los ratios con las definiciones de la cursada, DuPont, el análisis vertical y horizontal, el ciclo operativo y los grados de apalancamiento.
+sidebar:
+  label: Estados contables y ratios
+---
+
+import Nota from '../../../components/content/Nota.astro';
+import Definicion from '../../../components/content/Definicion.astro';
+import Formula from '../../../components/content/Formula.astro';
+import Ejemplo from '../../../components/content/Ejemplo.astro';
+import Resultado from '../../../components/content/Resultado.astro';
+import Tabla from '../../../components/content/Tabla.astro';
+import Atencion from '../../../components/content/Atencion.astro';
+import Errata from '../../../components/content/Errata.astro';
+import Puente from '../../../components/content/Puente.astro';
+import { presupuesto, ratios, escenarioVentas, cicloOperativo, variacionPct } from '../../../lib/cursada-contable';
+import { num, pct } from '../../../lib/format';
+
+export const ind = { eiMP: 10000, compras: 50000, efMP: 12000, mod: 30000, cif: 22000, eiPP: 8000, efPP: 6000, eiPT: 15000, efPT: 17000 };
+export const mpCons = ind.eiMP + ind.compras - ind.efMP;
+export const cp = mpCons + ind.mod + ind.cif;
+export const pt = ind.eiPP + cp - ind.efPP;
+export const cmvInd = ind.eiPT + pt - ind.efPT;
+
+export const er = { brutas: 625000, deducciones: 25000, cmv: 330000, comerc: 90000, adm: 70000, intereses: 20000, t: 0.35 };
+export const ventas = er.brutas - er.deducciones;
+export const mb = ventas - er.cmv;
+export const ro = mb - er.comerc - er.adm;
+export const uai = ro - er.intereses;
+export const imp = uai * er.t;
+export const rn = uai - imp;
+export const bal = { ac: 252500, inv: 20500, cxc: 15000, af: 300000, activo: 552500, pc: 80000, pasivo: 230000, pn: 322500, prov: 30000 };
+export const r = ratios({ activoCorriente: bal.ac, inventario: bal.inv, cxc: bal.cxc, activoFijo: bal.af, activo: bal.activo, pasivoCorriente: bal.pc, pasivo: bal.pasivo, pn: bal.pn, proveedores: bal.prov, ventas, cmv: er.cmv, compras: er.cmv, resultadoOperativo: ro, intereses: er.intereses, resultadoNeto: rn, amortizacionDeuda: 25000, t: er.t });
+export const ap = escenarioVentas({ ventas, costosVariables: 360000, costosFijos: 130000, intereses: er.intereses, t: er.t }, 0.1);
+
+export const pres = presupuesto({ meses: ['Enero', 'Febrero', 'Marzo'], ventas: [100000, 120000, 150000], contado: 0.5, cxcInicial: 80000, cmv: 0.6, provInicial: 48000, fijosErogables: 20000, depreciacion: 5000, inversion: { mes: 1, monto: 80000 }, cajaInicial: 10000 });
+export const MESES = ['Enero', 'Febrero', 'Marzo'];
+
+export const vert = [
+	['Ventas netas', 2440750, null],
+	['Costo de ventas', -1213140, null],
+	['Margen bruto productivo', 1227610, 'subtotal'],
+	['Gastos variables de ventas', -122038, null],
+	['Margen bruto', 1105572, 'subtotal'],
+	['Gastos de comercialización y marketing', -129147, null],
+	['Gastos generales y de administración', -287267, null],
+	['Total de gastos operativos', -416413, null],
+	['EBIT (resultado operativo)', 689159, 'subtotal'],
+	['Resultados financieros', 0, null],
+	['EBT (resultado antes de impuestos)', 689159, 'subtotal'],
+	['Impuesto a las ganancias', -241206, null],
+	['Resultado del período', 447953, 'total'],
+	['Dividendos', -50000, null],
+	['Resultados acumulados', 397953, 'subtotal'],
+];
+export const horiz = [
+	['Activo', null, null, 'seccion'],
+	['Inventario de materia prima', 0, 10050],
+	['Inventario de productos terminados', 0, 91136],
+	['Cuentas a cobrar', 423000, 283040],
+	['Caja', 36000, 943487],
+	['Activo corriente', 459000, 1327713, 'subtotal'],
+	['Terreno', 900000, 900000],
+	['Construcciones y equipos', 1600000, 1850000],
+	['Amortización acumulada', -560000, -776667],
+	['Activo fijo', 1940000, 1973333, 'subtotal'],
+	['Total activo', 2399000, 3301046, 'total'],
+	['Pasivo y patrimonio neto', null, null, 'seccion'],
+	['Cuentas a pagar', 35000, 47887],
+	['Impuesto a las ganancias a pagar', 0, 241206],
+	['Pasivo', 35000, 289093, 'subtotal'],
+	['Capital y reservas', 2364000, 2614000],
+	['Resultados acumulados', 0, 397953],
+	['Patrimonio neto', 2364000, 3011953, 'subtotal'],
+	['Total pasivo y patrimonio neto', 2399000, 3301046, 'total'],
+];
+export const ciclo = cicloOperativo({ invIni: 37191620, invFin: 32546821, cxcIni: 19276679, cxcFin: 23428058, cxpIni: 11660590, cxpFin: 8748111, ventas: 167067038, factorVentas: 1.21, cmv: 60016857 });
+export const pCxpIva = (365 * ciclo.cxpProm) / (ciclo.compras * 1.21);
+
+<Nota titulo="Complemento de la cursada">
+El libro arma los flujos de caja sin pasar por los estados contables. La cursada, en cambio, parte de ellos: los lee, los proyecta en un presupuesto y los resume en índices. Esta página reúne esos temas y los conecta con el [flujo de caja](/estudio-financiero/flujos-de-caja/estructura/). El balance se repasa en [El balance y el apalancamiento](/cursada/balance/).
+</Nota>
+
+## El estado de resultados
+
+<Definicion termino="Estado de resultados">
+El estado contable que muestra los ingresos y los costos **devengados** en un período, y el resultado que dejan. A diferencia del balance, que es una foto en una fecha, es una película: mide lo que pasó entre dos fechas.
+</Definicion>
+
+Su estructura ordena los costos según su función, y en cada escalón aparece un resultado que después se usa en los ratios:
+
+<Ejemplo titulo="Estado de resultados de la empresa del balance">
+
+La empresa de [El balance y el apalancamiento](/cursada/balance/) tuvo en el año estos resultados (las cifras son supuestas, para ilustrar los cálculos de esta página).
+
+<Tabla
+	primera="Concepto"
+	columnas={['Importe ($)']}
+	filas={[
+		{ label: 'Ventas brutas', valores: [er.brutas] },
+		{ label: 'Descuentos, bonificaciones y devoluciones', valores: [-er.deducciones] },
+		{ label: 'Ventas netas', valores: [ventas], tipo: 'subtotal' },
+		{ label: 'Costo de la mercadería vendida (CMV)', valores: [-er.cmv] },
+		{ label: 'Margen bruto', valores: [mb], tipo: 'subtotal' },
+		{ label: 'Gastos de comercialización', valores: [-er.comerc] },
+		{ label: 'Gastos de administración', valores: [-er.adm] },
+		{ label: 'Resultado operativo (UAII o EBIT)', valores: [ro], tipo: 'subtotal' },
+		{ label: 'Intereses (resultados financieros)', valores: [-er.intereses] },
+		{ label: 'Resultado antes de impuestos (UAI o EBT)', valores: [uai], tipo: 'subtotal' },
+		{ label: `Impuesto a las ganancias (${pct(er.t, 0)})`, valores: [-imp] },
+		{ label: 'Resultado neto del ejercicio', valores: [rn], tipo: 'total' },
+	]}
+/>
+
+</Ejemplo>
+
+Si hubiera otros ingresos o egresos ajenos a la actividad principal (la venta de un bien de uso, por ejemplo), se agregan después del resultado operativo. La depreciación del ejercicio está repartida: la de la planta forma parte del costo de lo vendido y la de las oficinas, de los gastos de administración.
+
+### Industrial, comercial o de servicios
+
+Lo que cambia entre los tres tipos de empresa es qué entra en el **costo de lo vendido** y qué inventarios hay que atravesar para llegar a él:
+
+| | Industrial | Comercial | Servicios |
+| --- | --- | --- | --- |
+| **Qué vende** | Productos que fabrica | Mercadería que compra y revende | Servicios |
+| **Costo de lo vendido** | Materia prima, mano de obra directa y costos indirectos de fabricación de lo vendido | Costo de compra de la mercadería vendida | Mano de obra y demás costos dedicados a prestar el servicio |
+| **Inventarios** | Materias primas, producción en proceso y productos terminados | Mercadería de reventa | Prácticamente no tiene |
+| **Costos del período** | Gastos de comercialización y de administración | Ídem | Ídem |
+
+<Definicion termino="Costo del producto y costo del período">
+El **costo del producto** es el que se incorpora a lo que se fabrica o se compra para vender: queda en el balance como inventario y pasa al estado de resultados recién cuando se vende, como costo de lo vendido. El **costo del período** (comercialización, administración) no se asocia a los productos: va a resultados en el período en que se incurre.
+</Definicion>
+
+En una empresa industrial, el costo del producto recorre tres inventarios antes de llegar al costo de lo vendido:
+
+<Formula id="cu-co-cmv-industrial" />
+
+<Ejemplo titulo="De las compras de materia prima al costo de lo vendido">
+
+<Tabla
+	primera="Concepto"
+	columnas={['Importe ($)']}
+	filas={[
+		{ label: 'Inventario inicial de materias primas', valores: [ind.eiMP] },
+		{ label: 'Compras de materias primas', valores: [ind.compras] },
+		{ label: 'Inventario final de materias primas', valores: [-ind.efMP] },
+		{ label: 'Materia prima consumida', valores: [mpCons], tipo: 'subtotal' },
+		{ label: 'Mano de obra directa', valores: [ind.mod] },
+		{ label: 'Costos indirectos de fabricación', valores: [ind.cif] },
+		{ label: 'Costo de producción del período', valores: [cp], tipo: 'subtotal' },
+		{ label: 'Inventario inicial de producción en proceso', valores: [ind.eiPP] },
+		{ label: 'Inventario final de producción en proceso', valores: [-ind.efPP] },
+		{ label: 'Costo de la producción terminada', valores: [pt], tipo: 'subtotal' },
+		{ label: 'Inventario inicial de productos terminados', valores: [ind.eiPT] },
+		{ label: 'Inventario final de productos terminados', valores: [-ind.efPT] },
+		{ label: 'Costo de lo vendido', valores: [cmvInd], tipo: 'total' },
+	]}
+/>
+
+</Ejemplo>
+
+Los elementos del costo de producción (materia prima, mano de obra directa y costos indirectos) se desarrollan en [Costos](/cursada/costos/).
+
+## Del estado de resultados al flujo de caja
+
+El resultado contable no es lo que entra y sale de caja. Las diferencias principales:
+
+- **Devengado y percibido.** Las ventas se registran al facturar, aunque se cobren después; las compras, al recibirlas, aunque se paguen a plazo. La diferencia se acumula en créditos por ventas y deudas con proveedores, es decir, en el **capital de trabajo**.
+- **Depreciaciones.** Restan en el resultado, pero no son una salida de caja: el pago ocurrió al comprar el bien.
+- **Inversiones.** Comprar un bien de uso es una salida de caja que no pasa por el resultado; solo entra en él, de a poco, a través de la depreciación.
+- **Préstamos.** Recibir un préstamo o devolver capital mueve la caja sin afectar el resultado; solo los intereses son gasto.
+
+Por eso, para pasar del resultado a la caja, se suman las depreciaciones, se restan las inversiones y se ajusta por la variación del capital de trabajo y por los movimientos de deuda. Es el mismo ordenamiento del [flujo de caja del proyecto](/estudio-financiero/flujos-de-caja/estructura/): ingresos y egresos afectos a impuesto, gastos no desembolsables, impuesto, ajuste por gastos no desembolsables, inversiones y capital de trabajo.
+
+## Presupuesto económico y presupuesto financiero
+
+<Definicion termino="Presupuesto económico">
+La proyección de los resultados de un período por lo **devengado**: ventas, costos y utilidad, sin importar cuándo se cobra o se paga. Responde si el negocio gana o pierde.
+</Definicion>
+
+<Definicion termino="Presupuesto financiero">
+La proyección de los **cobros**, los **pagos** y el saldo de caja de cada subperíodo. Responde si va a alcanzar el dinero y cuándo hará falta financiamiento.
+</Definicion>
+
+Los dos se arman con los mismos datos y son complementarios: un negocio puede ganar plata y aun así quedarse sin caja, sobre todo si crece, porque tiene que financiar los créditos a sus clientes antes de cobrarlos.
+
+<Ejemplo titulo="Presupuesto de un trimestre">
+
+Una empresa comercial proyecta el primer trimestre:
+
+- Ventas de 100.000, 120.000 y 150.000 en enero, febrero y marzo. Se cobra la mitad al contado y la otra mitad al mes siguiente. Las ventas de diciembre fueron 80.000, así que en enero se cobran 40.000.
+- El costo de la mercadería es el 60% de las ventas. Se compra cada mes lo que se vende y se paga a 30 días; en enero se pagan 48.000 de compras de diciembre.
+- Gastos fijos de 25.000 por mes, de los cuales 5.000 son depreciación de los bienes de uso.
+- En febrero se compra al contado un equipo de 80.000, que empieza a amortizarse en el ejercicio siguiente.
+- Caja inicial: 10.000. Para simplificar, no hay impuestos.
+
+<Tabla
+	titulo="Presupuesto económico"
+	primera="Concepto"
+	columnas={[...MESES, 'Trimestre']}
+	filas={[
+		{ label: 'Ventas', valores: [...pres.economico.ventas, pres.economico.total.ventas] },
+		{ label: 'Costo de la mercadería vendida', valores: [...pres.economico.cmv.map((x) => -x), -pres.economico.total.cmv] },
+		{ label: 'Margen bruto', valores: [...pres.economico.margen, pres.economico.total.margen], tipo: 'subtotal' },
+		{ label: 'Gastos fijos (incluye depreciación)', valores: [...pres.economico.fijos.map((x) => -x), -pres.economico.total.fijos] },
+		{ label: 'Resultado', valores: [...pres.economico.resultado, pres.economico.total.resultado], tipo: 'total' },
+	]}
+/>
+
+<Tabla
+	titulo="Presupuesto financiero"
+	primera="Concepto"
+	columnas={MESES}
+	filas={[
+		{ label: 'Saldo inicial de caja', valores: pres.financiero.saldoInicial, tipo: 'tenue' },
+		{ label: 'Cobro de ventas al contado', valores: pres.financiero.cobroContado },
+		{ label: 'Cobro de ventas del mes anterior', valores: pres.financiero.cobroCredito },
+		{ label: 'Total de cobros', valores: pres.financiero.cobros, tipo: 'subtotal' },
+		{ label: 'Pago a proveedores (compras del mes anterior)', valores: pres.financiero.pagoProveedores.map((x) => -x) },
+		{ label: 'Gastos fijos pagados (sin depreciación)', valores: pres.financiero.pagoFijos.map((x) => -x) },
+		{ label: 'Compra del equipo', valores: pres.financiero.pagoInversion.map((x) => (x ? -x : null)) },
+		{ label: 'Total de pagos', valores: pres.financiero.pagos.map((x) => -x), tipo: 'subtotal' },
+		{ label: 'Saldo del mes', valores: pres.financiero.neto },
+		{ label: 'Saldo final de caja', valores: pres.financiero.saldoFinal, tipo: 'total' },
+	]}
+/>
+
+El presupuesto económico muestra ganancia todos los meses. El financiero muestra que en febrero la caja queda en **{num(pres.financiero.minimo)}**: hay que conseguir financiamiento por lo menos por {num(-pres.financiero.minimo)} (o negociar plazos) aunque el negocio sea rentable. En marzo la situación se revierte.
+
+La diferencia entre el resultado del trimestre y lo que cambió la caja se explica con los mismos ajustes del flujo de fondos:
+
+<Tabla
+	titulo="Del resultado a la caja"
+	primera="Concepto"
+	columnas={['Importe ($)']}
+	filas={[
+		{ label: 'Resultado del trimestre', valores: [pres.conciliacion.resultado] },
+		{ label: 'Más: depreciación (no es salida de caja)', valores: [pres.conciliacion.depreciacion] },
+		{ label: 'Menos: compra del equipo', valores: [pres.conciliacion.inversion] },
+		{ label: `Menos: aumento de créditos por ventas (de ${num(pres.conciliacion.cxcIni)} a ${num(pres.conciliacion.cxcFinal)})`, valores: [pres.conciliacion.deltaCxc] },
+		{ label: `Más: aumento de deudas con proveedores (de ${num(pres.conciliacion.provIni)} a ${num(pres.conciliacion.provFinal)})`, valores: [pres.conciliacion.deltaProv] },
+		{ label: 'Variación de la caja', valores: [pres.conciliacion.variacionCaja], tipo: 'total' },
+	]}
+/>
+
+<Resultado etiqueta="Caja" valor={`${num(pres.conciliacion.cajaInicial)} al inicio → ${num(pres.conciliacion.cajaFinal)} al final del trimestre`} nota={`Resultado de ${num(pres.conciliacion.resultado)}, pero la caja solo sube ${num(pres.conciliacion.variacionCaja)}.`} />
+
+</Ejemplo>
+
+## Ratios
+
+Un ratio relaciona dos datos de los estados contables para medir un aspecto de la empresa. Solos dicen poco: se comparan con los de años anteriores, con los planeados y con los de otras empresas de la industria. Un activo fijo alto es normal en una petrolera y raro en un comercio; crecer 10% es poco si el mercado creció 15%.
+
+<Formula id="cu-co-liquidez" />
+
+<Formula id="cu-co-endeudamiento" />
+
+<Formula id="cu-co-rentabilidad" />
+
+<Formula id="cu-co-rotaciones" />
+
+<Formula id="cu-co-cobertura" />
+
+<Ejemplo titulo="Los ratios de la empresa del balance">
+
+Con el balance de [El balance y el apalancamiento](/cursada/balance/) y el estado de resultados de arriba. Se supone que en el año se devolvieron 25.000 de capital de las deudas. Como hay un solo balance, se usan saldos de cierre en lugar de promedios.
+
+<Tabla
+	primera="Ratio"
+	columnas={['Cálculo', 'Valor']}
+	contable={false}
+	filas={[
+		{ label: 'Liquidez', valores: [], tipo: 'seccion' },
+		{ label: 'Liquidez corriente', valores: [`${num(bal.ac)} / ${num(bal.pc)}`, num(r.liquidez, 2)] },
+		{ label: 'Prueba ácida', valores: [`(${num(bal.ac)} − ${num(bal.inv)}) / ${num(bal.pc)}`, num(r.acida, 2)] },
+		{ label: 'Endeudamiento', valores: [], tipo: 'seccion' },
+		{ label: 'Endeudamiento (Deuda / PN)', valores: [`${num(bal.pasivo)} / ${num(bal.pn)}`, num(r.endeudamiento, 2)] },
+		{ label: 'Multiplicador (Activo / PN)', valores: [`${num(bal.activo)} / ${num(bal.pn)}`, num(r.multiplicador, 2)] },
+		{ label: 'Solvencia (PN / Deuda)', valores: [`${num(bal.pn)} / ${num(bal.pasivo)}`, num(r.solvencia, 2)] },
+		{ label: 'Rentabilidad', valores: [], tipo: 'seccion' },
+		{ label: 'ROA (RO / Activo)', valores: [`${num(ro)} / ${num(bal.activo)}`, pct(r.roa, 1)] },
+		{ label: 'ROE (RN / PN)', valores: [`${num(rn)} / ${num(bal.pn)}`, pct(r.roe, 1)] },
+		{ label: 'ROS (RO / Ventas)', valores: [`${num(ro)} / ${num(ventas)}`, pct(r.ros, 1)] },
+		{ label: 'Actividad', valores: [], tipo: 'seccion' },
+		{ label: 'Rotación del activo', valores: [`${num(ventas)} / ${num(bal.activo)}`, num(r.rotActivo, 2)] },
+		{ label: 'Rotación del activo fijo', valores: [`${num(ventas)} / ${num(bal.af)}`, num(r.rotFijo, 2)] },
+		{ label: 'Rotación del inventario', valores: [`${num(er.cmv)} / ${num(bal.inv)}`, `${num(r.rotInv, 1)} veces · ${num(r.diasInv, 1)} días`] },
+		{ label: 'Rotación de créditos', valores: [`${num(ventas)} / ${num(bal.cxc)}`, `${num(r.rotCxc, 1)} veces · ${num(r.diasCxc, 1)} días`] },
+		{ label: 'Rotación de proveedores', valores: [`${num(er.cmv)} / ${num(bal.prov)}`, `${num(r.rotCxp, 1)} veces · ${num(r.diasCxp, 1)} días`] },
+		{ label: 'Cobertura', valores: [], tipo: 'seccion' },
+		{ label: 'Cobertura de intereses', valores: [`${num(ro)} / ${num(er.intereses)}`, num(r.coberturaIntereses, 2)] },
+		{ label: 'Cobertura total de deudas', valores: [`${num(ro)} / (${num(er.intereses)} + 25.000 / 0,65)`, num(r.coberturaTotal, 2)] },
+	]}
+	nota="Las compras se estiman iguales al CMV porque el inventario no cambia en el año."
+/>
+
+Por cada peso de deuda de corto plazo hay {num(r.liquidez, 2)} de activo corriente, y {num(r.acida, 2)} sin contar el inventario. Los dueños financian algo más de la mitad del activo: por cada peso de patrimonio hay {num(r.endeudamiento, 2)} de deuda. El resultado operativo cubre {num(r.coberturaIntereses, 1)} veces los intereses, pero apenas {num(r.coberturaTotal, 2)} veces el servicio completo de la deuda.
+
+</Ejemplo>
+
+<Nota titulo="Apalancamiento financiero como ratio">
+La cursada incluye entre los índices de endeudamiento el **apalancamiento financiero**, definido como recursos exigibles sobre total pasivo. La definición viene de la terminología española, donde «pasivo total» es todo el lado derecho del balance, incluido el patrimonio neto. En la terminología argentina equivale a deuda sobre activo: en el ejemplo, {num(bal.pasivo)} / {num(bal.activo)} = {pct(r.deudaActivo, 1)}.
+</Nota>
+
+<Atencion titulo="Tres ROA y tres ROE">
+La cursada define el ROA con el **resultado operativo antes de impuestos** y el ROE con el **resultado neto**, los dos contables. El libro llama ROA y ROE a cocientes con **flujos**: el resultado después de impuestos más las depreciaciones (ver [Payback, ROA, ROE y RBC](/evaluacion/criterios/payback-roa-roe-rbc/)). Y el gráfico de apalancamiento de [El balance](/cursada/balance/) compara el ROE con el rendimiento de los activos **después** de impuestos, $$r\,(1 - t)$$, para que los dos queden en la misma base. Antes de comparar, conviene fijarse cuál se está usando.
+</Atencion>
+
+### DuPont
+
+El ROE se puede descomponer en tres factores, cada uno con una lectura de gestión:
+
+<Formula id="cu-co-dupont" />
+
+<Ejemplo titulo="DuPont de la empresa del balance">
+
+$$
+\begin{aligned}
+\text{Margen neto} &= \frac{58.500}{600.000} = 9{,}75\%\\
+\text{Rotación} &= \frac{600.000}{552.500} = 1{,}086\\
+\text{Multiplicador} &= \frac{552.500}{322.500} = 1{,}713
+\end{aligned}
+$$
+
+$$
+ROE = 9{,}75\% \times 1{,}086 \times 1{,}713 = 18{,}14\%
+$$
+
+<Resultado etiqueta="ROE" valor={pct(r.margenNeto * r.rotActivo * r.multiplicador, 2)} nota={`Igual a ${num(rn)} / ${num(bal.pn)}.`} />
+
+</Ejemplo>
+
+Para mejorar el ROE hay tres caminos: más **margen** (subir precios con diferenciación o bajar costos), más **rotación** (vender más con los mismos activos: menos inventario, cobrar antes, tercerizar) o más **multiplicador** (financiarse más con deuda, que también sube el riesgo). Es la idea de "utilidad igual a margen por rotación": un hipermercado gana con márgenes chicos y mucha rotación; una concesionaria de autos de alta gama, con márgenes altos y poca rotación.
+
+<Atencion titulo="Margen por rotación no es el ROA de la cursada">
+El material de la cursada marca los dos primeros factores como ROA. Su producto es resultado **neto** sobre activo ({pct(rn / bal.activo, 2)} en el ejemplo), mientras que el ROA definido entre los ratios usa el resultado **operativo** ({pct(r.roa, 2)}). Son dos medidas distintas con el mismo nombre.
+</Atencion>
+
+## Análisis vertical y horizontal
+
+<Formula id="cu-co-vertical-horizontal" />
+
+El **análisis vertical** compara cada partida con una base del mismo período: el total del activo en el balance, las ventas netas en el estado de resultados. Muestra la estructura: cómo está invertido el activo, cómo se financia, qué parte de cada peso vendido se va en cada costo. El **análisis horizontal** compara cada partida con la del período anterior (o con lo planeado) y muestra tendencias.
+
+<Ejemplo titulo="Análisis vertical de un estado de resultados">
+
+<Tabla
+	primera="Concepto"
+	columnas={['Importe ($)', '% de las ventas']}
+	filas={vert.map(([label, v, tipo]) => ({ label, valores: [v, pct(v / 2440750, 1)], tipo: tipo ?? undefined }))}
+	nota="Las dos líneas de gastos operativos suman 416.414; el material de la cursada muestra 416.413 por redondeo."
+/>
+
+De cada peso vendido, 50 centavos se van en el costo de producción y 17 en gastos operativos; el resultado operativo es el 28% de las ventas y el neto, el 18%.
+
+</Ejemplo>
+
+<Ejemplo titulo="Análisis horizontal del balance de la misma empresa">
+
+<Tabla
+	primera="Rubro"
+	columnas={['Año 1', 'Año 2', 'Variación', 'Variación %']}
+	filas={horiz.map(([label, a, b, tipo]) => (tipo === 'seccion' ? { label, valores: [], tipo } : { label, valores: [a, b, b - a, variacionPct(a, b)], tipo }))}
+	nota="n/c: no corresponde calcular la variación relativa porque el saldo del año 1 es cero."
+/>
+
+La caja se multiplica por 26 y los créditos bajan un tercio: la empresa cobró y acumuló efectivo. El activo fijo casi no cambia (la inversión de 250.000 se compensa con la amortización del año) y el pasivo crece por el impuesto a pagar. El resultado acumulado del año 2 es el mismo del análisis vertical: el balance y el estado de resultados están conectados.
+
+</Ejemplo>
+
+## Ciclo operativo y ciclo de efectivo
+
+<Definicion termino="Ciclo operativo y ciclo de efectivo">
+El **ciclo operativo** es el tiempo que pasa desde que se compra el inventario hasta que se cobra la venta: el período de inventario más el de cobro. El **ciclo de efectivo** descuenta el período en que los proveedores financian la compra: son los días entre que se paga y se cobra, que la empresa tiene que financiar.
+</Definicion>
+
+<Formula id="cu-co-ciclo" />
+
+Acortarlo, sin dañar el negocio, libera fondos: es la lógica del [capital de trabajo](/estudio-financiero/inversiones/capital-de-trabajo/), que el libro estima con el método del período de desfase. El cálculo con los estados contables de una empresa en marcha se llama ex post; para un proyecto nuevo hay que estimarlo ex ante.
+
+<Ejemplo titulo="Una empresa farmacéutica mediana">
+
+<Tabla
+	primera="Cuenta"
+	columnas={['Saldo inicial', 'Saldo final', 'Promedio']}
+	filas={[
+		{ label: 'Inventario', valores: [37191620, 32546821, ciclo.invProm] },
+		{ label: 'Cuentas por cobrar', valores: [19276679, 23428058, ciclo.cxcProm] },
+		{ label: 'Cuentas por pagar', valores: [11660590, 8748111, ciclo.cxpProm] },
+	]}
+	nota="Ventas del año: 167.067.038. Costo de la mercadería vendida: 60.016.857."
+/>
+
+**Período de inventario.** El inventario rota $$60.016.857 / 34.869.220 = 1{,}72$$ veces por año: se mantiene en promedio $$365 / 1{,}72 \approx 212$$ días antes de venderse.
+
+**Período de cobro.** Como las cuentas por cobrar incluyen IVA, se comparan con las ventas con IVA: $$167.067.038 \times 1{,}21 = 202.151.116$$. Rotan $$202.151.116 / 21.352.368 = 9{,}46$$ veces y el período es $$365 / 9{,}46 = 38{,}58$$ días.
+
+**Ciclo operativo:** 212 + 38,58 = **250,58 días**.
+
+**Período de pago.** Las compras salen de la diferencia de inventarios: $$32.546.821 - 37.191.620 + 60.016.857 = 55.372.058$$. Rotan $$55.372.058 / 10.204.350 = 5{,}42$$ veces y el período es $$365 / 5{,}42 = 67{,}34$$ días.
+
+**Ciclo de efectivo:** 250,58 − 67,34 = **183,24 días**.
+
+<Resultado etiqueta="Ciclo de efectivo" valor="183,24 días" nota={`Sin redondear las rotaciones: ${num(ciclo.pInv, 2)} + ${num(ciclo.pCxc, 2)} − ${num(ciclo.pCxp, 2)} = ${num(ciclo.efectivo, 2)} días.`} />
+
+<Errata titulo="Ciclo de efectivo: se restan 67,34 días">
+El material de la cursada calcula un período de pago de 67,34 días, pero al armar el ciclo de efectivo resta **67,43** y llega a 183,15 días. Con sus propios números, el resultado es 250,58 − 67,34 = **183,24 días**.
+</Errata>
+
+</Ejemplo>
+
+<Atencion titulo="IVA en las ventas, pero no en las compras">
+El material aclara que las compras deberían ir con IVA, igual que las ventas, porque las cuentas por pagar lo incluyen, pero usa las compras sin IVA que salen del costo de lo vendido. Con compras con IVA ($$55.372.058 \times 1{,}21$$), el período de pago sería de {num(pCxpIva, 1)} días y el ciclo de efectivo, de unos {num(ciclo.operativo - pCxpIva, 0)} días. Lo importante es ser coherente: si el saldo incluye IVA, el flujo con que se lo compara también.
+</Atencion>
+
+## Grados de apalancamiento
+
+Los costos fijos amplifican los cambios de las ventas. Si una parte de los costos no baja cuando caen las ventas, la utilidad cae proporcionalmente más; y al revés cuando suben. Hay dos fuentes de costos fijos, y cada una tiene su grado de apalancamiento:
+
+<Formula id="cu-co-gao" />
+
+<Formula id="cu-co-gaf" />
+
+<Formula id="cu-co-gat" />
+
+Para calcularlos, el estado de resultados se reordena separando los costos variables de los fijos: ventas menos costos y gastos variables da el **margen de contribución**; menos los costos fijos, la UAII; menos los intereses, la UAI; menos el impuesto, la utilidad neta (y dividida por la cantidad de acciones, la utilidad por acción).
+
+<Ejemplo titulo="Los apalancamientos de la empresa del balance">
+
+De los 330.000 de CMV, 300.000 son variables y 30.000 fijos (la depreciación de la planta, entre otros); de los gastos de comercialización, 60.000 son variables (comisiones y fletes) y 30.000 fijos; los 70.000 de administración son fijos. En total, 360.000 de costos variables y 130.000 de fijos. Si las ventas suben 10%:
+
+<Tabla
+	primera="Concepto"
+	columnas={['Actual', 'Ventas +10%', 'Variación']}
+	contable={false}
+	filas={[
+		{ label: 'Ventas', valores: [ventas, ventas * 1.1, pct(ap.dVentas, 1)] },
+		{ label: 'Costos variables', valores: [-360000, -396000, null] },
+		{ label: 'Margen de contribución', valores: [ap.base.mc, ap.nuevo.mc, pct(ap.nuevo.mc / ap.base.mc - 1, 1)], tipo: 'subtotal' },
+		{ label: 'Costos fijos', valores: [-130000, -130000, null] },
+		{ label: 'UAII', valores: [ap.base.uaii, ap.nuevo.uaii, pct(ap.dUaii, 1)], tipo: 'subtotal' },
+		{ label: 'Intereses', valores: [-er.intereses, -er.intereses, null] },
+		{ label: 'UAI', valores: [ap.base.uai, ap.nuevo.uai, pct(ap.dUai, 1)], tipo: 'subtotal' },
+		{ label: `Impuesto (${pct(er.t, 0)})`, valores: [-ap.base.impuesto, -ap.nuevo.impuesto, null] },
+		{ label: 'Utilidad neta', valores: [ap.base.un, ap.nuevo.un, pct(ap.dUn, 1)], tipo: 'total' },
+	]}
+/>
+
+$$
+\begin{aligned}
+GAO &= \frac{240.000}{110.000} = 2{,}18\\
+GAF &= \frac{110.000}{90.000} = 1{,}22\\
+GAT &= 2{,}18 \times 1{,}22 = \frac{240.000}{90.000} = 2{,}67
+\end{aligned}
+$$
+
+Un aumento del 10% de las ventas sube la UAII {pct(ap.dUaii, 1)} (10% × {num(ap.base.gao, 2)}) y la utilidad neta {pct(ap.dUn, 1)} (10% × {num(ap.base.gat, 2)}). Con una caída del 10% pasaría lo mismo, pero hacia abajo.
+
+</Ejemplo>
+
+Los grados de apalancamiento valen para el nivel de ventas en que se calculan: cuanto más cerca del punto de equilibrio, mayores. El libro presenta el operativo como apalancamiento operacional, con el mismo cociente entre contribución y utilidad, en [Punto de equilibrio](/costos-y-estudio-tecnico/estimacion-de-costos/punto-de-equilibrio/). El financiero se relaciona con el efecto de la deuda sobre el ROE de [El balance y el apalancamiento](/cursada/balance/): los intereses son un costo fijo que amplifica la variación de la utilidad del accionista.
