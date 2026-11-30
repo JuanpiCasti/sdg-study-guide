@@ -45,6 +45,32 @@ Cada fórmula aparece con sus variables definidas y un enlace al tema donde se e
 `,
 ];
 
+/** Los grupos de la cursada siguen el orden de la barra lateral; los que no figuran van al final. */
+const ORDEN_CURSADA = [
+	'Empresa e inversión',
+	'Mercado y precios',
+	'Elementos de economía',
+	'Contabilidad básica',
+	'Estados contables y ratios',
+	'Balance y apalancamiento',
+	'Costos y costeo',
+	'Tasas equivalentes',
+	'Créditos',
+	'Capital de trabajo en la cursada',
+	'Tasa de descuento según la cátedra',
+	'Tipos de flujo y valuación',
+	'Sensibilización probabilística',
+	'Decisiones bajo incertidumbre',
+	'Caso integral',
+	'Business case y unit economics',
+];
+const rango = (g: string) => {
+	const i = ORDEN_CURSADA.indexOf(g);
+	return i < 0 ? ORDEN_CURSADA.length : i;
+};
+const cursada = porCap.get(CURSADA);
+if (cursada) cursada.sort((a, b) => rango(a) - rango(b));
+
 for (const cap of [...porCap.keys()].sort((a, b) => a - b)) {
 	partes.push(`## ${titulos.get(cap) ?? `Capítulo ${cap}`}\n`);
 	for (const g of porCap.get(cap)!) {

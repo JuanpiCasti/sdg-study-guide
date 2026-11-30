@@ -190,9 +190,43 @@ export default defineConfig({
 				{
 					label: 'Complementos de la cursada',
 					items: [
-						{ slug: 'cursada/creditos' },
-						{ slug: 'cursada/tasas-equivalentes' },
-						{ slug: 'cursada/balance' },
+						{
+							label: 'Empresa y entorno',
+							collapsed: true,
+							items: [
+								{ slug: 'cursada/empresa-e-inversion' },
+								{ slug: 'cursada/entorno-y-mercado' },
+								{ slug: 'cursada/modelos-de-negocio' },
+								{ slug: 'cursada/elementos-de-economia' },
+							],
+						},
+						{
+							label: 'Contabilidad y costos',
+							collapsed: true,
+							items: [
+								{ slug: 'cursada/contabilidad-basica' },
+								{ slug: 'cursada/estados-contables-y-ratios' },
+								{ slug: 'cursada/balance' },
+								{ slug: 'cursada/costos' },
+							],
+						},
+						{
+							label: 'Finanzas y evaluación',
+							collapsed: true,
+							items: [
+								{ slug: 'cursada/tasas-equivalentes' },
+								{ slug: 'cursada/creditos' },
+								{ slug: 'cursada/capital-de-trabajo' },
+								{ slug: 'cursada/tipos-de-flujo-y-valuacion' },
+								{ slug: 'cursada/decisiones-bajo-incertidumbre' },
+							],
+						},
+						{
+							label: 'Práctica',
+							collapsed: true,
+							items: [{ slug: 'cursada/caso-integral' }, { slug: 'cursada/business-case' }],
+						},
+						{ slug: 'cursada/modulo-ii' },
 					],
 				},
 				{

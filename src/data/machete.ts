@@ -28,9 +28,9 @@ export const bloques: Bloque[] = [
 		titulo: 'Precios y demanda',
 		fuente: 'Cap. 4',
 		renglones: [
-			{ n: 'Margen sobre el precio', tex: 'P = \\dfrac{C_u}{1 - j}' },
-			{ n: 'Margen sobre el costo', tex: 'P = C_u\\,(1 + h)' },
-			{ n: 'Elasticidad precio', tex: 'E_p = \\dfrac{\\Delta Q / Q}{\\Delta P / P}', nota: 'La cátedra usa |E|: elástica si |E| > 1, inelástica si |E| < 1' },
+			{ n: 'Margen', tex: 'P = \\dfrac{C_u}{1 - j} \\qquad P = C_u\\,(1 + h)', nota: 'j: sobre el precio; h: sobre el costo' },
+			{ n: 'Elasticidad precio', tex: 'E_p = \\dfrac{\\Delta Q / Q}{\\Delta P / P}', nota: 'La cátedra usa |E|. Si |E| > 1, subir el precio baja el ingreso total; si |E| < 1, lo sube.' },
+			{ n: 'Precios (cátedra)', tex: 'P_{\\min} = CV_u \\quad P_{\\text{téc}} = CT_u \\quad P_{\\text{obj}} = CT_u + \\tfrac{r\\,I}{Q}', nota: 'El costo pone el piso; el mercado, el techo.' },
 		],
 	},
 	{
@@ -46,6 +46,17 @@ export const bloques: Bloque[] = [
 		],
 	},
 	{
+		id: 'ratios',
+		titulo: 'Ratios y apalancamiento',
+		fuente: 'Cursada',
+		renglones: [
+			{ n: 'Estructura', tex: '\\text{End.} = \\dfrac{D}{PN} \\quad \\text{Mult.} = \\dfrac{A}{PN} = 1 + \\dfrac{D}{PN}' },
+			{ n: 'DuPont', tex: 'ROE = \\dfrac{RN}{V} \\cdot \\dfrac{V}{A} \\cdot \\dfrac{A}{PN}' },
+			{ n: 'Grados', tex: 'GAO = \\dfrac{MC}{UAII} \\quad GAF = \\dfrac{UAII}{UAI}', nota: 'GAT = GAO · GAF = MC / UAI' },
+			{ n: 'Ciclo de efectivo', nota: 'días de inventario + días de cobro − días de pago' },
+		],
+	},
+	{
 		id: 'kt',
 		titulo: 'Capital de trabajo',
 		fuente: 'Cap. 12',
@@ -53,7 +64,7 @@ export const bloques: Bloque[] = [
 			{ n: 'Contable (perfil)', tex: 'KT = AC - PC' },
 			{ n: 'Período de desfase', tex: 'ICT = \\dfrac{C_a}{365}\\, n_d', nota: 'Ca: costo anual; nd: días de desfase' },
 			{ n: 'Déficit máximo acumulado', tex: 'ICT = \\max_m \\left(-\\textstyle\\sum_{\\tau \\le m} (Y_\\tau - E_\\tau)\\right)' },
-			{ nota: 'Cada aumento de KT se invierte un período antes; todo se recupera al final.' },
+			{ nota: 'La guía también lo da en meses de costo, como monto o por condiciones comerciales. Cada aumento se invierte un período antes; todo se recupera al final.' },
 		],
 	},
 	{
@@ -87,6 +98,16 @@ export const bloques: Bloque[] = [
 			'+ valor de desecho y recupero de KT',
 			'+ préstamo − amortización de la deuda',
 			'= Flujo de fondos del inversionista',
+		],
+	},
+	{
+		id: 'horizonte',
+		titulo: 'Impuestos y fin del horizonte',
+		fuente: 'Cursada',
+		renglones: [
+			{ n: 'Pérdida', nota: 'Si «proyecta utilidades», el impuesto negativo es un ahorro. Si no, impuesto 0 y la pérdida se descuenta el año siguiente.' },
+			{ n: 'Fin del horizonte', nota: 'Activo vendido: VV gravado y VL como gasto. No vendido: se da de baja el VL (ahorra t · VL).' },
+			{ n: 'Momentos', nota: '«A comienzo del año N» va en N − 1. IVA incluido: dividir por 1,21.' },
 		],
 	},
 	{
@@ -133,7 +154,7 @@ export const bloques: Bloque[] = [
 			{ n: 'Deuda', tex: 'K_d\\,(1 - t) \\qquad K_d = \\dfrac{\\sum D_j\\, i_j}{\\sum D_j}' },
 			{ n: 'WACC', tex: 'k_0 = K_d\\,(1 - t)\\,\\dfrac{D}{A} + K_e\\,\\dfrac{P}{A}' },
 			{ n: 'CAPM', tex: 'K_e = R_f + \\beta\\,(R_m - R_f) \\;[+\\,\\text{riesgo país}]', nota: 'El riesgo país va solo si Rf, Rm y β son de EE. UU.' },
-			{ n: 'Beta', tex: '\\beta = \\dfrac{Cov(R_i, R_m)}{Var(R_m)} \\qquad \\beta_{cd} = \\beta_{sd}\\left[1 + (1 - t)\\,\\dfrac{D}{P}\\right]' },
+			{ n: 'Beta', tex: '\\beta_{cd} = \\beta_{sd}\\left[1 + (1 - t)\\,\\dfrac{D}{P}\\right]', nota: '$$\\beta = Cov(R_i, R_m)/Var(R_m)$$' },
 		],
 	},
 	{
@@ -145,7 +166,22 @@ export const bloques: Bloque[] = [
 			{ n: 'Apalancamiento', tex: 'VAN_{acc} - VAN_{puro} = VAN_{deuda}(k)', nota: 'Positivo si la deuda cuesta, neta de impuestos, menos que k. Con la misma tasa, igual suma el ahorro tributario.' },
 			{ nota: 'Libro: el flujo del inversionista va a Ke (sube con la deuda); el del proyecto, a la tasa de los activos o WACC.' },
 			{ n: 'VAN ajustado', tex: 'VAN_{\\text{proyecto}} + VAN_{\\text{deuda}}' },
+			{ n: 'Tipos de flujo', tex: 'FCF \\to WACC \\qquad ECF \\to K_e', nota: 'CCF = FCF + I · t, a la WACC antes de impuestos. V = E + D por los tres caminos.' },
+			{ n: 'Valor terminal', tex: 'VT_T = \\dfrac{FCF_T\\,(1 + g)}{WACC - g}' },
 			{ nota: 'Todo es incremental: entra solo lo que cambia con el proyecto.' },
+		],
+	},
+	{
+		id: 'incertidumbre',
+		titulo: 'Riesgo e incertidumbre',
+		fuente: 'Cursada · cap. 17',
+		renglones: [
+			{ n: 'Laplace · Wald · maximax', nota: 'Mayor promedio · mayor de los mínimos · mayor de los máximos.' },
+			{ n: 'Hurwicz', tex: 'H = \\theta\\,\\min + (1 - \\theta)\\,\\max', nota: 'θ: índice de pesimismo (cátedra).' },
+			{ n: 'Savage', nota: 'Arrepentimiento = mejor de la columna − resultado; elegir el menor de los máximos.' },
+			{ n: 'E(VAN)', tex: 'E(VAN) = \\sum_t \\dfrac{E(X_t)}{(1+k)^t}', nota: 'Beta: $$E = (a + 4b + c)/6$$, $$\\sigma = (c - a)/6$$. Triangular: $$E = (a + b + c)/3$$.' },
+			{ n: 'Varianza', tex: '\\text{indep.: } \\sum_t \\dfrac{\\sigma_t^2}{(1+k)^{2t}} \\quad \\text{correl.: } \\Big[\\sum_t \\dfrac{\\sigma_t}{(1+k)^{t}}\\Big]^2' },
+			{ n: 'Probabilidad', tex: 'P(VAN > 0) = \\Phi\\big(E(VAN)/\\sigma\\big)' },
 		],
 	},
 ];

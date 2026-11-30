@@ -26,17 +26,27 @@ const nota = (s: string) =>
 	{
 		bloques.map((b) => (
 			<section class="bloque" data-bloque={b.id}>
-				<h3>
-					{b.titulo} <span class="fuente">{b.fuente}</span>
-				</h3>
-				{b.lista && (
-					<ol class="lista">
-						{b.lista.map((l) => (
-							<li class:list={{ total: l.startsWith('=') }}>{l}</li>
-						))}
-					</ol>
-				)}
-				{b.renglones.map((r) => (
+				{/* El título va pegado a la lista o al primer renglón: nunca queda solo al pie de una columna. */}
+				<div class="cabeza">
+					<h3>
+						{b.titulo} <span class="fuente">{b.fuente}</span>
+					</h3>
+					{b.lista && (
+						<ol class="lista">
+							{b.lista.map((l) => (
+								<li class:list={{ total: l.startsWith('=') }}>{l}</li>
+							))}
+						</ol>
+					)}
+					{b.renglones.slice(0, 1).map((r) => (
+						<div class="renglon">
+							{r.n && <span class="n">{r.n}</span>}
+							{r.tex && <span class="f" set:html={tex(r.tex)} />}
+							{r.nota && <span class="nota" set:html={nota(r.nota)} />}
+						</div>
+					))}
+				</div>
+				{b.renglones.slice(1).map((r) => (
 					<div class="renglon">
 						{r.n && <span class="n">{r.n}</span>}
 						{r.tex && <span class="f" set:html={tex(r.tex)} />}
@@ -50,7 +60,7 @@ const nota = (s: string) =>
 
 <style>
 	.hoja {
-		--pt: 8.5pt;
+		--pt: 8pt;
 		position: relative;
 		box-sizing: border-box;
 		width: 210mm;
@@ -86,6 +96,9 @@ const nota = (s: string) =>
 	}
 	.bloque {
 		margin: 0 0 2.2mm;
+	}
+	.cabeza {
+		break-inside: avoid;
 	}
 	.bloque h3 {
 		break-after: avoid;
