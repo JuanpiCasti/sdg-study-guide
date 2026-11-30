@@ -104,6 +104,11 @@ export function lineChartGeometry(spec: LineChartSpec) {
 	const width = spec.width ?? 560;
 	const height = spec.height ?? 300;
 	const m = { ...DEFAULT_MARGIN, ...spec.margin };
+	// Con rótulos al final de cada serie, el margen derecho tiene que alcanzar para el más largo.
+	if ((spec.endLabels ?? spec.series.length <= 4) && spec.series.length > 1) {
+		const largo = Math.max(...spec.series.map((s) => s.label.length));
+		m.right = Math.max(m.right, Math.ceil(largo * 7.4 + 12));
+	}
 	const x = linear(spec.xDomain, [m.left, width - m.right]);
 	const y = linear(spec.yDomain, [height - m.bottom, m.top]);
 	return { width, height, m, x, y };

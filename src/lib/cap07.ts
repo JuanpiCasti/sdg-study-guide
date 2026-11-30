@@ -72,9 +72,9 @@ export function escalaSpec(f: number, width = 560): LineChartSpec {
 				y: Math.pow(2, f),
 				cls: 's-1',
 				label: `${pct(d.aumento, 1)} más inversión`,
-				anchor: 'end',
-				dx: -10,
-				dy: -10,
+				anchor: 'start',
+				dx: 10,
+				dy: 18,
 			},
 		],
 	};

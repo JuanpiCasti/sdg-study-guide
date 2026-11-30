@@ -132,8 +132,9 @@ export function cvuSpec(c: Cvu, q: number, width = 560): LineChartSpec {
 				y: ct(q),
 				cls: 's-out',
 				label: `R = ${num(R)}`,
-				anchor: 'start' as const,
-				dx: 10,
+				// En pantallas angostas, cerca del borde derecho el rótulo va a la izquierda del punto.
+				anchor: angosto && q > qMax * 0.6 ? ('end' as const) : ('start' as const),
+				dx: angosto && q > qMax * 0.6 ? -10 : 10,
 				dy: R >= 0 ? 18 : -10,
 			},
 		],

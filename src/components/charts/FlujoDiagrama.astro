@@ -20,7 +20,9 @@ interface Props {
 
 const { flujos, titulo, etiquetas, alto = 230, ancho = 560, animado = false, caption, decimales = 0 } = Astro.props;
 
-const padX = 36;
+// El margen lateral alcanza para centrar el rótulo de la primera y la última flecha sin que se corte.
+const anchoRotulo = (f: number) => (f === 0 ? 0 : num(f, decimales).length * 3.9 + 4);
+const padX = Math.max(36, anchoRotulo(flujos[0] ?? 0), anchoRotulo(flujos.at(-1) ?? 0));
 const padTop = 26;
 const padBottom = 26;
 const pill = { w: 26, h: 20 };

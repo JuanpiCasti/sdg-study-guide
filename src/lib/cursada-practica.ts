@@ -413,7 +413,7 @@ export function ktDominio(base: CondicionesKT): [number, number] {
 
 export function ktSVG(r: ResultadoKT, dominio: [number, number], width = 600): string {
 	const height = 320;
-	const m = { top: 24, right: 14, bottom: 40, left: width < 420 ? 46 : 58 };
+	const m = { top: 24, right: 14, bottom: 40, left: width < 420 ? 54 : 58 };
 	const n = r.filas.length;
 	const plotBottom = height - m.bottom;
 	const y = linear(dominio, [plotBottom, m.top]);

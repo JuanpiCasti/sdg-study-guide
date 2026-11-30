@@ -56,7 +56,7 @@ export function compararSistemas(p: number, i: number, n: number, t: number, k: 
 
 /** Columnas apiladas (interés abajo, amortización arriba) de un sistema. */
 export function cuotasSVG(filas: FilaPrestamo[], yMax: number, titulo: string, width = 300, height = 190): string {
-	const m = { top: 12, right: 8, bottom: 26, left: 54 };
+	const m = { top: 12, right: 8, bottom: 26, left: 66 };
 	const y = linear([0, yMax], [height - m.bottom, m.top]);
 	const band = (width - m.left - m.right) / filas.length;
 	const bw = Math.max(4, Math.min(22, band * 0.6));

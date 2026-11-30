@@ -161,16 +161,19 @@ export function elasticidadSVG(d: DemandaLineal, p: number, p0: number, width = 
 	// Demanda
 	out.push(
 		`<line class="el-demanda" x1="${r1(x(0))}" y1="${r1(y1(d.pMax))}" x2="${r1(x(d.qMax))}" y2="${r1(y1(0))}"/>`,
-		`<text class="viz-end-label" x="${r1(x(d.qMax * 0.86))}" y="${r1(y1(d.pMax * 0.14)) - 10}" text-anchor="start">Demanda</text>`,
+		`<text class="viz-end-label" x="${r1(x(d.qMax * 0.7))}" y="${r1(y1(d.pMax * 0.3)) - 10}" text-anchor="start">Demanda</text>`,
 		`<line class="viz-ref s-muted" x1="${r1(x(qm))}" x2="${r1(x(qm))}" y1="${top1}" y2="${bot1}" stroke-dasharray="4 3"/>`,
 		`<text class="viz-ref-label" x="${r1(x(qm) + 6)}" y="${r1(y1(d.pMax / 2)) - 8}">|E| = 1</text>`
 	);
 	if (q0 > 0 && Math.abs(p0 - p) > 1e-9)
 		out.push(`<circle class="viz-dot el-dot-ref" cx="${r1(x(q0))}" cy="${r1(y1(p0))}" r="4"><title>Punto de partida: $${num(p0, 2)}; ${nAuto(q0)} unidades</title></circle>`);
 	const derecha = x(q) > width * 0.6;
+	// Cerca del borde superior el rótulo va a la altura del punto (arriba taparía el nombre del tramo).
+	const yRotulo = y1(p) - top1 < 36 ? y1(p) + 4 : y1(p) - 10;
+	const dxRotulo = y1(p) - top1 < 36 ? 12 : 10;
 	out.push(
 		`<circle class="viz-dot s-ink" cx="${r1(x(q))}" cy="${r1(y1(p))}" r="5"/>`,
-		`<text class="viz-dot-label" x="${r1(x(q)) + (derecha ? -10 : 10)}" y="${r1(y1(p)) - 10}" text-anchor="${derecha ? 'end' : 'start'}">$${num(p, 2)} · ${nAuto(q)} u.</text>`
+		`<text class="viz-dot-label" x="${r1(x(q)) + (derecha ? -dxRotulo : dxRotulo)}" y="${r1(yRotulo)}" text-anchor="${derecha ? 'end' : 'start'}">$${num(p, 2)} · ${nAuto(q)} u.</text>`
 	);
 	// Panel del ingreso total
 	for (const t of itTicks) {
@@ -257,7 +260,9 @@ export function mercadoSVG(caso: CasoMercado, width = 340): string {
 
 	out.push(linea('mer-oferta', (p) => qOferta(p), 'Oferta'));
 	if (caso === 'desplazamiento') {
-		out.push(linea('mer-demanda mer-tenue', (p) => qDemanda(p), ''), linea('mer-demanda', (p) => qDemanda(p, 225), 'Demanda nueva', 0.8));
+		out.push(linea('mer-demanda mer-tenue', (p) => qDemanda(p), ''), linea('mer-demanda', (p) => qDemanda(p, 225), '', 0.8));
+		// El rótulo va centrado sobre el extremo de la recta: a la derecha chocaría con el de la oferta.
+		out.push(`<text class="viz-end-label" x="${r1(x(qDemanda(5.6, 225)))}" y="${r1(y(5.6)) - 8}" text-anchor="middle">Demanda nueva</text>`);
 	} else {
 		out.push(linea('mer-demanda', (p) => qDemanda(p), 'Demanda'));
 	}

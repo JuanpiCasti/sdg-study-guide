@@ -30,15 +30,23 @@ const r = (v: number) => Math.round(v * 10) / 10;
 		<text class="ctx-core-label" x={cx} y={cy + 1} text-anchor="middle" dominant-baseline="middle">Proyecto</text>
 		{
 			nodes.map((n) => {
-				const right = Math.cos(n.a) > 0.2;
+				// El nodo de arriba lleva el rótulo a la derecha: centrado, lo cruzaría la línea de la visión estratégica.
+				const arriba = Math.abs(Math.cos(n.a)) <= 0.2 && Math.sin(n.a) < 0;
+				const right = Math.cos(n.a) > 0.2 || arriba;
 				const left = Math.cos(n.a) < -0.2;
+				// Los rótulos largos van en dos renglones para no salirse del dibujo.
+				const lineas = n.c.length > 12 ? ['Contexto', n.c.toLowerCase()] : [`Contexto ${n.c.toLowerCase()}`];
 				const tx = n.x + (right ? 12 : left ? -12 : 0);
-				const ty = n.y + (Math.abs(Math.cos(n.a)) <= 0.2 ? (Math.sin(n.a) < 0 ? -12 : 20) : 4);
+				const ty = n.y + (Math.abs(Math.cos(n.a)) <= 0.2 && !arriba ? 20 : 4) - (lineas.length - 1) * 7;
 				return (
 					<g>
 						<circle class="ctx-node" cx={r(n.x)} cy={r(n.y)} r="6" />
 						<text class="ctx-label" x={r(tx)} y={r(ty)} text-anchor={right ? 'start' : left ? 'end' : 'middle'}>
-							Contexto {n.c.toLowerCase()}
+							{lineas.map((l, i) => (
+								<tspan x={r(tx)} dy={i ? 15 : 0}>
+									{l}
+								</tspan>
+							))}
 						</text>
 					</g>
 				);

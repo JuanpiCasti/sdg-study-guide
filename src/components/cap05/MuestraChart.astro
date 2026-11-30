@@ -24,7 +24,7 @@ const svg = lineChartSVG({
 		{ id: 'z95', label: '95% de confianza', cls: 's-1', points: sample((e) => tamanoMuestra(m.sigma, m.z, e), dom, 120) },
 		{ id: 'z99', label: '99% de confianza', cls: 's-2', points: sample((e) => tamanoMuestra(m.sigma, z99, e), dom, 120) },
 	],
-	dots: [{ x: m.e, y: m.exacto, cls: 's-1', label: `e = ${num(m.e, 1)} → n = ${num(m.n)}`, anchor: 'end', dx: -10, dy: 18 }],
+	dots: [{ x: m.e, y: m.exacto, cls: 's-1', label: `e = ${num(m.e, 1)} → n = ${num(m.n)}`, anchor: 'start', dx: 10, dy: 18 }],
 });
 ---
 
