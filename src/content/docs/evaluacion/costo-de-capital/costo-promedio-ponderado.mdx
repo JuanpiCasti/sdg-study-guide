@@ -21,7 +21,7 @@ import WaccChart from '../../../../components/cap16/WaccChart.astro';
 import LineaMercado from '../../../../components/cap16/LineaMercado.astro';
 import { ccppAmortizacion as c, lineaMercado as l } from '../../../../data/cap16';
 import { num, pct, money } from '../../../../lib/format';
-import { eastman, comparables } from '../../../../data/cursada-valuacion';
+import { eastman, comparables, keRoeBalance as kr } from '../../../../data/cursada-valuacion';
 
 export const filasTasa = [c.inicio, ...c.anios];
 
@@ -275,4 +275,44 @@ $$
 
 </Ejemplo>
 
-La guía de ejercicios también resuelve el caso más simple: si el enunciado dice que la empresa no cotiza y no da comparables, se arma $$K_e$$ por suma de componentes (ver [la tasa de corte por suma de componentes](/evaluacion/costo-de-capital/#la-tasa-de-corte-por-suma-de-componentes)) y $$K_d$$ con el costo de sus deudas (ver [el costo de varias deudas](/evaluacion/costo-de-capital/costo-de-la-deuda/#el-costo-de-varias-deudas)).
+### Sin datos de mercado: el ROE como costo del patrimonio
+
+<Nota titulo="Complemento de la cursada">
+Cuando el enunciado dice que la empresa no cotiza y no da beta, comparables ni primas de riesgo, la cátedra estima el costo del patrimonio con la rentabilidad contable de los dueños.
+</Nota>
+
+<Formula id="cu-va-ke-roe" />
+
+Que la empresa no cotice no significa que su beta sea cero ni que los accionistas se conformen con la tasa libre de riesgo. Significa que no hay precios de la acción para estimar el beta. El ROE se toma entonces como referencia de lo que rinden los fondos propios.
+
+<Ejemplo titulo="WACC de una empresa que no cotiza">
+
+La empresa del [balance de la cursada](/cursada/balance/) no cotiza en bolsa. Su patrimonio neto es de ${num(kr.pn)}: capital por ${num(kr.capital)} y resultados acumulados por ${num(kr.utilidad)}. Sus deudas financieras suman ${num(kr.d)}, con un costo promedio de {pct(kr.kd, 1)} (ver [el costo de varias deudas](/evaluacion/costo-de-capital/costo-de-la-deuda/#el-costo-de-varias-deudas)), y el impuesto es del {pct(kr.t, 0)}. El enunciado no trae un estado de resultados, así que la utilidad que se toma es el resultado acumulado:
+
+$$
+K_e = \frac{22.500}{322.500} = 6{,}98\%
+$$
+
+Sin valores de mercado, los ponderadores salen del balance: ${num(kr.pn)} de patrimonio y ${num(kr.d)} de deuda financiera. Los proveedores no entran, porque no pagan interés explícito.
+
+$$
+K_d\,(1 - t) = 10{,}5\% \times (1 - 0{,}10) = 9{,}45\%
+$$
+
+$$
+\begin{aligned}
+WACC &= 6{,}98\% \times \frac{322.500}{522.500}\\
+&\quad + 9{,}45\% \times \frac{200.000}{522.500}\\
+&= 4{,}31\% + 3{,}62\% = 7{,}92\%
+\end{aligned}
+$$
+
+<Resultado etiqueta="WACC" valor={pct(kr.wacc, 2)} nota={`Con un costo del patrimonio de ${pct(kr.ke, 2)}, igual al ROE.`} />
+
+</Ejemplo>
+
+<Atencion titulo="Un costo del patrimonio menor que el de la deuda">
+En el ejemplo, los accionistas «exigen» {pct(kr.ke, 2)} mientras los bancos cobran 9% y 15%. Como los accionistas cobran después que los acreedores, su rentabilidad exigida debería ser mayor que el costo de la deuda, no menor. El ROE es contable e histórico: mide lo que rindió el patrimonio en libros, no lo que los dueños esperan ganar por el riesgo que asumen. Es una aproximación práctica para cuando faltan datos de mercado, y es el criterio que indica la cátedra. Con más información, el camino del libro es el beta de comparables de la sección anterior.
+</Atencion>
+
+Si el enunciado da las primas de riesgo (país, sector, empresa), $$K_e$$ se arma por [suma de componentes](/evaluacion/costo-de-capital/#la-tasa-de-corte-por-suma-de-componentes).

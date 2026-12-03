@@ -72,6 +72,23 @@ export const deudasBalance = (() => {
 	return { deudas, total, proveedores: 30000, kd: kdPonderado(deudas), riesgoLibre: 0.03, t: 0.1 };
 })();
 
+/**
+ * La misma empresa, que no cotiza en bolsa: costo del patrimonio con el ROE
+ * (criterio de la cátedra) y WACC con ponderadores del balance. El enunciado
+ * no trae estado de resultados: la utilidad es el resultado acumulado.
+ */
+export const keRoeBalance = (() => {
+	const capital = 300000;
+	const utilidad = 22500;
+	const pn = capital + utilidad;
+	const ke = utilidad / pn;
+	const { total: d, kd, t } = deudasBalance;
+	const v = pn + d;
+	const parteE = (ke * pn) / v;
+	const parteD = (kd * (1 - t) * d) / v;
+	return { capital, utilidad, pn, ke, d, kd, t, v, parteE, parteD, wacc: parteE + parteD };
+})();
+
 /** Eastman Chemical: WACC a valores de mercado. Montos en millones de dólares. */
 export const eastman = (() => {
 	const acciones = 78.26;

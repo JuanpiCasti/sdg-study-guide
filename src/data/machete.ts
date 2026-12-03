@@ -153,7 +153,7 @@ export const bloques: Bloque[] = [
 		renglones: [
 			{ n: 'Deuda', tex: 'K_d\\,(1 - t) \\qquad K_d = \\dfrac{\\sum D_j\\, i_j}{\\sum D_j}' },
 			{ n: 'WACC', tex: 'k_0 = K_d\\,(1 - t)\\,\\dfrac{D}{A} + K_e\\,\\dfrac{P}{A}' },
-			{ n: 'CAPM', tex: 'K_e = R_f + \\beta\\,(R_m - R_f) \\;[+\\,\\text{riesgo país}]', nota: 'El riesgo país va solo si Rf, Rm y β son de EE. UU.' },
+			{ n: 'CAPM', tex: 'K_e = R_f + \\beta\\,(R_m - R_f) \\;[+\\,\\text{riesgo país}]', nota: 'El riesgo país va solo si Rf, Rm y β son de EE. UU. Si no cotiza, la cátedra usa $$K_e = UN/PN$$.' },
 			{ n: 'Beta', tex: '\\beta_{cd} = \\beta_{sd}\\left[1 + (1 - t)\\,\\dfrac{D}{P}\\right]', nota: '$$\\beta = Cov(R_i, R_m)/Var(R_m)$$' },
 		],
 	},

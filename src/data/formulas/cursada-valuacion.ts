@@ -82,6 +82,18 @@ export const formulas: FormulaDef[] = [
 		grupo: G_TASA,
 	},
 	{
+		id: 'cu-va-ke-roe',
+		nombre: 'Costo del patrimonio de una empresa que no cotiza',
+		tex: 'K_e = ROE = \\dfrac{\\text{Utilidad neta}}{PN}',
+		variables: [
+			{ s: '\\text{Utilidad neta}', d: 'resultado después de intereses e impuestos' },
+			{ s: 'PN', d: 'patrimonio neto contable' },
+		],
+		regla: 'Criterio de la cátedra cuando la empresa no cotiza y no hay beta ni comparables. No cotizar no implica beta cero ni Ke igual a la tasa libre de riesgo.',
+		tema: `${CCPP}#sin-datos-de-mercado-el-roe-como-costo-del-patrimonio`,
+		grupo: G_TASA,
+	},
+	{
 		id: 'cu-va-ytm',
 		nombre: 'Costo de la deuda por el rendimiento al vencimiento (YTM)',
 		tex: 'P_{\\text{bono}} = \\sum_{t=1}^{n} \\dfrac{C}{(1 + YTM)^{t}} + \\dfrac{N}{(1 + YTM)^{n}}',
